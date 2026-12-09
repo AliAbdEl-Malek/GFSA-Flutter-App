@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>486497437350-thgsi4mmob4ur523sifsq48krtna9ptj.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.486497437350-thgsi4mmob4ur523sifsq48krtna9ptj</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>486497437350-5tl6p08ecrg1nd4sjijjaujlh1ls8k8b.apps.googleusercontent.com</string>
+	<key>API_KEY</key>
+	<string>AIzaSyBI9pQwQPbrMPYXhimFd23Wl8-mKkOl0Hs</string>
+	<key>GCM_SENDER_ID</key>
+	<string>486497437350</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>sa.gov.gfsa.gfsaappdev</string>
+	<key>PROJECT_ID</key>
+	<string>logix-ss-ea7d1</string>
+	<key>STORAGE_BUCKET</key>
+	<string>logix-ss-ea7d1.appspot.com</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:486497437350:ios:db1c5cc7c123690e119667</string>
+</dict>
+</plist>

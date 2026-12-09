@@ -1,0 +1,114 @@
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    id "dev.flutter.flutter-gradle-plugin"
+}
+
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withReader("UTF-8") { reader ->
+        localProperties.load(reader)
+    }
+}
+
+def flutterVersionCode = localProperties.getProperty("flutter.versionCode")
+if (flutterVersionCode == null) {
+    flutterVersionCode = "1"
+}
+
+def flutterVersionName = localProperties.getProperty("flutter.versionName")
+if (flutterVersionName == null) {
+    flutterVersionName = "1.0"
+}
+def keystoreProperties = new  Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load( new  FileInputStream(keystorePropertiesFile))
+}
+def keystoreStoreFile = null
+def keystoreStoreFilePath = keystoreProperties['storeFile']?.toString()
+if (keystoreStoreFilePath) {
+    def normalizedStoreFilePath = keystoreStoreFilePath.replace('\\', '/')
+    def candidateStoreFile = new File(normalizedStoreFilePath)
+    if (!candidateStoreFile.isAbsolute() && !normalizedStoreFilePath.contains(':/')) {
+        candidateStoreFile = rootProject.file(normalizedStoreFilePath)
+    }
+    if (candidateStoreFile.exists()) {
+        keystoreStoreFile = candidateStoreFile
+    }
+}
+def hasReleaseSigning = keystoreStoreFile != null &&
+        keystoreProperties['keyAlias'] &&
+        keystoreProperties['keyPassword'] &&
+        keystoreProperties['storePassword']
+
+android {
+    namespace = "sa.gov.gfsa.gfsaApp"
+    compileSdk = 36
+    ndkVersion = flutter.ndkVersion
+
+    buildFeatures {
+        aidl true
+    }
+
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    defaultConfig {
+        applicationId = "sa.gov.gfsa.gfsaApp"
+        minSdk = 24
+        targetSdk = 35
+        multiDexEnabled true
+        versionCode = flutterVersionCode.toInteger()
+        versionName = flutterVersionName
+    }
+    signingConfigs {
+        release {
+            if (hasReleaseSigning) {
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+                storeFile keystoreStoreFile
+                storePassword keystoreProperties['storePassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig hasReleaseSigning ? signingConfigs.release : signingConfigs.debug
+            debuggable false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    flavorDimensions "app"
+
+    productFlavors {
+        debugApp {
+            dimension "app"
+            applicationIdSuffix ".alpha"
+            versionNameSuffix "-alpha"
+        }
+        releaseApp {
+            dimension "app"
+        }
+    }
+}
+
+flutter {
+    source = "../.."
+}
+dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
+//    // implementation 'com.google.firebase:firebase-analytics'
+//    testImplementation 'junit:junit:4.13.2'
+//    androidTestImplementation 'com.android.support.test:runner:1.0.2'
+//    androidTestImplementation 'com.android.support.test.espresso:espresso-core:3.0.2'
+//    implementation 'com.google.firebase:firebase-analytics'  //implementation 'com.google.firebase:firebase-messaging:20.1.1'
+//    // implementation platform('com.google.firebase:firebase-bom:29.1.0')
+}

@@ -1,0 +1,474 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:logix_app/Constants.dart';
+import 'package:logix_app/controller/gfsa_daily_attendance_controller.dart';
+import 'package:logix_app/model/gfsa_daily_attendance.dart';
+import 'package:logix_app/widget/appbar.dart';
+import 'package:logix_app/widget/gfsa_bottom_nav_bar.dart';
+import 'package:logix_app/widget/gfsa_chrome.dart';
+
+class GfsaDailyOrganizationAttendanceScreen extends StatefulWidget {
+  const GfsaDailyOrganizationAttendanceScreen({super.key});
+
+  @override
+  State<GfsaDailyOrganizationAttendanceScreen> createState() =>
+      _GfsaDailyOrganizationAttendanceScreenState();
+}
+
+class _GfsaDailyOrganizationAttendanceScreenState
+    extends State<GfsaDailyOrganizationAttendanceScreen> {
+  final GfsaDailyAttendanceController _attendanceController =
+      Get.put(GfsaDailyAttendanceController());
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: kColorsDeepBackground,
+      appBar: CusAppBar(
+        context,
+        'Daily organization attendance'.tr,
+      ),
+      bottomNavigationBar: const GfsaBottomNavBar(
+        selectedMenu: GfsaMenuState.calendar,
+      ),
+      body: SafeArea(
+        child: GfsaBackground(
+          child: Obx(() {
+            if (_attendanceController.isLoading.value &&
+                _attendanceController.attendanceList.isEmpty) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            final items = _attendanceController.attendanceList;
+
+            return RefreshIndicator(
+              onRefresh: _attendanceController.loadAttendance,
+              child: ListView.separated(
+                padding: gfsaPagePadding(),
+                itemCount: items.isEmpty ? 3 : items.length + 2,
+                separatorBuilder: (_, __) => SizedBox(height: 10.h),
+                itemBuilder: (context, index) {
+                  if (index == 0) {
+                    return _DailyAttendanceHero(
+                      total: _attendanceController.totalCount,
+                      present: _attendanceController.presentCount,
+                      absent: _attendanceController.absentCount,
+                      vacation: _attendanceController.vacationCount,
+                      isWeekend: _attendanceController.isWeekend,
+                    );
+                  }
+                  if (index == 1) {
+                    return _DateFilterBar(
+                      date: _attendanceController.selectedDate.value,
+                      onTap: () => _showFilterSheet(context),
+                    );
+                  }
+                  if (items.isEmpty) {
+                    return _EmptyAttendanceState(
+                      message: _attendanceController.errorMessage.value,
+                    );
+                  }
+                  return _DailyEmployeeCard(
+                    attendance: items[index - 2],
+                    isWeekend: _attendanceController.isWeekend,
+                  );
+                },
+              ),
+            );
+          }),
+        ),
+      ),
+    );
+  }
+
+  void _showFilterSheet(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _attendanceController.selectedDate.value,
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: ColorScheme.light(
+              primary: kPrimaryColor,
+              onPrimary: Colors.white,
+              onSurface: kColorsDeepPrimary,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      _attendanceController.updateDate(picked);
+    }
+  }
+}
+
+class _DateFilterBar extends StatelessWidget {
+  const _DateFilterBar({required this.date, required this.onTap});
+
+  final DateTime date;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final isArabic = Localizations.localeOf(context).languageCode == Arabic;
+    final dateStr = isArabic
+        ? '${date.year}/${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}'
+        : '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+
+    return GfsaSurface(
+      radius: 20.r,
+      padding: EdgeInsets.all(14.r),
+      child: Row(
+        children: [
+          Expanded(
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(16.r),
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
+                decoration: BoxDecoration(
+                  color: kGfsaMint,
+                  borderRadius: BorderRadius.circular(16.r),
+                  border: Border.all(color: kGfsaBorder),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.calendar_month_rounded,
+                      size: 20.r,
+                      color: kColorsPrimary,
+                    ),
+                    SizedBox(width: 10.w),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Date'.tr,
+                            style: TextStyle(
+                              fontSize: 11.sp,
+                              fontWeight: FontWeight.w700,
+                              color: kColorsBlackLight,
+                            ),
+                          ),
+                          SizedBox(height: 2.h),
+                          Text(
+                            dateStr,
+                            style: TextStyle(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w900,
+                              color: kColorsDeepPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      size: 22.r,
+                      color: kColorsBlackLight,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          SizedBox(width: 10.w),
+          SizedBox(
+            width: 54.r,
+            height: 54.r,
+            child: ElevatedButton(
+              onPressed: onTap,
+              style: ElevatedButton.styleFrom(
+                padding: EdgeInsets.zero,
+                backgroundColor: kGfsaGold,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18.r),
+                ),
+              ),
+              child: Icon(Icons.search_rounded, size: 24.r),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DailyAttendanceHero extends StatelessWidget {
+  const _DailyAttendanceHero({
+    required this.total,
+    required this.present,
+    required this.absent,
+    this.vacation = 0,
+    this.isWeekend = false,
+  });
+
+  final int total;
+  final int present;
+  final int absent;
+  final int vacation;
+  final bool isWeekend;
+
+  @override
+  Widget build(BuildContext context) {
+    return GfsaSurface(
+      radius: 24.r,
+      padding: EdgeInsets.all(16.r),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Daily organization attendance'.tr,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            color: kColorsDeepPrimary,
+                            fontWeight: FontWeight.w900,
+                          ),
+                    ),
+                    SizedBox(height: 2.h),
+                    Text(
+                      '$total ${'employees'.tr}',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: kColorsBlackLight,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 12.w),
+              GfsaIconBadge(
+                icon: Icons.groups_2_rounded,
+                color: kAccent2Color,
+                backgroundColor: kAccent2Color.withValues(alpha: .12),
+                size: 48.r,
+              ),
+            ],
+          ),
+          SizedBox(height: 18.h),
+          Row(
+            children: [
+              Expanded(child: _Metric(label: 'Present'.tr, value: '$present')),
+              SizedBox(width: 8.w),
+              Expanded(child: _Metric(label: 'Late'.tr, value: '0')),
+              SizedBox(width: 8.w),
+              Expanded(
+                child: _Metric(
+                  label: isWeekend ? 'Vacation'.tr : 'Absent'.tr,
+                  value: isWeekend ? '$vacation' : '$absent',
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyAttendanceState extends StatelessWidget {
+  const _EmptyAttendanceState({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return GfsaSurface(
+      radius: 20.r,
+      padding: EdgeInsets.all(22.r),
+      child: Column(
+        children: [
+          GfsaIconBadge(
+            icon: Icons.event_busy_rounded,
+            color: kColorsBlackLight,
+            backgroundColor: kColorsPrimaryLight,
+            size: 52.r,
+          ),
+          SizedBox(height: 12.h),
+          Text(
+            message.isEmpty
+                ? 'No attendance records for the selected date'.tr
+                : message,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  color: kColorsDeepPrimary,
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DailyEmployeeCard extends StatelessWidget {
+  const _DailyEmployeeCard({
+    required this.attendance,
+    this.isWeekend = false,
+  });
+
+  final GfsaDailyAttendance attendance;
+  final bool isWeekend;
+
+  @override
+  Widget build(BuildContext context) {
+    final isArabic = Localizations.localeOf(context).languageCode == Arabic;
+    final bool isPresent = attendance.isPresent;
+
+    return GfsaSurface(
+      radius: 20.r,
+      padding: EdgeInsets.all(12.r),
+      child: Row(
+        children: [
+          _StatusPill(
+            label: isPresent
+                ? 'Present'.tr
+                : (isWeekend ? 'Vacation'.tr : 'Absent'.tr),
+            color: isPresent
+                ? kColorsSuccess
+                : (isWeekend ? kGfsaGold : kColorsDanger),
+          ),
+          SizedBox(width: 10.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  attendance.getDisplayName(isArabic),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        color: kColorsDeepPrimary,
+                        fontWeight: FontWeight.w900,
+                      ),
+                ),
+                SizedBox(height: 4.h),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.access_time_rounded,
+                        size: 14.r, color: kColorsBlackLight),
+                    SizedBox(width: 4.w),
+                    Text(
+                      isPresent
+                          ? '${attendance.entryTime} - ${attendance.exitTime ?? '--:--'}'
+                          : 'Not recorded'.tr,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: kColorsBlackLight,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 10.sp,
+                          ),
+                    ),
+                  ],
+                ),
+                if (attendance.shiftName != null &&
+                    attendance.shiftName!.trim().isNotEmpty) ...[
+                  SizedBox(height: 2.h),
+                  Text(
+                    attendance.shiftName!.trim(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 9.sp,
+                      color: kGfsaGold,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          SizedBox(width: 10.w),
+          Container(
+            width: 40.r,
+            height: 40.r,
+            decoration: BoxDecoration(
+              color: kGfsaBorder.withValues(alpha: .05),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.person_rounded,
+                size: 24.r, color: kColorsBlackLight2),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Metric extends StatelessWidget {
+  const _Metric({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(10.r),
+      decoration: BoxDecoration(
+        color: kGfsaMint,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: kGfsaBorder),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: kColorsDeepPrimary,
+                  fontWeight: FontWeight.w900,
+                ),
+          ),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: kColorsBlackLight,
+                  fontWeight: FontWeight.w700,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 7.h),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .12),
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w900,
+            ),
+      ),
+    );
+  }
+}

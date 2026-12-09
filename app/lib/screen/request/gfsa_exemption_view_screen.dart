@@ -1,0 +1,467 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:logix_app/Constants.dart';
+import 'package:logix_app/controller/gfsa_api_client.dart';
+import 'package:logix_app/model/gfsa_locale_utils.dart';
+import 'package:logix_app/widget/appbar.dart';
+import 'package:logix_app/widget/gfsa_chrome.dart';
+
+class GfsaExemptionViewScreen extends StatefulWidget {
+  const GfsaExemptionViewScreen({super.key});
+
+  @override
+  State<GfsaExemptionViewScreen> createState() =>
+      _GfsaExemptionViewScreenState();
+}
+
+class _GfsaExemptionViewScreenState extends State<GfsaExemptionViewScreen> {
+  final GfsaApiClient _client = GfsaApiClient();
+  late Future<Map<String, dynamic>> _future;
+  int? _requestId;
+
+  @override
+  void initState() {
+    super.initState();
+    _resolveArguments();
+    _future = _load();
+  }
+
+  void _resolveArguments() {
+    final args = Get.arguments;
+    if (args is int) {
+      _requestId = args;
+      return;
+    }
+    if (args is String) {
+      _requestId = int.tryParse(args);
+      return;
+    }
+    if (args is Map) {
+      final map = Map<String, dynamic>.from(args);
+      final value = map['id'] ?? map['requestId'] ?? map['RequestId'];
+      _requestId = value is num ? value.toInt() : int.tryParse('$value');
+    }
+  }
+
+  Future<Map<String, dynamic>> _load() async {
+    final requestId = _requestId;
+    if (requestId == null || requestId <= 0) {
+      throw StateError('Missing request id');
+    }
+
+    final response = await _client.getJson(
+      '/api/services/app/AttendanceExemptions/GetAttendanceExemptionForView',
+      query: {'id': '$requestId'},
+    );
+    return _unwrapResult(response);
+  }
+
+  Future<void> _refresh() async {
+    setState(() {
+      _future = _load();
+    });
+    await _future;
+  }
+
+  Map<String, dynamic> _unwrapResult(Map<String, dynamic>? response) {
+    if (response == null) {
+      return <String, dynamic>{};
+    }
+    final result = response['result'];
+    if (result is Map<String, dynamic>) {
+      return result;
+    }
+    if (result is Map) {
+      return Map<String, dynamic>.from(result);
+    }
+    return response;
+  }
+
+  Map<String, dynamic> _mapValue(Map<String, dynamic> data, List<String> keys) {
+    for (final key in keys) {
+      final value = _valueForKey(data, key);
+      if (value is Map) {
+        return Map<String, dynamic>.from(value);
+      }
+    }
+    return <String, dynamic>{};
+  }
+
+  String _firstText(
+    Map<String, dynamic> data,
+    List<String> keys, {
+    String fallback = '',
+    String? locale,
+  }) {
+    for (final key in keys) {
+      final value = _valueForKey(data, key);
+      if (value == null) {
+        continue;
+      }
+      final text = _stringifyValue(value, locale: locale);
+      if (text.trim().isNotEmpty) {
+        return text;
+      }
+    }
+    return fallback;
+  }
+
+  String _formatDate(dynamic value, {String? locale}) {
+    final text = _stringifyValue(value, locale: locale);
+    if (text.isEmpty) {
+      return '';
+    }
+    final normalized = text.split(' ').first.trim();
+    final dateTime = DateTime.tryParse(normalized.replaceAll('/', '-'));
+    if (dateTime != null) {
+      return '${dateTime.year.toString()}/'
+          '${dateTime.month.toString().padLeft(2, '0')}/'
+          '${dateTime.day.toString().padLeft(2, '0')}';
+    }
+
+    final slashParts = normalized.split('/');
+    if (slashParts.length == 3) {
+      return '${slashParts[2]}/${slashParts[0].padLeft(2, '0')}/${slashParts[1].padLeft(2, '0')}';
+    }
+    return text;
+  }
+
+  dynamic _valueForKey(Map<String, dynamic> data, String key) {
+    if (data.containsKey(key)) {
+      return data[key];
+    }
+    final normalizedKey = _normalizeKey(key);
+    for (final entry in data.entries) {
+      if (_normalizeKey(entry.key) == normalizedKey) {
+        return entry.value;
+      }
+    }
+    return null;
+  }
+
+  String _stringifyValue(dynamic value, {String? locale}) {
+    final text = localizedGfsaText(value, locale: locale).trim();
+    if (text.isEmpty || text.toLowerCase() == 'null') {
+      return '';
+    }
+    return text;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: kColorsDeepBackground,
+      appBar: CusAppBar(context, 'Exemption request description'.tr),
+      body: SafeArea(
+        child: GfsaBackground(
+          child: RefreshIndicator(
+            onRefresh: _refresh,
+            child: FutureBuilder<Map<String, dynamic>>(
+              future: _future,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                if (snapshot.hasError) {
+                  return ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: gfsaPagePadding(),
+                    children: [
+                      GfsaStatusPanel(
+                        icon: Icons.event_busy_rounded,
+                        title: 'Exemption request description'.tr,
+                        message: snapshot.error.toString(),
+                        onRetry: _refresh,
+                      ),
+                    ],
+                  );
+                }
+
+                final data = snapshot.data ?? <String, dynamic>{};
+                final locale = Get.locale?.languageCode;
+                final exemption =
+                    _mapValue(data, const ['attendanceExemption']);
+
+                final requestId = _firstText(
+                  data,
+                  const ['id', 'Id'],
+                  fallback: '--',
+                  locale: locale,
+                );
+                final employeeName = _firstText(
+                  data,
+                  const ['empName', 'EmployeeName'],
+                  fallback: '--',
+                  locale: locale,
+                );
+                final status = _firstText(
+                  data,
+                  const ['statusName', 'StatusName'],
+                  fallback: '--',
+                  locale: locale,
+                );
+                final subject = _firstText(
+                  data,
+                  const ['subjectName', 'SubjectName', 'subject'],
+                  fallback: '--',
+                  locale: locale,
+                );
+                final requestDate = _formatDate(
+                  _valueForKey(exemption, 'sDate') ??
+                      _valueForKey(data, 'creationDate'),
+                  locale: locale,
+                );
+                final startTime = _firstText(
+                  exemption,
+                  const ['sTime'],
+                  fallback: '--',
+                  locale: locale,
+                );
+                final endTime = _firstText(
+                  exemption,
+                  const ['eTime'],
+                  fallback: '--',
+                  locale: locale,
+                );
+                final reason = _firstText(
+                  exemption,
+                  const ['reason', 'rejectReason'],
+                  fallback: '--',
+                  locale: locale,
+                );
+
+                return ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: gfsaPagePadding(),
+                  children: [
+                    GfsaSurface(
+                      radius: 24.r,
+                      padding: EdgeInsets.all(16.r),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Exemption request description'.tr,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .textTheme
+                                      .bodyLarge
+                                      ?.color,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                          ),
+                          SizedBox(height: 12.h),
+                          _ExemptionSummaryGrid(
+                            items: [
+                              _ExemptionSummaryItem(
+                                label: 'Request number'.tr,
+                                value: requestId,
+                              ),
+                              _ExemptionSummaryItem(
+                                label: 'Status'.tr,
+                                value: status,
+                              ),
+                              _ExemptionSummaryItem(
+                                label: 'Employee'.tr,
+                                value: employeeName,
+                              ),
+                              _ExemptionSummaryItem(
+                                label: 'Subject'.tr,
+                                value: subject,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: 14.h),
+                    GfsaSurface(
+                      radius: 22.r,
+                      padding: EdgeInsets.all(14.r),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Exemption request line'.tr,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .textTheme
+                                      .bodyLarge
+                                      ?.color,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                          ),
+                          SizedBox(height: 12.h),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Table(
+                              border: TableBorder.all(color: kGfsaBorder),
+                              defaultColumnWidth: FixedColumnWidth(150.w),
+                              children: [
+                                _exemptionTableRow(
+                                  backgroundColor:
+                                      kColorsPrimary.withValues(alpha: .08),
+                                  textColor: Theme.of(context)
+                                          .textTheme
+                                          .bodyLarge
+                                          ?.color ??
+                                      kColorsDeepPrimary,
+                                  cells: [
+                                    'Employee'.tr,
+                                    'Date'.tr,
+                                    'Start time'.tr,
+                                    'End time'.tr,
+                                    'Reason'.tr,
+                                  ],
+                                  isHeader: true,
+                                ),
+                                _exemptionTableRow(
+                                  backgroundColor: Colors.transparent,
+                                  textColor: Theme.of(context)
+                                          .textTheme
+                                          .bodyLarge
+                                          ?.color ??
+                                      kColorsDeepPrimary,
+                                  cells: [
+                                    employeeName,
+                                    requestDate,
+                                    startTime,
+                                    endTime,
+                                    reason,
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ExemptionSummaryGrid extends StatelessWidget {
+  const _ExemptionSummaryGrid({required this.items});
+
+  final List<_ExemptionSummaryItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final tileWidth = (constraints.maxWidth - 8.w) / 2;
+        return Wrap(
+          spacing: 8.w,
+          runSpacing: 8.h,
+          children: [
+            for (final item in items)
+              SizedBox(
+                width: tileWidth,
+                child: Container(
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surface,
+                    borderRadius: BorderRadius.circular(18.r),
+                    border: Border.all(
+                      color: theme.brightness == Brightness.dark
+                          ? theme.colorScheme.outline.withValues(alpha: .12)
+                          : kGfsaBorder,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.textTheme.bodySmall?.color,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      SizedBox(height: 7.h),
+                      Text(
+                        item.value,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: theme.textTheme.bodyLarge?.color,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ExemptionSummaryItem {
+  const _ExemptionSummaryItem({
+    required this.label,
+    required this.value,
+  });
+
+  final String label;
+  final String value;
+}
+
+TableRow _exemptionTableRow({
+  required List<String> cells,
+  required Color backgroundColor,
+  required Color textColor,
+  bool isHeader = false,
+}) {
+  return TableRow(
+    decoration: BoxDecoration(color: backgroundColor),
+    children: [
+      for (final cell in cells)
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
+          child: Text(
+            cell,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: isHeader
+                ? TextStyle(
+                    fontWeight: FontWeight.w900,
+                    color: textColor,
+                    fontSize: 13.sp,
+                  )
+                : TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: textColor,
+                    fontSize: 12.5.sp,
+                  ),
+          ),
+        ),
+    ],
+  );
+}
+
+String _normalizeKey(String value) {
+  return value.replaceAll(RegExp(r'[\s_\-]'), '').toLowerCase();
+}

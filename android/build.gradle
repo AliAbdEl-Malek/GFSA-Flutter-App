@@ -1,0 +1,59 @@
+
+allprojects {
+
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.buildDir = "../build"
+subprojects {
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+}
+subprojects {
+    project.evaluationDependsOn(":app")
+}
+subprojects { project ->
+        project.plugins.withId("com.android.library") {
+            project.androidComponents.finalizeDsl { androidExtension ->
+            androidExtension.compileSdk = 36
+            androidExtension.buildFeatures.aidl = true
+            androidExtension.compileOptions {
+                sourceCompatibility = JavaVersion.VERSION_17
+                targetCompatibility = JavaVersion.VERSION_17
+            }
+        }
+
+        if (!project.android.namespace) {
+            def manifestFile = project.android.sourceSets.main.manifest.srcFile
+            if (manifestFile.exists()) {
+                def manifest = new XmlSlurper(false, false).parse(manifestFile)
+                def manifestPackage = manifest.@package.text()
+                if (manifestPackage) {
+                    project.android.namespace = manifestPackage
+                }
+            }
+        }
+    }
+
+    project.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+        kotlinOptions {
+            jvmTarget = "17"
+        }
+    }
+}
+
+gradle.projectsEvaluated {
+    subprojects { project ->
+        project.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+            kotlinOptions {
+                jvmTarget = "17"
+            }
+        }
+    }
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}
