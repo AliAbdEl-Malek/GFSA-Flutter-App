@@ -2039,13 +2039,11 @@ class _TimeSegment extends StatelessWidget {
 }
 
 class _AttendanceTimeHighlightPill extends StatelessWidget {
-  const _AttendanceTimeHighlightPill({
+   _AttendanceTimeHighlightPill({
     required this.label,
     required this.hasAttendance,
     required this.title,
-    this.icon,
-    this.isDark = true,
-  });
+  }) : icon = null , isDark = true;
 
   final String label;
   final String title;
@@ -3549,7 +3547,7 @@ class _DashboardFieldRow extends StatelessWidget {
 }
 
 class _DashboardEmptyLine extends StatelessWidget {
-  const _DashboardEmptyLine({this.text = 'لا توجد بيانات'});
+  const _DashboardEmptyLine() : text = 'لا توجد بيانات';
 
   final String text;
 

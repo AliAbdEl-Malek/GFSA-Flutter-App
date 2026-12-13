@@ -1,3 +1,4 @@
+import groovy.xml.XmlSlurper
 
 allprojects {
 
@@ -37,22 +38,22 @@ subprojects { project ->
         }
     }
 
-    project.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-        kotlinOptions {
-            jvmTarget = "17"
-        }
-    }
+//    project.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+//        kotlinOptions {
+//            jvmTarget = "17"
+//        }
+//    }
 }
 
-gradle.projectsEvaluated {
-    subprojects { project ->
-        project.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-            kotlinOptions {
-                jvmTarget = "17"
-            }
-        }
-    }
-}
+//gradle.projectsEvaluated {
+//    subprojects { project ->
+//        project.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+//            kotlinOptions {
+//                jvmTarget = "17"
+//            }
+//        }
+//    }
+//}
 
 tasks.register("clean", Delete) {
     delete rootProject.buildDir

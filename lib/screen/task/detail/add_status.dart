@@ -5,7 +5,7 @@ import 'package:logix_app/Constants.dart';
 import 'package:logix_app/screen/task/detail_task/drop_model.dart';
 
 onClickAddStatus(
-    final controller, BuildContext context, List<DropDownModel> drop) {
+    controller, BuildContext context, List<DropDownModel> drop) {
   Get.bottomSheet(
     Container(
       decoration: BoxDecoration(
