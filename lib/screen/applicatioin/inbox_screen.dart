@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:loading_indicator/loading_indicator.dart';
-import 'package:logix_app/controller/inbox_controller.dart';
-import 'package:logix_app/screen/applicatioin/group_widget/application_card_custom.dart';
-import 'package:logix_app/widget/appbar.dart';
-import 'package:logix_app/widget/button_navigator_bar.dart';
-import 'package:logix_app/widget/no_data_widget.dart';
+import '../../controller/inbox_controller.dart';
+import '../../widget/appbar.dart';
+import '../../widget/button_navigator_bar.dart';
+import '../../widget/no_data_widget.dart';
+import 'group_widget/application_card_custom.dart';
 import '../../Constants.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:logix_app/model/gfsa_ticket_form.dart';
+import '../lib/model/gfsa_ticket_form.dart';
 
 void main() {
   test('builds the category lookup uri for ticket types', () {

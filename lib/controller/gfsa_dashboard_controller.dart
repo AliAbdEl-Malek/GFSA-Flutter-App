@@ -4,14 +4,15 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_api_client.dart';
-import 'package:logix_app/controller/gfsa_session_guard.dart';
-import 'package:logix_app/controller/gfsa_sign_in_token_auth.dart';
-import 'package:logix_app/controller/gfsa_users_controller.dart';
-import 'package:logix_app/controller/profile_controller.dart';
-import 'package:logix_app/init.dart';
-import 'package:logix_app/model/gfsa_dashboard_data.dart';
+
+import '../Constants.dart';
+import '../init.dart';
+import '../model/gfsa_dashboard_data.dart';
+import 'gfsa_api_client.dart';
+import 'gfsa_session_guard.dart';
+import 'gfsa_sign_in_token_auth.dart';
+import 'gfsa_users_controller.dart';
+import 'profile_controller.dart';
 
 class GfsaDashboardController extends GetxController {
   static const Duration _dashboardRequestTimeout = Duration(seconds: 60);

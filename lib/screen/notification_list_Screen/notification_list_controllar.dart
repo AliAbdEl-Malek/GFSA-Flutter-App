@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart'as http;
-import 'package:logix_app/screen/notification_list_Screen/notification_list_Screen.dart';
-import 'package:logix_app/widget/customButton.dart';
+import 'notification_list_Screen.dart';
+import '../../widget/customButton.dart';
 import '../../../Constants.dart';
 import '../../controller/network/network_controller.dart';
 import '../../controller/url.dart';

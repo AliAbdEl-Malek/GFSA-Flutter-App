@@ -1,22 +1,22 @@
 // ignore_for_file: file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_employee_profile_controller.dart';
-import 'package:logix_app/controller/network/network_controller.dart';
-import 'package:logix_app/controller/profile_controller.dart';
-import 'package:logix_app/model/gfsa_employee_profile.dart';
-import 'package:logix_app/router/route_constants.dart';
-import 'package:logix_app/widget/appbar.dart';
-import 'package:logix_app/widget/circular_progress.dart';
-import 'package:logix_app/widget/gfsa_bottom_nav_bar.dart';
-import 'package:logix_app/widget/gfsa_chrome.dart';
-import 'package:logix_app/widget/no_%20internet.dart';
+import '../../../Constants.dart';
+import '../../../controller/gfsa_employee_profile_controller.dart';
+import '../../../controller/network/network_controller.dart';
+import '../../../controller/profile_controller.dart';
+import '../../../model/gfsa_employee_profile.dart';
+import '../../../router/route_constants.dart';
+import '../../../widget/appbar.dart';
+import '../../../widget/circular_progress.dart';
+import '../../../widget/gfsa_bottom_nav_bar.dart';
+import '../../../widget/gfsa_chrome.dart';
+import '../../../widget/no_%20internet.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});

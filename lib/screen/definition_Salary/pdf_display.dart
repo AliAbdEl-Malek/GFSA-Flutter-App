@@ -1,12 +1,12 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/screen/definition_Salary/generate_token_model.dart';
-import 'package:logix_app/widget/circular_progress.dart';
+import '../../../Constants.dart';
+import 'generate_token_model.dart';
+import '../../widget/circular_progress.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';

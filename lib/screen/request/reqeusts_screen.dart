@@ -1,22 +1,22 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:logix_app/controller/network/network_controller.dart';
-import 'package:logix_app/controller/new_request_controller.dart';
-import 'package:logix_app/controller/profile_controller.dart';
-import 'package:logix_app/controller/request_form_controller.dart';
-import 'package:logix_app/router/route_constants.dart';
-import 'package:logix_app/screen/definition_Salary/definition_salary_controller.dart';
-import 'package:logix_app/screen/homescreen/drawer.dart';
-import 'package:logix_app/screen/request/web_veiw_request.dart';
-import 'package:logix_app/widget/button_navigator_bar.dart';
+import '../../../controller/network/network_controller.dart';
+import '../../../controller/new_request_controller.dart';
+import '../../../controller/profile_controller.dart';
+import '../../../controller/request_form_controller.dart';
+import '../../../router/route_constants.dart';
+import '../definition_Salary/definition_salary_controller.dart';
+import '../homescreen/drawer.dart';
+import 'web_veiw_request.dart';
+import '../../../widget/button_navigator_bar.dart';
 
-import 'package:logix_app/widget/cardhomegridview.dart';
-import 'package:logix_app/widget/circular_progress.dart';
-import 'package:logix_app/widget/cutom_appbar.dart';
-import 'package:logix_app/widget/no_%20internet.dart';
+import '../../../widget/cardhomegridview.dart';
+import '../../../widget/circular_progress.dart';
+import '../../../widget/cutom_appbar.dart';
+import '../../../widget/no_%20internet.dart';
 
 import '../../Constants.dart';
 

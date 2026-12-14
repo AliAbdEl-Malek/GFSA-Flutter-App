@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/model/gfsa_menu_item.dart';
-import 'package:logix_app/router/route_constants.dart';
+
+import '../Constants.dart';
+import '../model/gfsa_menu_item.dart';
+import '../router/route_constants.dart';
 
 class GfsaFavoritesController extends GetxController {
   final _storage = GetStorage();

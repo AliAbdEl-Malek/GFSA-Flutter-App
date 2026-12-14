@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/router/app_start_route.dart';
+import 'Constants.dart';
+import 'router/app_start_route.dart';
 
 class CardWizardLightRoute extends StatefulWidget {
   const CardWizardLightRoute({super.key});

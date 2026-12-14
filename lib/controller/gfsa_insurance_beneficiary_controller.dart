@@ -1,8 +1,10 @@
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_api_client.dart';
-import 'package:logix_app/controller/profile_controller.dart';
-import 'package:logix_app/model/gfsa_insurance_beneficiary.dart';
+
+import '../Constants.dart';
+import '../model/gfsa_insurance_beneficiary.dart';
+import 'gfsa_api_client.dart';
+import 'profile_controller.dart';
+
 
 class GfsaInsuranceBeneficiaryController extends GetxController {
   final GfsaApiClient _client = GfsaApiClient();

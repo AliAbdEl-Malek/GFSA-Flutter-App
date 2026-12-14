@@ -1,5 +1,5 @@
+import 'package:Logix_app/model/gfsa_auth_response.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:logix_app/model/gfsa_auth_response.dart';
 
 void main() {
   test('parses successful GFSA auth token from ABP result', () {

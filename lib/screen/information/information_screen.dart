@@ -1,19 +1,19 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/controller/information_controller.dart';
-import 'package:logix_app/controller/network/network_controller.dart';
-import 'package:logix_app/controller/transaction_controller.dart';
-import 'package:logix_app/screen/homescreen/drawer.dart';
-import 'package:logix_app/screen/information/assign_commit.dart';
-import 'package:logix_app/screen/information/detail_screen.dart';
-import 'package:logix_app/screen/information/previous_transaction_screen.dart';
-import 'package:logix_app/screen/information/transaction_screen.dart';
-import 'package:logix_app/widget/button_navigator_bar.dart';
-import 'package:logix_app/widget/circular_progress.dart';
-import 'package:logix_app/widget/cutom_appbar.dart';
-import 'package:logix_app/widget/no_%20internet.dart';
-import '../../Constants.dart';
+import '../../controller/information_controller.dart';
+import '../../controller/network/network_controller.dart';
+import '../../controller/transaction_controller.dart';
+import '../homescreen/drawer.dart';
+import 'assign_commit.dart';
+import 'detail_screen.dart';
+import 'previous_transaction_screen.dart';
+import 'transaction_screen.dart';
+import '../../widget/button_navigator_bar.dart';
+import '../../widget/circular_progress.dart';
+import '../../widget/cutom_appbar.dart';
+import '../../widget/no_%20internet.dart';
+import '../../../Constants.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 // ignore: must_be_immutable

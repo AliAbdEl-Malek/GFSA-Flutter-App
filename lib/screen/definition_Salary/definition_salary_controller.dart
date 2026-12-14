@@ -9,11 +9,11 @@ import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/network/network_controller.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/model/drop_custom_model.dart';
-import 'package:logix_app/screen/definition_Salary/generate_token_model.dart';
+import '../../../Constants.dart';
+import '../../controller/network/network_controller.dart';
+import '../../controller/url.dart';
+import '../../model/drop_custom_model.dart';
+import 'generate_token_model.dart';
 
 class DefinitionSalaryController extends GetxController{
 

@@ -1,10 +1,10 @@
 
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/model/app_setting_model.dart';
+import '../Constants.dart';
+import '../model/app_setting_model.dart';
 
 import 'package:url_launcher/url_launcher.dart';
 

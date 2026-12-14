@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:logix_app/controller/gfsa_requests_controller.dart';
+import '../lib/controller/gfsa_requests_controller.dart';
 
 void main() {
   test('parses GFSA HRMS lower camel case request fields', () {

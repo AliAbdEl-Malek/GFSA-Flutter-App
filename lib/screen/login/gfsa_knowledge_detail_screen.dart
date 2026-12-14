@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/model/gfsa_knowledge_post.dart';
-import 'package:logix_app/router/route_constants.dart';
+import '../../Constants.dart';
+import '../../model/gfsa_knowledge_post.dart';
+import '../../router/route_constants.dart';
 
 class GfsaKnowledgeDetailScreen extends StatelessWidget {
   const GfsaKnowledgeDetailScreen({super.key});

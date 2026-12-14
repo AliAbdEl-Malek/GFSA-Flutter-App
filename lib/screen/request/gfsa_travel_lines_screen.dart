@@ -1,16 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_travel_lines_controller.dart';
-import 'package:logix_app/model/gfsa_travel_lines.dart';
-import 'package:logix_app/model/gfsa_work_service.dart';
-import 'package:logix_app/router/route_constants.dart';
-import 'package:logix_app/widget/appbar.dart';
-import 'package:logix_app/widget/gfsa_bottom_nav_bar.dart';
-import 'package:logix_app/widget/gfsa_chrome.dart';
-import 'package:logix_app/screen/workflow/gfsa_work_system_screen.dart';
+import '../../../Constants.dart';
+import '../../../controller/gfsa_travel_lines_controller.dart';
+import '../../../model/gfsa_travel_lines.dart';
+import '../../../model/gfsa_work_service.dart';
+import '../../../router/route_constants.dart';
+import '../../../widget/appbar.dart';
+import '../../../widget/gfsa_bottom_nav_bar.dart';
+import '../../../widget/gfsa_chrome.dart';
+import '../workflow/gfsa_work_system_screen.dart';
 
 class GfsaTravelLinesScreen extends StatelessWidget {
   GfsaTravelLinesScreen({super.key});

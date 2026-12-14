@@ -4,11 +4,13 @@ import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_api_client.dart';
-import 'package:logix_app/controller/gfsa_session_guard.dart';
-import 'package:logix_app/controller/profile_controller.dart';
-import 'package:logix_app/model/gfsa_user_extension.dart';
+
+import '../Constants.dart';
+import '../model/gfsa_user_extension.dart';
+import 'gfsa_api_client.dart';
+import 'gfsa_session_guard.dart';
+import 'profile_controller.dart';
+
 
 class GfsaUsersController extends GetxController {
   final GfsaApiClient _client = GfsaApiClient();

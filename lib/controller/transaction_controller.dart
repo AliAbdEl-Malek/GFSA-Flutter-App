@@ -6,20 +6,21 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:loading_indicator/loading_indicator.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/model/my_Aplication_model.dart';
-import 'package:logix_app/model/step_model.dart';
-import 'package:logix_app/model/transaction_model.dart';
-import 'package:logix_app/screen/Assignes/Assignes_inbox/Assignes_inbox_controller.dart';
-import 'package:logix_app/screen/user/user_controller.dart';
-import 'package:logix_app/screen/user/user_model.dart';
-import 'package:logix_app/widget/customButton.dart';
-import 'package:logix_app/widget/input_text.dart';
-import 'package:logix_app/widget/no_%20internet.dart';
+
+import '../Constants.dart';
+import 'url.dart';
+import '../model/my_Aplication_model.dart';
+import '../model/step_model.dart';
+import '../model/transaction_model.dart';
+import '../screen/Assignes/Assignes_inbox/Assignes_inbox_controller.dart';
+import '../screen/user/user_controller.dart';
+import '../screen/user/user_model.dart';
+import '../widget/customButton.dart';
+import '../widget/input_text.dart';
+import '../widget/no_%20internet.dart';
 
 class TransactionController extends GetxController {
   var transactionList = RxList<TransactionModel>().obs;

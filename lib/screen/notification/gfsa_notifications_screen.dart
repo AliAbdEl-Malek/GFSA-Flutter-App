@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_notifications_controller.dart';
-import 'package:logix_app/model/gfsa_notification.dart';
-import 'package:logix_app/widget/gfsa_chrome.dart';
+import '../../Constants.dart';
+import '../../controller/gfsa_notifications_controller.dart';
+import '../../model/gfsa_notification.dart';
+import '../../widget/gfsa_chrome.dart';
 
 class GfsaNotificationsScreen extends StatelessWidget {
   const GfsaNotificationsScreen({super.key});

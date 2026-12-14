@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:logix_app/widget/button_navigator_bar.dart';
+import 'package:material_ui/material_ui.dart';
+import 'button_navigator_bar.dart';
 
 class GfsaBottomNavBar extends StatelessWidget {
   const GfsaBottomNavBar({

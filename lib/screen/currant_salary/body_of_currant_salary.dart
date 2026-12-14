@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/current_salary_controller.dart';
-import 'package:logix_app/controller/payslip_controller.dart';
+import '../../Constants.dart';
+import '../../controller/current_salary_controller.dart';
+import '../../controller/payslip_controller.dart';
 import 'package:get/get.dart';
 class BodyOfCurrantSalary extends StatefulWidget {
   @override

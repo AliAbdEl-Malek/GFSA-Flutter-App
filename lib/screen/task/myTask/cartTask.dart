@@ -1,11 +1,11 @@
 // ignore_for_file: file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/screen/task/myTask/task_model.dart';
-import 'package:logix_app/widget/logix_chrome.dart';
+import '../../../Constants.dart';
+import 'task_model.dart';
+import '../../../widget/logix_chrome.dart';
 
 class CardTask extends StatelessWidget {
   const CardTask(

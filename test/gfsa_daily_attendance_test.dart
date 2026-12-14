@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:logix_app/model/gfsa_daily_attendance.dart';
+import '../lib/model/gfsa_daily_attendance.dart';
 
 void main() {
   test('parses daily attendance rows and marks recorded times as present', () {

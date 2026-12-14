@@ -1,15 +1,16 @@
 import 'dart:io';
 import 'dart:convert';
 
+import '../lib/controller/gfsa_users_controller.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_api_client.dart';
-import 'package:logix_app/controller/gfsa_dashboard_controller.dart';
-import 'package:logix_app/controller/gfsa_users_controller.dart';
-import 'package:logix_app/model/gfsa_user_extension.dart';
+import '../lib/Constants.dart';
+import '../lib/controller/gfsa_api_client.dart';
+import '../lib/controller/gfsa_dashboard_controller.dart';
+import '../lib/controller/gfsa_users_controller.dart';
+import '../lib/model/gfsa_user_extension.dart';
 
 class _FakeDashboardClient extends GfsaApiClient {
   _FakeDashboardClient({

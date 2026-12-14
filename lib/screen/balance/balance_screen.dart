@@ -1,15 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/controller/Balance_controllar.dart';
-import 'package:logix_app/controller/network/network_controller.dart';
-import 'package:logix_app/screen/homescreen/drawer.dart';
-import 'package:logix_app/widget/appbar.dart';
-import 'package:logix_app/widget/button_navigator_bar.dart';
-import 'package:logix_app/widget/circular_progress.dart';
-import 'package:logix_app/widget/gfsa_chrome.dart';
-import 'package:logix_app/widget/logix_chrome.dart';
-import 'package:logix_app/widget/no_%20internet.dart';
+import '../../controller/Balance_controllar.dart';
+import '../../controller/network/network_controller.dart';
+import '../homescreen/drawer.dart';
+import '../../widget/appbar.dart';
+import '../../widget/button_navigator_bar.dart';
+import '../../widget/circular_progress.dart';
+import '../../widget/gfsa_chrome.dart';
+import '../../widget/logix_chrome.dart';
+import '../../widget/no_%20internet.dart';
 
 import '../../Constants.dart';
 

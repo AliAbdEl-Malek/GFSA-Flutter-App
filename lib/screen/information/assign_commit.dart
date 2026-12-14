@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/information_controller.dart';
-import 'package:logix_app/controller/transaction_controller.dart';
-import 'package:logix_app/widget/customButton.dart';
+import '../../../Constants.dart';
+import '../../../controller/information_controller.dart';
+import '../../../controller/transaction_controller.dart';
+import '../../widget/customButton.dart';
 
 
 

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:logix_app/controller/gfsa_sign_in_token_auth.dart';
+import '../lib/controller/gfsa_sign_in_token_auth.dart';
 
 void main() {
   test('authenticates with sign-in token using the ERP endpoint body',

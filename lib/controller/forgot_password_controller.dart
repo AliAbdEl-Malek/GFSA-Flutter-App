@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:get/get_rx/get_rx.dart';
@@ -10,12 +10,12 @@ import 'package:get/state_manager.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:loading_indicator/loading_indicator.dart';
-import 'package:logix_app/controller/url.dart';
 
 import '../Constants.dart';
 import '../widget/custom_succes_dialog.dart';
 import '../widget/dailog_widget.dart';
 import 'network/network_controller.dart';
+import 'url.dart';
 
 enum OtpChanel {
   SMS,
@@ -176,6 +176,7 @@ class ForgotPasswordController extends GetxController {
           },
           body: bodyJson).catchError((onError){
             GetSnackMsg(msg: 'No internet connection'.tr,bgClr:kColorsDanger ,txClr:kColorsBackground ).showTxt();
+            return null;
           });
       if(response.statusCode==200){
         isUsernameCorrect.value = true;
@@ -211,6 +212,7 @@ class ForgotPasswordController extends GetxController {
           body: bodyJson).catchError((onError){
           GetSnackMsg(msg: 'No internet connection'.tr,bgClr:kColorsDanger ,txClr:kColorsBackground ).showTxt();
           Get.back();
+          return null;
         });
       if(response.statusCode==200){
         isMobileNoCorrect.value = true;
@@ -241,6 +243,7 @@ class ForgotPasswordController extends GetxController {
           body: bodyJson).catchError((onError){
           Get.back();
           GetSnackMsg(msg: 'No internet connection'.tr,bgClr:kColorsDanger ,txClr:kColorsBackground ).showTxt();
+          return null;
         });
       if(response.statusCode==200){
         otpValidated.value = true;
@@ -272,6 +275,7 @@ class ForgotPasswordController extends GetxController {
           body: bodyJson).catchError((onError){
             Get.back( );
             GetSnackMsg(msg: 'No internet connection'.tr,bgClr:kColorsDanger ,txClr:kColorsBackground ).showTxt();
+            return null;
           });
       if(response.statusCode==200){
         var responseBody = jsonDecode(response.body);
@@ -303,6 +307,7 @@ class ForgotPasswordController extends GetxController {
           body: bodyJson).catchError((onError){
             Get.back( );
             GetSnackMsg(msg: 'No internet connection'.tr,bgClr:kColorsDanger ,txClr:kColorsBackground ).showTxt();
+            return null;
           });
       if(response.statusCode==200){
         var responseBody = jsonDecode(response.body);

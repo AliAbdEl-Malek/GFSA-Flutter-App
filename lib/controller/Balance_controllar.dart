@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 
+
+import 'package:get/state_manager.dart';
 import 'package:http/http.dart' as http;
 
-import 'package:get/get.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/model/balance_model.dart';
-
 import '../Constants.dart';
+import '../model/balance_model.dart';
+import 'url.dart';
 
 class BalanceController extends GetxController {
   // final duesList =RxList<DuesModel>().obs;

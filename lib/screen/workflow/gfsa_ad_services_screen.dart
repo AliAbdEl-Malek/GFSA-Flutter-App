@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_ads_controller.dart';
-import 'package:logix_app/controller/gfsa_api_client.dart';
-import 'package:logix_app/widget/appbar.dart';
-import 'package:logix_app/widget/gfsa_bottom_nav_bar.dart';
-import 'package:logix_app/widget/gfsa_chrome.dart';
-import 'package:logix_app/widget/gfsa_image_viewer.dart';
+import '../../../Constants.dart';
+import '../../../controller/gfsa_ads_controller.dart';
+import '../../../controller/gfsa_api_client.dart';
+import '../../../widget/appbar.dart';
+import '../../../widget/gfsa_bottom_nav_bar.dart';
+import '../../../widget/gfsa_chrome.dart';
+import '../../../widget/gfsa_image_viewer.dart';
 
 class GfsaAdServicesScreen extends StatelessWidget {
   GfsaAdServicesScreen({super.key});

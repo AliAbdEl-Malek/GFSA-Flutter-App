@@ -1,8 +1,8 @@
 import 'dart:convert';
-
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/router/route_constants.dart';
+
+import '../Constants.dart';
+import '../router/route_constants.dart';
 
 class GfsaSessionExpiredException implements Exception {
   const GfsaSessionExpiredException();

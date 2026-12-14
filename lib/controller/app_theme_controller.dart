@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:get/get.dart';
-
 import '../Constants.dart';
 
 class AppThemeController extends GetxController {

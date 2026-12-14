@@ -5,10 +5,10 @@ import 'dart:convert';
 import 'package:http/http.dart'as http;
 
 import 'package:get/get.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/model/dues_model.dart';
 
 import '../Constants.dart';
+import '../model/dues_model.dart';
+import 'url.dart';
 
 class DuesController extends GetxController{
 
@@ -51,6 +51,7 @@ class DuesController extends GetxController{
     }).catchError((onError) async {
      // print(onError.toString());
       retryFuture( await _apiGetDues(),2000);
+      return null;
 
     });
 

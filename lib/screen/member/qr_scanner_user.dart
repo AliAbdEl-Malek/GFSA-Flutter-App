@@ -1,17 +1,16 @@
 import 'dart:convert';
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/login_controller.dart';
-import 'package:logix_app/router/route_constants.dart';
-import 'package:logix_app/screen/member/scanner_error_widget.dart';
-import 'package:logix_app/widget/dailog_widget.dart';
-import 'package:qr_code_scanner/qr_code_scanner.dart';
+import '../../Constants.dart';
+import '../../controller/login_controller.dart';
+import '../../router/route_constants.dart';
+import 'scanner_error_widget.dart';
+import '../../widget/dailog_widget.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 
 class BarcodeScannerWithScanWindow extends StatefulWidget {
-  const BarcodeScannerWithScanWindow({Key? key}) : super(key: key);
+  const BarcodeScannerWithScanWindow({super.key});
 
   @override
   State<BarcodeScannerWithScanWindow> createState() =>
@@ -20,34 +19,31 @@ class BarcodeScannerWithScanWindow extends StatefulWidget {
 
 class _BarcodeScannerWithScanWindowState
     extends State<BarcodeScannerWithScanWindow> {
-  final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
-  QRViewController? _controller;
+  final MobileScannerController controller = MobileScannerController();
   bool _hasHandledScan = false;
   String? _errorMessage;
 
   @override
   void dispose() {
-    _controller?.dispose();
+    controller.dispose();
     super.dispose();
   }
 
-  void _onQRViewCreated(QRViewController controller) {
-    _controller = controller;
-    controller.scannedDataStream.listen((scanData) {
-      if (_hasHandledScan) {
-        return;
-      }
-      final code = scanData.code;
-      if (code == null || code.isEmpty) {
-        return;
-      }
-      _hasHandledScan = true;
-      _handleCode(code);
-    });
+  void _onDetect(BarcodeCapture capture) {
+    final List<Barcode> barcodes = capture.barcodes;
+    if (_hasHandledScan || barcodes.isEmpty) {
+      return;
+    }
+    final code = barcodes.first.rawValue;
+    if (code == null || code.isEmpty) {
+      return;
+    }
+    _hasHandledScan = true;
+    _handleCode(code);
   }
 
   Future<void> _handleCode(String code) async {
-    await _controller?.pauseCamera();
+    await controller.stop();
     Get.offNamed(memberScreenRoute);
 
     try {
@@ -95,23 +91,9 @@ class _BarcodeScannerWithScanWindowState
       body: Stack(
         fit: StackFit.expand,
         children: [
-          QRView(
-            key: qrKey,
-            onQRViewCreated: _onQRViewCreated,
-            onPermissionSet: (controller, permission) {
-              if (!permission && mounted) {
-                setState(() {
-                  _errorMessage = 'Camera permission denied';
-                });
-              }
-            },
-            overlay: QrScannerOverlayShape(
-              borderColor: Colors.white,
-              borderRadius: 10,
-              borderLength: 20,
-              borderWidth: 5,
-              cutOutSize: 250,
-            ),
+          MobileScanner(
+            controller: controller,
+            onDetect: _onDetect,
           ),
           if (_errorMessage != null)
             ScannerErrorWidget(message: _errorMessage!),

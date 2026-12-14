@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:logix_app/language/controller/app_language.dart';
+import '../language/controller/app_language.dart';
 import 'package:get/get.dart';
 
 import '../Constants.dart';

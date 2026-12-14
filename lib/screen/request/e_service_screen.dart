@@ -1,20 +1,20 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/new_request_controller.dart';
-import 'package:logix_app/controller/request_form_controller.dart';
-import 'package:logix_app/router/route_constants.dart';
-import 'package:logix_app/screen/definition_Salary/definition_salary_controller.dart';
-import 'package:logix_app/screen/homescreen/drawer.dart';
-import 'package:logix_app/screen/request/web_veiw_request.dart';
-import 'package:logix_app/screen/request/widget/request_card.dart';
-import 'package:logix_app/widget/appbar.dart';
-import 'package:logix_app/widget/button_navigator_bar.dart';
-import 'package:logix_app/widget/gfsa_bottom_nav_bar.dart';
-import 'package:logix_app/widget/circular_progress.dart';
-import 'package:logix_app/widget/logix_chrome.dart';
-import 'package:logix_app/widget/logix_section.dart';
+import '../../../Constants.dart';
+import '../../../controller/new_request_controller.dart';
+import '../../../controller/request_form_controller.dart';
+import '../../../router/route_constants.dart';
+import '../definition_Salary/definition_salary_controller.dart';
+import '../homescreen/drawer.dart';
+import 'web_veiw_request.dart';
+import 'widget/request_card.dart';
+import '../../../widget/appbar.dart';
+import '../../../widget/button_navigator_bar.dart';
+import '../../../widget/gfsa_bottom_nav_bar.dart';
+import '../../../widget/circular_progress.dart';
+import '../../../widget/logix_chrome.dart';
+import '../../../widget/logix_section.dart';
 
 class EServiceScreen extends StatefulWidget {
   const EServiceScreen({super.key});

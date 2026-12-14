@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_travel_lines_controller.dart';
-import 'package:logix_app/model/gfsa_travel_detail.dart';
-import 'package:logix_app/widget/appbar.dart';
-import 'package:logix_app/widget/gfsa_chrome.dart';
+import '../../../Constants.dart';
+import '../../../controller/gfsa_travel_lines_controller.dart';
+import '../../../model/gfsa_travel_detail.dart';
+import '../../../widget/appbar.dart';
+import '../../../widget/gfsa_chrome.dart';
 
 class GfsaTravelDetailScreen extends StatefulWidget {
   const GfsaTravelDetailScreen({super.key});

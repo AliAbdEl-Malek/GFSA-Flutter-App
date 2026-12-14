@@ -1,19 +1,18 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:loading_indicator/loading_indicator.dart';
-import 'package:logix_app/controller/my_application_controller.dart';
-import 'package:logix_app/controller/network/network_controller.dart';
-import 'package:logix_app/screen/homescreen/drawer.dart';
-import 'package:logix_app/widget/button_navigator_bar.dart';
-import 'package:logix_app/widget/circular_progress.dart';
-import 'package:logix_app/widget/cutom_appbar.dart';
-import 'package:logix_app/widget/no_%20internet.dart';
-
+import '../../controller/my_application_controller.dart';
+import '../../controller/network/network_controller.dart';
+import '../../widget/button_navigator_bar.dart';
+import '../../widget/circular_progress.dart';
+import '../../widget/cutom_appbar.dart';
+import '../../widget/no_%20internet.dart';
 import '../../Constants.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-
 import '../../custom_method.dart';
+import '../homescreen/drawer.dart';
+
 class MyApplicationScreen2 extends StatelessWidget {
   final MyApplicationController controller=Get.put(MyApplicationController());
   final CheckInterNet _networkController=Get.put(CheckInterNet());  @override

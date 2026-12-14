@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/screen/task/detail_task/drop_model.dart';
+import '../../../Constants.dart';
+import '../detail_task/drop_model.dart';
 
 onClickAddStatus(
     controller, BuildContext context, List<DropDownModel> drop) {

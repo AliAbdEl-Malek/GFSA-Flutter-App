@@ -6,20 +6,21 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/no_atterdance_controller.dart';
-import 'package:logix_app/controller/status_controller.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/model/app_setting_model.dart';
 
-import 'package:logix_app/model/attendance_data_model.dart';
-import 'package:logix_app/widget/get_current_date.dart';
-import 'package:logix_app/widget/new_versoin_widget.dart';
-import 'package:logix_app/widget/no_%20internet.dart';
 import 'package:dio/dio.dart' as dios;
+
+import '../Constants.dart';
+import '../model/app_setting_model.dart';
+import '../model/attendance_data_model.dart';
+import '../widget/get_current_date.dart';
+import '../widget/new_versoin_widget.dart';
+import '../widget/no_ internet.dart';
+import 'no_atterdance_controller.dart';
+import 'status_controller.dart';
+import 'url.dart';
 
 class AttendanceDataController extends GetxController {
   var attendanceDataModel = AttendanceDataModel(locations: []).obs;
@@ -166,7 +167,7 @@ class AttendanceDataController extends GetxController {
   }
 
   Future PostConfirmAttendance(dynamic map) async {
-    final AttendanceDataController _attendanceDataController = Get.put(
+    Get.put(
       AttendanceDataController(),
     );
 
@@ -261,6 +262,7 @@ class AttendanceDataController extends GetxController {
     }).catchError((onError) async {
       print(onError.toString());
       // retryFuture(await apiGetAttendanceData(),2000);
+      return null;
     });
   }
 

@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/widget/appbar.dart';
-import 'package:logix_app/widget/gfsa_chrome.dart';
+import '../../../Constants.dart';
+import '../../../widget/appbar.dart';
+import '../../../widget/gfsa_chrome.dart';
 
 class GfsaSupportScreen extends StatelessWidget {
   const GfsaSupportScreen({super.key});

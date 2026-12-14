@@ -6,13 +6,13 @@
 // import 'dart:convert' ;
 //
 // import 'package:get/get.dart';
-// import 'package:logix_app/Constants.dart';
-// import 'package:logix_app/controller/url.dart';
-// import 'package:logix_app/model/app_setting_model.dart';
-// import 'package:logix_app/model/current_model.dart';
+// import '../Constants.dart';
+// import '../controller/url.dart';
+// import '../model/app_setting_model.dart';
+// import '../model/current_model.dart';
 //
-// import 'package:logix_app/model/outbox_model.dart';
-// import 'package:logix_app/model/payslip_model.dart';
+// import '../model/outbox_model.dart';
+// import '../model/payslip_model.dart';
 // class AppSettingController extends GetxController{
 //
 //    AppSettingModel? appSettingModel ;

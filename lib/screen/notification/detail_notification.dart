@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/notification_controller.dart';
-import 'package:logix_app/screen/homescreen/drawer.dart';
-import 'package:logix_app/widget/circular_progress.dart';
-import 'package:logix_app/widget/cutom_appbar.dart';
+import '../../Constants.dart';
+import '../../controller/notification_controller.dart';
+import '../homescreen/drawer.dart';
+import '../../widget/circular_progress.dart';
+import '../../widget/cutom_appbar.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class DetailNotificationScreen extends StatefulWidget {

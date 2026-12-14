@@ -1,8 +1,10 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_session_guard.dart';
+
+
+import '../Constants.dart';
+import 'gfsa_session_guard.dart';
 
 class GfsaApiClient {
   static const String defaultBaseUrl = 'https://stg-erp.gfsa.gov.sa';

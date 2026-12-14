@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:logix_app/model/gfsa_travel_lines.dart';
-import 'package:logix_app/model/gfsa_user_extension.dart';
+import '../lib/model/gfsa_travel_lines.dart';
+import '../lib/model/gfsa_user_extension.dart';
 
 void main() {
   test('builds GFSA travel lines URI with employee year pagination params', () {

@@ -1,14 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/information_controller.dart';
-import 'package:logix_app/controller/network/network_controller.dart';
-import 'package:logix_app/controller/transaction_controller.dart';
-import 'package:logix_app/custom_method.dart';
-import 'package:logix_app/model/my_Aplication_model.dart';
-import 'package:logix_app/screen/information/detail_application_screen.dart';
-import 'package:logix_app/widget/logix_chrome.dart';
+import '../../../Constants.dart';
+import '../../../controller/information_controller.dart';
+import '../../../controller/network/network_controller.dart';
+import '../../../controller/transaction_controller.dart';
+import '../../../custom_method.dart';
+import '../../../model/my_Aplication_model.dart';
+import '../../information/detail_application_screen.dart';
+import '../../../widget/logix_chrome.dart';
 import 'package:shimmer_animation/shimmer_animation.dart';
 
 class ApplicationCardCustom extends StatelessWidget {

@@ -3,8 +3,8 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/url.dart';
+import '../Constants.dart';
+import '../controller/url.dart';
 
 Future<DateTime> getCurrentTime() async {
 

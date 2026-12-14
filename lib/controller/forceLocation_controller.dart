@@ -1,10 +1,11 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/widget/customButton.dart';
+
+import '../Constants.dart';
+import '../widget/customButton.dart';
 
 class ForceLocationController extends GetxController implements GetxService {
   bool hasLocationPermission = false;

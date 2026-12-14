@@ -1,10 +1,11 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_api_client.dart';
-import 'package:logix_app/model/gfsa_notification.dart';
 import 'package:signalr_netcore/signalr_client.dart';
+
+import '../Constants.dart';
+import '../model/gfsa_notification.dart';
+import 'gfsa_api_client.dart';
 
 class GfsaNotificationsController extends GetxController {
   final GfsaApiClient _client = GfsaApiClient();

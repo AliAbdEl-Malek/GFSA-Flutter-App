@@ -1,16 +1,18 @@
 
 
-import 'package:get/get.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
 import 'dart:async';
 import 'package:http/http.dart'as http;
 import 'dart:convert' ;
-import 'package:flutter/material.dart';
 import 'package:loading_indicator/loading_indicator.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/model/alt_employee_model.dart';
+
+import '../Constants.dart';
+import '../model/alt_employee_model.dart';
+import 'url.dart';
+
 class AltEmployeeController extends GetxController{
   late TextEditingController altEmployeeController;
   @override

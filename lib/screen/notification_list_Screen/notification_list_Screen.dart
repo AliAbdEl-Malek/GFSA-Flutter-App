@@ -1,11 +1,11 @@
 
 
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/screen/notification_list_Screen/notification_list_controllar.dart';
+import '../../Constants.dart';
+import 'notification_list_controllar.dart';
 
 import '../../widget/circular_progress.dart';
 import '../../widget/logix_chrome.dart';

@@ -4,9 +4,10 @@ import 'dart:convert';
 import 'package:get/get.dart';
 
 import 'package:http/http.dart'as http;
-import 'package:logix_app/controller/url.dart';
+
 
 import '../Constants.dart';
+import 'url.dart';
 class EmpCardController extends GetxController{
   var empCardModel = EmpCardModel().obs;
   var loading = true.obs;

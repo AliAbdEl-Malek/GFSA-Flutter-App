@@ -1,11 +1,11 @@
 
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/screen/training_screen/training_controller.dart';
-import 'package:logix_app/widget/appbar.dart';
-import 'package:logix_app/widget/circular_progress.dart';
+import '../../Constants.dart';
+import 'training_controller.dart';
+import '../../widget/appbar.dart';
+import '../../widget/circular_progress.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 

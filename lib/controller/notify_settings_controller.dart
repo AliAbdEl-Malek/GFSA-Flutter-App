@@ -3,11 +3,12 @@ import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/controller/url.dart';
 import 'package:http/http.dart' as http;
-import 'package:logix_app/main.dart';
-import 'package:logix_app/model/notify_setting_model.dart';
+
 import '../Constants.dart';
+import '../main.dart';
+import '../model/notify_setting_model.dart';
+import 'url.dart';
 import '../widget/custom_succes_dialog.dart';
 
 class NotifySettingsController extends GetxController {

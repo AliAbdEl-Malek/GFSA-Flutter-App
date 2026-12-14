@@ -1,14 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/groupLogix_Controller.dart';
-import 'package:logix_app/model/group_logix_subject_model.dart';
-import 'package:logix_app/widget/appbar.dart';
-import 'package:logix_app/widget/button_navigator_bar.dart';
-import 'package:logix_app/widget/dailog_widget.dart';
-import 'package:logix_app/widget/image_widegt.dart';
-import 'package:logix_app/widget/input_text.dart';
-import 'package:logix_app/widget/my_widgetHtml.dart';
+import '../../../Constants.dart';
+import '../../../controller/groupLogix_Controller.dart';
+import '../../../model/group_logix_subject_model.dart';
+import '../../../widget/appbar.dart';
+import '../../../widget/button_navigator_bar.dart';
+import '../../../widget/dailog_widget.dart';
+import '../../../widget/image_widegt.dart';
+import '../../../widget/input_text.dart';
+import '../../../widget/my_widgetHtml.dart';
 
 
 import 'package:flutter_screenutil/flutter_screenutil.dart';

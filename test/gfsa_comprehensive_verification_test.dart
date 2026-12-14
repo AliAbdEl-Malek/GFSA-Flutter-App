@@ -2,11 +2,11 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_api_client.dart';
-import 'package:logix_app/controller/gfsa_sign_in_token_auth.dart';
-import 'package:logix_app/controller/login_controller.dart';
-import 'package:logix_app/main.dart';
+import '../lib/Constants.dart';
+import '../lib/controller/gfsa_api_client.dart';
+import '../lib/controller/gfsa_sign_in_token_auth.dart';
+import '../lib/controller/login_controller.dart';
+import '../lib/main.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

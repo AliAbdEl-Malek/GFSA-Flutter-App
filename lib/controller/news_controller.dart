@@ -1,13 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_api_client.dart';
-import 'package:logix_app/controller/network/network_controller.dart';
-import 'package:logix_app/model/news_item_model.dart';
+
+import '../Constants.dart';
+import 'gfsa_api_client.dart';
+import 'network/network_controller.dart';
+import '../model/news_item_model.dart';
 
 class NewsController extends GetxController
     with StateMixin<List<NewsItemModel>> {

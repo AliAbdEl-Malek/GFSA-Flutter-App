@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:logix_app/Constants.dart';
+import '../Constants.dart';
 
 class ImageWidget extends StatelessWidget {
   final String imageUrl;

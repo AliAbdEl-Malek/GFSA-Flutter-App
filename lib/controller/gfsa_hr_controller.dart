@@ -4,10 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_api_client.dart';
-import 'package:logix_app/model/gfsa_exemption.dart';
-import 'package:logix_app/model/gfsa_locale_utils.dart';
+
+import '../Constants.dart';
+import '../model/gfsa_exemption.dart';
+import '../model/gfsa_locale_utils.dart';
+import 'gfsa_api_client.dart';
+
 
 class GfsaHrController extends GetxController {
   final GfsaApiClient _client = GfsaApiClient();

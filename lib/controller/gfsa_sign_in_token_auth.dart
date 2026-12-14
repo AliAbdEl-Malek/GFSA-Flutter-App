@@ -1,7 +1,8 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:logix_app/model/gfsa_auth_response.dart';
+
+import '../model/gfsa_auth_response.dart';
 
 class GfsaSignInTokenAuthService {
   static const String authUrl =

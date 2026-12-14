@@ -1,12 +1,13 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_session_guard.dart';
-import 'package:logix_app/controller/profile_controller.dart';
-import 'package:logix_app/model/gfsa_monthly_attendance.dart';
+
+import '../Constants.dart';
+import '../model/gfsa_monthly_attendance.dart';
+import 'gfsa_session_guard.dart';
+import 'profile_controller.dart';
 
 class GfsaMonthlyAttendanceController extends GetxController {
   final ProfileController _profileController = Get.put(ProfileController());

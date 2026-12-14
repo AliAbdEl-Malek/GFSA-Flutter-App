@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
+import '../../Constants.dart';
 import '../utils/langs/ar.dart';
 import '../utils/langs/en.dart';
 

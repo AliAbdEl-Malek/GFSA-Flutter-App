@@ -1,21 +1,21 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:get/get.dart' as gets;
 import 'package:intl/intl.dart';
 import 'package:loading_indicator/loading_indicator.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/drop_button_controller.dart';
-import 'package:logix_app/controller/file_piker.dart';
-import 'package:logix_app/controller/new_request_controller.dart';
-import 'package:logix_app/controller/switch_controller.dart';
-import 'package:logix_app/screen/request/widget/drop_down_request_custom.dart';
-import 'package:logix_app/widget/circular_progress.dart';
-import 'package:logix_app/widget/customButton.dart';
+import '../../../Constants.dart';
+import '../../../controller/drop_button_controller.dart';
+import '../../../controller/file_piker.dart';
+import '../../../controller/new_request_controller.dart';
+import '../../../controller/switch_controller.dart';
+import 'drop_down_request_custom.dart';
+import '../../../widget/circular_progress.dart';
+import '../../../widget/customButton.dart';
 import 'package:dio/dio.dart' as dios;
-import 'package:logix_app/widget/date_picker_filed.dart';
-import 'package:logix_app/widget/fileupload_widget.dart';
-import 'package:logix_app/widget/input_text.dart';
+import '../../../widget/date_picker_filed.dart';
+import '../../../widget/fileupload_widget.dart';
+import '../../../widget/input_text.dart';
 
 import '../../../controller/custom_dropdown_controller.dart';
 

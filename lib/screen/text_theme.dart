@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:logix_app/Constants.dart';
+import '../Constants.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 
 ThemeData themeData = ThemeData();

@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/model/step_model.dart';
+import '../../../Constants.dart';
+import '../../../model/step_model.dart';
 
 onClickStepTransationBottomSheet(
     BuildContext context, List<StepModel> stepModel, Function(int id) onPress) {

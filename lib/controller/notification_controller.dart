@@ -1,12 +1,13 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/model/notification.dart';
+
+import '../Constants.dart';
+import 'url.dart';
+import '../model/notification.dart';
 
 class NotificationController extends GetxController {
   int pageNumber = 1;

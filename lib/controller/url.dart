@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 
-import 'package:logix_app/Constants.dart';
+import '../Constants.dart';
 // const defualtUrl = 'https://Api.logix-erp.com';
 // // const defualtUrl = 'http://api.ss4it.com.sa';
 // //const defualtUrl = 'http://127.0.0.1:5001';

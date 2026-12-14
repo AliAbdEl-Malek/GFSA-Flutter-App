@@ -1,4 +1,4 @@
-import 'package:logix_app/model/gfsa_user_extension.dart';
+import 'gfsa_user_extension.dart';
 
 String normalizeGfsaEmployeeId(String? value) {
   final normalized = value?.trim() ?? '';

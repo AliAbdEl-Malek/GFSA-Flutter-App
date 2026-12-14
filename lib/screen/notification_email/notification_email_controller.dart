@@ -3,9 +3,9 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:get/get.dart';
-import 'package:logix_app/model/Inbox_model.dart';
+import '../../model/Inbox_model.dart';
 import 'package:http/http.dart'as http;
-import 'package:logix_app/screen/notification_email/notification_email_model.dart';
+import 'notification_email_model.dart';
 import '../../../Constants.dart';
 import '../../controller/network/network_controller.dart';
 import '../../controller/url.dart';

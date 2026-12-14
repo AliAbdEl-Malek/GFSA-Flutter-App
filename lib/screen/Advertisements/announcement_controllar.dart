@@ -2,10 +2,10 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:logix_app/screen/Advertisements/announcement_model.dart';
+import 'announcement_model.dart';
 import 'package:http/http.dart' as http;
 import '../../../Constants.dart';
 import '../../controller/network/network_controller.dart';

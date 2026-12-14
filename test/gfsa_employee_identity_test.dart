@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:logix_app/model/gfsa_employee_identity.dart';
-import 'package:logix_app/model/gfsa_user_extension.dart';
+import '../lib/model/gfsa_employee_identity.dart';
+import '../lib/model/gfsa_user_extension.dart';
 
 void main() {
   test('resolveGfsaEmployeeId returns the direct profile employee id first',

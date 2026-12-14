@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/model/gfsa_employee_identity.dart';
-import 'package:logix_app/model/gfsa_user_extension.dart';
+import '../Constants.dart';
+import 'gfsa_employee_identity.dart';
+import 'gfsa_user_extension.dart';
 
 const String gfsaErpOrigin = 'https://stg-erp.gfsa.gov.sa';
 const String gfsaErpApiHost = 'stg-erp.gfsa.gov.sa';

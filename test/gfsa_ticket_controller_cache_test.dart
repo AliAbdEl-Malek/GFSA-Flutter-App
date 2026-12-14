@@ -6,11 +6,11 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_ticket_controller.dart';
-import 'package:logix_app/controller/profile_controller.dart';
-import 'package:logix_app/model/profile_model.dart';
-import 'package:logix_app/model/gfsa_ticket.dart';
+import '../lib/Constants.dart';
+import '../lib/controller/gfsa_ticket_controller.dart';
+import '../lib/controller/profile_controller.dart';
+import '../lib/model/profile_model.dart';
+import '../lib/model/gfsa_ticket.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

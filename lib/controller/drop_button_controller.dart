@@ -5,11 +5,11 @@ import 'package:http/http.dart'as http;
 
 
 import 'package:get/get.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/model/drop_button_model.dart';
 
 
 import '../Constants.dart';
+import '../model/drop_button_model.dart';
+import 'url.dart';
 
 class DropButtonController extends GetxController{
   final dropButtonList =RxList<DropButtonModel>().obs;

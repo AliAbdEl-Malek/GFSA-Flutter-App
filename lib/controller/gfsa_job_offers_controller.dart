@@ -1,6 +1,8 @@
 import 'package:get/get.dart';
-import 'package:logix_app/controller/gfsa_api_client.dart';
-import 'package:logix_app/model/gfsa_job_offer.dart';
+
+import '../model/gfsa_job_offer.dart';
+import 'gfsa_api_client.dart';
+
 
 class GfsaJobOffersController extends GetxController {
   final GfsaApiClient _client = GfsaApiClient();

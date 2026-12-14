@@ -3,9 +3,10 @@ import 'dart:async';
 import 'package:http/http.dart'as http;
 import 'dart:convert' ;
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/model/status_model.dart';
+
+import '../Constants.dart';
+import 'url.dart';
+import '../model/status_model.dart';
 import 'network/network_controller.dart';
 
 class StatusController extends GetxController with StateMixin<StatusModel> {

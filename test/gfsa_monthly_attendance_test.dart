@@ -1,5 +1,5 @@
+import 'package:Logix_app/model/gfsa_monthly_attendance.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:logix_app/model/gfsa_monthly_attendance.dart';
 
 void main() {
   test('builds GFSA monthly attendance URI with encoded start date', () {

@@ -1,11 +1,11 @@
 
 import 'package:dotted_decoration/dotted_decoration.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/file_piker.dart';
-import 'package:logix_app/widget/CustomText.dart';
+import '../Constants.dart';
+import '../controller/file_piker.dart';
+import 'CustomText.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 
 class FileUploadCustom extends StatelessWidget {

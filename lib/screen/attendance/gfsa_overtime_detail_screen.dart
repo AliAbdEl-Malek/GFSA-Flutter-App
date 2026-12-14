@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_overtime_controller.dart';
-import 'package:logix_app/model/gfsa_overtime_detail.dart';
-import 'package:logix_app/model/gfsa_locale_utils.dart';
-import 'package:logix_app/widget/appbar.dart';
-import 'package:logix_app/widget/gfsa_chrome.dart';
+import '../../Constants.dart';
+import '../../controller/gfsa_overtime_controller.dart';
+import '../../model/gfsa_overtime_detail.dart';
+import '../../model/gfsa_locale_utils.dart';
+import '../../widget/appbar.dart';
+import '../../widget/gfsa_chrome.dart';
 
 class GfsaOvertimeDetailScreen extends StatefulWidget {
   const GfsaOvertimeDetailScreen({super.key});

@@ -1,12 +1,14 @@
 import 'package:get/get.dart';
-import 'package:logix_app/controller/gfsa_api_client.dart';
-import 'package:logix_app/controller/gfsa_dashboard_controller.dart';
-import 'package:logix_app/controller/gfsa_session_guard.dart';
-import 'package:logix_app/controller/gfsa_users_controller.dart';
-import 'package:logix_app/controller/profile_controller.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/model/gfsa_employee_identity.dart';
-import 'package:logix_app/model/gfsa_locale_utils.dart';
+
+import '../Constants.dart';
+import '../model/gfsa_employee_identity.dart';
+import '../model/gfsa_locale_utils.dart';
+import 'gfsa_api_client.dart';
+import 'gfsa_dashboard_controller.dart';
+import 'gfsa_session_guard.dart';
+import 'gfsa_users_controller.dart';
+import 'profile_controller.dart';
+
 
 enum GfsaRequestDirection { outgoing, incoming }
 

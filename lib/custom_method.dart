@@ -1,12 +1,12 @@
 
-import 'package:flutter/material.dart';
-import 'package:logix_app/controller/detail_controler.dart';
-import 'package:logix_app/controller/information_controller.dart';
-import 'package:logix_app/controller/transaction_controller.dart';
-import 'package:logix_app/model/my_Aplication_model.dart';
+import 'package:material_ui/material_ui.dart';
+import 'controller/detail_controler.dart';
+import 'controller/information_controller.dart';
+import 'controller/transaction_controller.dart';
+import 'model/my_Aplication_model.dart';
 
-import 'package:logix_app/widget/custom_succes_dialog.dart';
-import 'package:logix_app/widget/language_bottom_sheetwidget.dart';
+import 'widget/custom_succes_dialog.dart';
+import 'widget/language_bottom_sheetwidget.dart';
 import 'package:get/get.dart';
 
 

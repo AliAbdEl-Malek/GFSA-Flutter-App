@@ -1,15 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/screen/definition_Salary/definition_salary_controller.dart';
-import 'package:logix_app/screen/definition_Salary/pdf_display.dart';
-import 'package:logix_app/screen/definition_Salary/selectCustom_definitionSalary.dart';
-import 'package:logix_app/screen/homescreen/drawer.dart';
-import 'package:logix_app/widget/appbar.dart';
-import 'package:logix_app/widget/button_navigator_bar.dart';
-import 'package:logix_app/widget/circular_progress.dart';
-import 'package:logix_app/widget/customButton.dart';
-import 'package:logix_app/widget/input_text.dart';
+import '../../../Constants.dart';
+import 'definition_salary_controller.dart';
+import 'pdf_display.dart';
+import 'selectCustom_definitionSalary.dart';
+import '../homescreen/drawer.dart';
+import '../../widget/appbar.dart';
+import '../../widget/button_navigator_bar.dart';
+import '../../widget/circular_progress.dart';
+import '../../widget/customButton.dart';
+import '../../widget/input_text.dart';
 
 
 class DefinitionSalaryScreen extends StatefulWidget {

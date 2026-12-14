@@ -2,18 +2,18 @@
 
 
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/screen/task/detail/add_status.dart';
-import 'package:logix_app/screen/task/myTask/task_controller.dart';
-import 'package:logix_app/widget/circular_progress.dart';
-import 'package:logix_app/widget/customButton.dart';
-import 'package:logix_app/widget/date_picker_filed.dart';
-import 'package:logix_app/widget/input_text.dart';
+import '../../../Constants.dart';
+import '../screen/task/detail/add_status.dart';
+import '../screen/task/myTask/task_controller.dart';
+import 'circular_progress.dart';
+import 'customButton.dart';
+import 'date_picker_filed.dart';
+import 'input_text.dart';
 
 class FilterScreen extends StatelessWidget {
    FilterScreen({Key? key}) : super(key: key);

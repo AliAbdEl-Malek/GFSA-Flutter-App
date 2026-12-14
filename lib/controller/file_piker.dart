@@ -1,4 +1,5 @@
-import 'dart:io';
+
+import 'dart:io' show File;
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
@@ -76,15 +77,15 @@ chooseFile({ required FileType type,Function? onDone}) async {
 
 print('fawaz file');
   try {
-     final result = await FilePicker.platform.pickFiles(
+     final result = await FilePicker.pickFiles(
       type:type,
       allowedExtensions:type==FileType.image?null: ['jpg', 'pdf', 'doc','ppt','mdb','docx','xlsx','jpeg','jpg','png','gif'],);
-    if (result == null) {
+    if (result.isEmpty) {
       print('fawaz file ');
       return;
     }
 
-    PlatformFile file = result.files.first;
+    PlatformFile file = result.first;
 
     name =file.name;
     // baseFile.value = base64Encode(file.path.codeUnits);
@@ -117,7 +118,7 @@ print('fawaz file');
 
     final File image = (File(pickedFile.path));
 
-    //PlatformFile file = result.files.first;
+    //PlatformFile file = result.first;
   DateTime now=DateTime.now();
     name =now.toString();
     // baseFile.value = base64Encode(file.path.codeUnits);

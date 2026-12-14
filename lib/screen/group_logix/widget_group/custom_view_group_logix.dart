@@ -1,18 +1,18 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:loading_indicator/loading_indicator.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/groupLogix_Controller.dart';
+import '../../../Constants.dart';
+import '../../../controller/groupLogix_Controller.dart';
 
-import 'package:logix_app/screen/group_logix/widget_group/common_q_card_widget.dart';
-import 'package:logix_app/screen/group_logix/widget_group/custom_forum_widget.dart';
-import 'package:logix_app/screen/group_logix/widget_group/notification_logix_widget.dart';
-import 'package:logix_app/widget/appbar.dart';
-import 'package:logix_app/widget/button_navigator_bar.dart';
+import 'common_q_card_widget.dart';
+import 'custom_forum_widget.dart';
+import 'notification_logix_widget.dart';
+import '../../../widget/appbar.dart';
+import '../../../widget/button_navigator_bar.dart';
 
-import 'package:logix_app/screen/group_logix/widget_group/custom_subject_widget.dart';
+import 'custom_subject_widget.dart';
 
-import 'package:logix_app/widget/no_data_widget.dart';
+import '../../../widget/no_data_widget.dart';
 
 
 import 'package:flutter_screenutil/flutter_screenutil.dart';

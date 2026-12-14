@@ -1,13 +1,14 @@
 
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart'as http;
 import 'dart:convert' ;
 
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/model/detail_model.dart';
+
+import '../Constants.dart';
+import '../model/detail_model.dart';
+import 'url.dart';
 
 class DetailController extends GetxController with GetSingleTickerProviderStateMixin{
 

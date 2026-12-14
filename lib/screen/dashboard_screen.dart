@@ -2,17 +2,17 @@
 // import 'package:flutter/cupertino.dart';
 // import 'package:flutter/widgets.dart';
 // import 'package:flutter_screenutil/flutter_screenutil.dart';
-// import 'package:flutter/material.dart';
+// import 'package:material_ui/material_ui.dart';
 // import 'package:fluttertoast/fluttertoast.dart';
 // import 'package:get/get.dart';
-// import 'package:logix_app/controller/dashboard.dart';
-// import 'package:logix_app/controller/notification_controller.dart';
+// import '../controller/dashboard.dart';
+// import '../controller/notification_controller.dart';
 //
-// import 'package:logix_app/language/controller/app_language.dart';
-// import 'package:logix_app/screen/homescreen/Home_screen.dart';
-// import 'package:logix_app/screen/homescreen/drawer.dart';
-// import 'package:logix_app/screen/notification/notification.dart';
-// import 'package:logix_app/screen/profile/profile_Screen.dart';
+// import '../language/controller/app_language.dart';
+// import '../screen/homescreen/Home_screen.dart';
+// import '../screen/homescreen/drawer.dart';
+// import '../screen/notification/notification.dart';
+// import '../screen/profile/profile_Screen.dart';
 //
 //
 // import '../Constants.dart';

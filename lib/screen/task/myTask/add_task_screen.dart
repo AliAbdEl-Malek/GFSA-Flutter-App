@@ -1,17 +1,17 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/file_piker.dart';
-import 'package:logix_app/screen/task/myTask/selectCustom_assign.dart';
-import 'package:logix_app/screen/task/myTask/selectCustom_priority.dart';
-import 'package:logix_app/screen/task/myTask/task_controller.dart';
-import 'package:logix_app/widget/customButton.dart';
+import '../../../Constants.dart';
+import '../../../controller/file_piker.dart';
+import './selectCustom_assign.dart';
+import './selectCustom_priority.dart';
+import './task_controller.dart';
+import '../../../widget/customButton.dart';
 import 'package:dio/dio.dart' as dio;
-import 'package:logix_app/widget/date_picker_filed.dart';
-import 'package:logix_app/widget/fileupload_widget.dart';
-import 'package:logix_app/widget/getDateToday.dart';
-import 'package:logix_app/widget/input_text.dart';
+import '../../../widget/date_picker_filed.dart';
+import '../../../widget/fileupload_widget.dart';
+import '../../../widget/getDateToday.dart';
+import '../../../widget/input_text.dart';
 
 onClickAddTask(BuildContext context, TaskController controller) {
   final _formKey = GlobalKey<FormState>();

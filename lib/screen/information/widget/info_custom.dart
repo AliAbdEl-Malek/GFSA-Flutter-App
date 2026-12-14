@@ -1,10 +1,10 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/information_controller.dart';
-import 'package:logix_app/model/information_model.dart';
-import 'package:logix_app/screen/information/detail_application_screen.dart';
+import '../../../Constants.dart';
+import '../../../controller/information_controller.dart';
+import '../../../model/information_model.dart';
+import '../detail_application_screen.dart';
 import 'package:shimmer_animation/shimmer_animation.dart';
 
 

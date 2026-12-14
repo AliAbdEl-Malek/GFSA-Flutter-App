@@ -4,10 +4,12 @@ import 'dart:convert';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_session_guard.dart';
-import 'package:logix_app/controller/profile_controller.dart';
-import 'package:logix_app/model/gfsa_ticket.dart';
+
+import '../Constants.dart';
+import '../model/gfsa_ticket.dart';
+import 'gfsa_session_guard.dart';
+import 'profile_controller.dart';
+
 
 enum GfsaTicketsViewMode {
   list,

@@ -1,22 +1,22 @@
 
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/screen/homescreen/drawer.dart';
-import 'package:logix_app/screen/task/detail/add_status.dart';
-import 'package:logix_app/screen/task/detail_task/detail_task_controller.dart';
-import 'package:logix_app/screen/task/detail_task/detail_task_model.dart';
-import 'package:logix_app/screen/task/myTask/task_controller.dart';
-import 'package:logix_app/widget/appbar.dart';
-import 'package:logix_app/widget/button_navigator_bar.dart';
-import 'package:logix_app/widget/circular_progress.dart';
-import 'package:logix_app/widget/customButton.dart';
-import 'package:logix_app/widget/input_text.dart';
-import 'package:logix_app/widget/no_%20internet.dart';
+import '../../../Constants.dart';
+import '../../homescreen/drawer.dart';
+import 'add_status.dart';
+import '../detail_task/detail_task_controller.dart';
+import '../detail_task/detail_task_model.dart';
+import '../myTask/task_controller.dart';
+import '../../../widget/appbar.dart';
+import '../../../widget/button_navigator_bar.dart';
+import '../../../widget/circular_progress.dart';
+import '../../../widget/customButton.dart';
+import '../../../widget/input_text.dart';
+import '../../../widget/no_%20internet.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 

@@ -1,16 +1,20 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/model/attandance_info_model.dart';
-import 'package:logix_app/model/attendance_model.dart';
+// import '../Constants.dart';
+// import '../controller/url.dart';
+// import '../model/attandance_info_model.dart';
+// import '../model/attendance_model.dart';
 
+import '../Constants.dart';
+import '../model/attandance_info_model.dart';
 import '../model/attendance_confirm_info_model.dart';
 import '../model/attendance_confirm_model.dart';
+import '../model/attendance_model.dart';
+import 'url.dart';
 
 class AttendanceController extends GetxController
     with SingleGetTickerProviderMixin {
@@ -100,6 +104,7 @@ class AttendanceController extends GetxController
       }
     }).catchError((onError) async {
       retryFuture(await apiGetAttendance(), 2000);
+      return null;
     });
   }
 
@@ -131,6 +136,7 @@ class AttendanceController extends GetxController
       }
     }).catchError((onError) async {
       retryFuture(await apiGetAttendance(), 2000);
+      return null;
     });
   }
 

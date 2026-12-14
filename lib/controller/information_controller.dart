@@ -2,12 +2,12 @@
 import 'dart:async';
 import 'package:http/http.dart'as http;
 import 'dart:convert' ;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/model/information_model.dart';
-import 'package:logix_app/screen/Assignes/assignes_model.dart';
+import '../Constants.dart';
+import 'url.dart';
+import '../model/information_model.dart';
+import '../screen/Assignes/assignes_model.dart';
 
 class InformationController extends GetxController with SingleGetTickerProviderMixin{
   late TabController tabController;

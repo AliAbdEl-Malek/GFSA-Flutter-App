@@ -7,9 +7,11 @@ import 'package:get_storage/get_storage.dart';
 import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' as html_parser;
 import 'package:http/http.dart' as http;
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_api_client.dart';
-import 'package:logix_app/controller/gfsa_session_guard.dart';
+
+import '../Constants.dart';
+import 'gfsa_api_client.dart';
+import 'gfsa_session_guard.dart';
+
 
 class GfsaAdsController extends GetxController {
   final GfsaApiClient _client = GfsaApiClient();

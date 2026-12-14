@@ -1,5 +1,5 @@
 import 'package:get_storage/get_storage.dart';
-import 'package:logix_app/Constants.dart';
+import '../../../Constants.dart';
 
 class LocalStorage {
 

@@ -6,17 +6,17 @@
 //
 //
 // import 'package:device_info_plus/device_info_plus.dart';
-// import 'package:flutter/material.dart';
+// import 'package:material_ui/material_ui.dart';
 // //import 'package:flutter_background_service/flutter_background_service.dart';
 // //import 'package:flutter_background_service_android/flutter_background_service_android.dart';
 // import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 // import 'package:get/get.dart';
 // import 'package:get_storage/get_storage.dart';
 // import 'package:intl/intl.dart';
-// import 'package:logix_app/Constants.dart';
-// import 'package:logix_app/controller/attendance_data_controller.dart';
-// import 'package:logix_app/controller/background_notification_local/notification.dart';
-// import 'package:logix_app/model/attendance_data_model.dart';
+// import '../../Constants.dart';
+// import '../attendance_data_controller.dart';
+// import 'notification.dart';
+// import '../../model/attendance_data_model.dart';
 // import 'package:workmanager/workmanager.dart';
 //
 // final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =

@@ -1,18 +1,18 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/detail_controler.dart';
-import 'package:logix_app/controller/network/network_controller.dart';
-import 'package:logix_app/controller/transaction_controller.dart';
-import 'package:logix_app/screen/definition_Salary/definition_salary_controller.dart';
-import 'package:logix_app/screen/information/assign_commit.dart';
-import 'package:logix_app/screen/information/detail_screen.dart';
-import 'package:logix_app/screen/information/previous_transaction_screen.dart';
-import 'package:logix_app/screen/information/transaction_screen.dart';
-import 'package:logix_app/screen/information/widget/info_custom.dart';
-import 'package:logix_app/widget/appbar.dart';
-import 'package:logix_app/widget/button_navigator_bar.dart';
+import '../../Constants.dart';
+import '../../controller/detail_controler.dart';
+import '../../controller/network/network_controller.dart';
+import '../../controller/transaction_controller.dart';
+import '../definition_Salary/definition_salary_controller.dart';
+import 'assign_commit.dart';
+import 'detail_screen.dart';
+import 'previous_transaction_screen.dart';
+import 'transaction_screen.dart';
+import 'widget/info_custom.dart';
+import '../../widget/appbar.dart';
+import '../../widget/button_navigator_bar.dart';
 
 import '../../controller/information_controller.dart';
 

@@ -1,10 +1,12 @@
 
 
 import 'package:dio/dio.dart' as dio;
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/url.dart';
+import 'package:pdf/widgets.dart';
+
+import '../../Constants.dart';
+import '../url.dart';
+
 
 class ApiService extends GetConnect {
   dio.Dio _dio = dio.Dio();
@@ -17,8 +19,6 @@ class ApiService extends GetConnect {
 
       response= await _dio.get(ApiUrls.urlBase+url,options:
       dio.Options(headers: buildAuthHeaders()));
-      // print("\nresponse.statusCode \n${response.statusCode}\n");
-      // print("\nresponse.body\nresponse.body ${response.data}\n");
 
       return response;
 
@@ -68,7 +68,7 @@ class ApiService extends GetConnect {
   Future postDataLogin({ required String url,  Map<String,dynamic>?header , Map<String,dynamic> ?body}) async {
     dio.Response   response;
     try{
-      response= await _dio.post(ApiUrls.urlBase+url,options: dio.Options(headers: header),data: dio.FormData.fromMap( body!),onSendProgress: (count, total) => Center(child: CircularProgressIndicator()),);
+      response= await _dio.post(ApiUrls.urlBase+url,options: dio.Options(headers: header),data: dio.FormData.fromMap( body!),onSendProgress: (count, total) => Center(child: CircularProgressIndicator(value: count / total)),);
 
 
       return response;

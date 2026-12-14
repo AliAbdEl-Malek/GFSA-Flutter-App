@@ -1,22 +1,22 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/app_theme_controller.dart';
-import 'package:logix_app/init.dart';
-import 'package:logix_app/language/controller/app_language.dart';
-import 'package:logix_app/router/route_constants.dart';
-import 'package:logix_app/screen/homescreen/change_app_color.dart';
-import 'package:logix_app/screen/training_screen/training_screen.dart';
-import 'package:logix_app/widget/animated_custom_dialog.dart';
-import 'package:logix_app/widget/drop_button_change_company.dart';
-import 'package:logix_app/widget/gfsa_chrome.dart';
-import 'package:logix_app/widget/guest_dialog.dart';
-import 'package:logix_app/widget/language_flag_switcher.dart';
+import '../../Constants.dart';
+import '../../controller/app_theme_controller.dart';
+import '../../init.dart';
+import '../../language/controller/app_language.dart';
+import '../../router/route_constants.dart';
+import 'change_app_color.dart';
+import '../training_screen/training_screen.dart';
+import '../../widget/animated_custom_dialog.dart';
+import '../../widget/drop_button_change_company.dart';
+import '../../widget/gfsa_chrome.dart';
+import '../../widget/guest_dialog.dart';
+import '../../widget/language_flag_switcher.dart';
 import 'package:local_auth/local_auth.dart';
 
-import '../../controller/profile_controller.dart';
+import '../../../controller/profile_controller.dart';
 
 class MainDrawer extends StatefulWidget {
   const MainDrawer({super.key});
@@ -368,10 +368,6 @@ class _MainDrawerState extends State<MainDrawer> {
 
       return await _localAuth.authenticate(
         localizedReason: 'Use your fingerprint to sign in'.tr,
-        options: const AuthenticationOptions(
-          biometricOnly: false,
-          stickyAuth: true,
-        ),
       );
     } on PlatformException catch (error) {
       Get.snackbar(

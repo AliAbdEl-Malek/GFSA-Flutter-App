@@ -1,8 +1,10 @@
 import 'package:get/get.dart';
 import 'package:html/parser.dart' as html_parser;
 import 'package:http/http.dart' as http;
-import 'package:logix_app/model/gfsa_knowledge_post.dart';
-import 'package:logix_app/model/gfsa_locale_utils.dart';
+
+import '../model/gfsa_knowledge_post.dart';
+import '../model/gfsa_locale_utils.dart';
+
 
 class GfsaKnowledgeController extends GetxController {
   final posts = <GfsaKnowledgePost>[].obs;

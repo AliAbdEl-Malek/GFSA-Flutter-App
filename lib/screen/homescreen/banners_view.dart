@@ -1,10 +1,10 @@
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/screen/Advertisements/announcement_controllar.dart';
-import 'package:logix_app/screen/Advertisements/detail_announcement.dart';
+import '../../Constants.dart';
+import '../Advertisements/announcement_controllar.dart';
+import '../Advertisements/detail_announcement.dart';
 
 
 import 'package:shimmer_animation/shimmer_animation.dart';

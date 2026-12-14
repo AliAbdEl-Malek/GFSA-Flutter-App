@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:dio/dio.dart' as dios;
 import 'package:get/get.dart' as gets;
@@ -6,23 +6,23 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:loading_indicator/loading_indicator.dart';
 
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/custom_dropdown_controller.dart';
-import 'package:logix_app/controller/drop_button_controller.dart';
-import 'package:logix_app/controller/file_piker.dart';
-import 'package:logix_app/controller/network/network_controller.dart';
-import 'package:logix_app/controller/submit_action_controller.dart';
-import 'package:logix_app/controller/switch_controller.dart';
-import 'package:logix_app/controller/transaction_controller.dart';
-import 'package:logix_app/screen/information/widget/step_tran_bottomSheet.dart';
-import 'package:logix_app/screen/request/widget/drop_down_request_custom.dart';
-import 'package:logix_app/widget/circular_progress.dart';
-import 'package:logix_app/widget/customButton.dart';
-import 'package:logix_app/widget/date_picker_filed.dart';
-import 'package:logix_app/widget/fileupload_widget.dart';
-import 'package:logix_app/widget/input_text.dart';
+import '../../Constants.dart';
+import '../../controller/custom_dropdown_controller.dart';
+import '../../controller/drop_button_controller.dart';
+import '../../controller/file_piker.dart';
+import '../../controller/network/network_controller.dart';
+import '../../controller/submit_action_controller.dart';
+import '../../controller/switch_controller.dart';
+import '../../controller/transaction_controller.dart';
+import 'widget/step_tran_bottomSheet.dart';
+import '../request/widget/drop_down_request_custom.dart';
+import '../../widget/circular_progress.dart';
+import '../../widget/customButton.dart';
+import '../../widget/date_picker_filed.dart';
+import '../../widget/fileupload_widget.dart';
+import '../../widget/input_text.dart';
 
-import 'package:logix_app/widget/no_%20internet.dart';
+import '../../widget/no_%20internet.dart';
 
 
 class TransactionScreen extends StatefulWidget {

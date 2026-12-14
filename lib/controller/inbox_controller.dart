@@ -3,11 +3,11 @@ import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/model/Inbox_model.dart';
-import 'package:logix_app/model/my_Aplication_model.dart';
-import 'package:logix_app/screen/user/user_controller.dart';
+import '../Constants.dart';
+import 'url.dart';
+import '../model/Inbox_model.dart';
+import '../model/my_Aplication_model.dart';
+import '../screen/user/user_controller.dart';
 
 class InboxController extends GetxController {
   int pageNumber = 1;
@@ -62,6 +62,7 @@ class InboxController extends GetxController {
     }).catchError((onError) async {
       //  print(onError.toString());
       retryFuture(await apiGetIntbox(), 2000);
+      return null;
     });
   }
 

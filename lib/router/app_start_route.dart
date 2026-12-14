@@ -1,4 +1,4 @@
-import 'package:logix_app/router/route_constants.dart';
+import 'route_constants.dart';
 
 String resolveAppStartRoute({
   required bool hasSeenIntro,

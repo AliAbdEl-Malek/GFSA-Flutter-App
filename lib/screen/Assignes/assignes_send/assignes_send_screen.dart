@@ -1,14 +1,14 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:get/get.dart';
 
-import 'package:logix_app/screen/Assignes/assignes_send/assignes_sent_controller.dart';
-import 'package:logix_app/screen/applicatioin/group_widget/application_card_custom.dart';
-import 'package:logix_app/screen/homescreen/drawer.dart';
-import 'package:logix_app/widget/appbar.dart';
-import 'package:logix_app/widget/button_navigator_bar.dart';
-import 'package:logix_app/widget/no_data_widget.dart';
+import 'assignes_sent_controller.dart';
+import '../../applicatioin/group_widget/application_card_custom.dart';
+import '../../homescreen/drawer.dart';
+import '../../../widget/appbar.dart';
+import '../../../widget/button_navigator_bar.dart';
+import '../../../widget/no_data_widget.dart';
 
 
 class   AssignesSendScreen extends GetWidget<AssignesSendController> {

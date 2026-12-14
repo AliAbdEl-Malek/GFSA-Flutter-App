@@ -6,7 +6,7 @@ import 'dart:convert';
 
 import 'package:flutter/animation.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/screen/policy/policy_model.dart';
+import 'policy_model.dart';
 import 'package:http/http.dart'as http;
 import '../../Constants.dart';
 import '../../controller/network/network_controller.dart';

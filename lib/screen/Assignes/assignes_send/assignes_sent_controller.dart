@@ -3,9 +3,9 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:get/get.dart';
-import 'package:logix_app/controller/network/network_controller.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/model/my_Aplication_model.dart';
+import '../../../controller/network/network_controller.dart';
+import '../../../controller/url.dart';
+import '../../../model/my_Aplication_model.dart';
 import 'package:http/http.dart'as http;
 import '../../../Constants.dart';
 

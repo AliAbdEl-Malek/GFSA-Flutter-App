@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:logix_app/model/gfsa_locale_utils.dart';
+import 'gfsa_locale_utils.dart';
 
 class SalaryCertificateRequestItem {
   const SalaryCertificateRequestItem({

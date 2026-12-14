@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/salary_certificate_request_controller.dart';
-import 'package:logix_app/model/salary_certificate_request_model.dart';
-import 'package:logix_app/widget/appbar.dart';
-import 'package:logix_app/widget/gfsa_chrome.dart';
-import 'package:logix_app/widget/logix_section.dart';
-import 'package:logix_app/widget/no_data_widget.dart';
+import '../../../Constants.dart';
+import '../../../controller/salary_certificate_request_controller.dart';
+import '../../../model/salary_certificate_request_model.dart';
+import '../../../widget/appbar.dart';
+import '../../../widget/gfsa_chrome.dart';
+import '../../../widget/logix_section.dart';
+import '../../../widget/no_data_widget.dart';
 
 class SalaryCertificateRequestScreen extends StatefulWidget {
   const SalaryCertificateRequestScreen({super.key});

@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/router/route_constants.dart';
+import '../../Constants.dart';
+import '../../router/route_constants.dart';
 import 'package:timer_builder/timer_builder.dart';
 
 import '../../controller/attendance_data_controller.dart';
@@ -108,9 +108,9 @@ ShowAttendanceConfirmScreen () {
                                                     builder: (context)  {
                                                       _attendanceDataController.GetConfirmAttendance();
                                                       if(_attendanceDataController.hasConfirmRequest.isFalse) Get.back();
-                                                      _attendanceDataController!.onStreamTime();
-                                                      if(_attendanceDataController!.attendanceDataModel.value.locations.isNotEmpty){
-                                                        _attendanceDataController!.attendanceDataModel.value.locations.forEach((element) {
+                                                      _attendanceDataController.onStreamTime();
+                                                      if(_attendanceDataController.attendanceDataModel.value.locations.isNotEmpty){
+                                                        _attendanceDataController.attendanceDataModel.value.locations.forEach((element) {
                                                           element.distanceMeter.value = Geolocator.distanceBetween(double.parse (element.latitude!)
                                                               ,double.parse(element.longitude!) , forceLocationController.latitude.value,  forceLocationController.longitude.value);
                                                         });

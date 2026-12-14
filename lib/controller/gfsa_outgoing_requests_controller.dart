@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'package:get/get.dart';
-import 'package:logix_app/controller/gfsa_api_client.dart';
-import 'package:logix_app/controller/profile_controller.dart';
-import 'package:logix_app/controller/gfsa_users_controller.dart';
-import 'package:logix_app/model/gfsa_outgoing_request_model.dart';
+
+import '../model/gfsa_outgoing_request_model.dart';
+import 'gfsa_api_client.dart';
+import 'gfsa_users_controller.dart';
+import 'profile_controller.dart';
+
 
 class GfsaOutgoingRequestsController extends GetxController {
   final ProfileController _profileController = Get.find<ProfileController>();

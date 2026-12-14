@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import 'package:logix_app/Constants.dart';
+import '../../Constants.dart';
 
 class GfsaWebViewScreen extends StatefulWidget {
   const GfsaWebViewScreen({super.key});

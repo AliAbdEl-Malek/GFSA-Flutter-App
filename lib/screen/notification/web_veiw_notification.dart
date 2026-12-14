@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/screen/homescreen/drawer.dart';
-import 'package:logix_app/widget/appbar.dart';
-import 'package:logix_app/widget/button_navigator_bar.dart';
-import 'package:logix_app/widget/circular_progress.dart';
+import '../homescreen/drawer.dart';
+import '../../widget/appbar.dart';
+import '../../widget/button_navigator_bar.dart';
+import '../../widget/circular_progress.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class WebViewNotification extends StatefulWidget {

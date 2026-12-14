@@ -4,14 +4,15 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_hr_controller.dart';
-import 'package:logix_app/controller/gfsa_session_guard.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/model/app_permission_model.dart';
-import 'package:logix_app/model/facilitise_model.dart';
-import 'package:logix_app/model/profile_model.dart';
-import 'package:logix_app/router/route_constants.dart';
+
+import '../Constants.dart';
+import 'gfsa_hr_controller.dart';
+import 'gfsa_session_guard.dart';
+import 'url.dart';
+import '../model/app_permission_model.dart';
+import '../model/facilitise_model.dart';
+import '../model/profile_model.dart';
+import '../router/route_constants.dart';
 
 class ProfileController extends GetxController implements GetxService {
   var profile = ProfileModel().obs;

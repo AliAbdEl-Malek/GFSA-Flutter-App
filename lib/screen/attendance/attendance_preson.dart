@@ -1,24 +1,24 @@
 
 
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/attendance_data_controller.dart';
-import 'package:logix_app/controller/forceLocation_controller.dart';
-import 'package:logix_app/controller/network/network_controller.dart';
-import 'package:logix_app/controller/notification_controller.dart';
-import 'package:logix_app/controller/profile_controller.dart';
-import 'package:logix_app/router/route_constants.dart';
-import 'package:logix_app/screen/attendance/widget/custom_attendance_card.dart';
-import 'package:logix_app/screen/homescreen/drawer.dart';
-import 'package:logix_app/widget/appbar.dart';
-import 'package:logix_app/widget/button_navigator_bar.dart';
-import 'package:logix_app/widget/circular_progress.dart';
-import 'package:logix_app/widget/logix_chrome.dart';
-import 'package:logix_app/widget/logix_section.dart';
-import 'package:logix_app/widget/no_%20internet.dart';
+import '../../Constants.dart';
+import '../../controller/attendance_data_controller.dart';
+import '../../controller/forceLocation_controller.dart';
+import '../../controller/network/network_controller.dart';
+import '../../controller/notification_controller.dart';
+import '../../controller/profile_controller.dart';
+import '../../router/route_constants.dart';
+import 'widget/custom_attendance_card.dart';
+import '../homescreen/drawer.dart';
+import '../../widget/appbar.dart';
+import '../../widget/button_navigator_bar.dart';
+import '../../widget/circular_progress.dart';
+import '../../widget/logix_chrome.dart';
+import '../../widget/logix_section.dart';
+import '../../widget/no_%20internet.dart';
 import 'package:need_resume/need_resume.dart';
 class AttendancePerson extends StatefulWidget {
    AttendancePerson({Key? key}) : super(key: key);

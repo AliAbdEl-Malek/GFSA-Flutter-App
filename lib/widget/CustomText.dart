@@ -1,7 +1,7 @@
 
 
-import 'package:flutter/material.dart';
-import 'package:logix_app/Constants.dart';
+import 'package:material_ui/material_ui.dart';
+import '../Constants.dart';
 
 class CustomText extends StatelessWidget {
   const CustomText({

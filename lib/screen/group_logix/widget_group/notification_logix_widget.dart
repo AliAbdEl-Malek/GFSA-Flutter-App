@@ -1,9 +1,9 @@
 
 
 
-import 'package:flutter/material.dart';
-import 'package:logix_app/model/group_logix_subject_model.dart';
-import 'package:logix_app/widget/image_widegt.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../../model/group_logix_subject_model.dart';
+import '../../../widget/image_widegt.dart';
 
 class NotificationLogixGroupCard extends StatelessWidget {
   const NotificationLogixGroupCard({

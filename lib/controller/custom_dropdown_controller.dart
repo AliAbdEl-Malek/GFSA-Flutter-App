@@ -1,14 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:loading_indicator/loading_indicator.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/url.dart';
+
 import 'package:http/http.dart'as http;
+
+import '../Constants.dart';
+import 'url.dart';
 
 class VacationTypeDropDownController extends GetxController{
   int index=0;
@@ -41,13 +43,11 @@ class VacationTypeDropDownController extends GetxController{
     update();
   }
   differenceDate(DateTime start,DateTime end){
-    int day;
     int difference = end.difference(start).inDays+1;
     if(difference>0){
-      day=difference;
 
     }else{
-      day=0;
+
     }
     update();
   }

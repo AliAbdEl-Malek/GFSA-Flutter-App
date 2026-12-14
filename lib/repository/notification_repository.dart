@@ -40,7 +40,9 @@ class NotificationRepository {
     );
 
     // Initializing flutter local notification
-    _flutterLocalNotificationsPlugin.initialize(initializationSettings);
+    await _flutterLocalNotificationsPlugin.initialize(
+      settings: initializationSettings,
+    );
   }
 
   static Future<void> showLocalNotification(
@@ -56,10 +58,11 @@ class NotificationRepository {
       );
 
       await _flutterLocalNotificationsPlugin.show(
-        0,
-        notification.title ?? "GFSA-APP",
-        notification.body,
-        generalNotificationDetails,
+        id: 0,
+        title: notification.title ?? 'GFSA-APP',
+        body: notification.body,
+        notificationDetails: generalNotificationDetails,
+        payload: 'notification',
       );
     }
   }

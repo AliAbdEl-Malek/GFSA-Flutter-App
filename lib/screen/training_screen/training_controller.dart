@@ -4,7 +4,7 @@ import 'dart:convert';
 
 import 'package:get/get.dart';
 import 'package:http/http.dart'as http;
-import 'package:logix_app/screen/training_screen/training_model.dart';
+import 'training_model.dart';
 import '../../../Constants.dart';
 import '../../controller/network/network_controller.dart';
 import '../../controller/url.dart';

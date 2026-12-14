@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/controller/gfsa_api_client.dart';
-import 'package:logix_app/controller/profile_controller.dart';
-import 'package:logix_app/model/gfsa_employee_profile.dart';
+
+import '../model/gfsa_employee_profile.dart';
+import 'gfsa_api_client.dart';
+import 'profile_controller.dart';
+
 
 class GfsaEmployeeProfileController extends GetxController {
   final GfsaApiClient _client = GfsaApiClient();

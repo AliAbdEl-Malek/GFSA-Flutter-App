@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:logix_app/model/gfsa_dashboard_data.dart';
+import '../lib/model/gfsa_dashboard_data.dart';
 
 void main() {
   test('parses dashboard statistics data into readable sections', () {

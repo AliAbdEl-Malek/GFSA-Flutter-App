@@ -2,8 +2,9 @@ import 'package:get/get.dart';
 
 import 'dart:async';
 import 'package:http/http.dart' as http;
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/url.dart';
+
+import '../Constants.dart';
+import 'url.dart';
 
 class RemoveTokenController extends GetxController {
   @override

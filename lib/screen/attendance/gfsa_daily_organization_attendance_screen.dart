@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_daily_attendance_controller.dart';
-import 'package:logix_app/model/gfsa_daily_attendance.dart';
-import 'package:logix_app/widget/appbar.dart';
-import 'package:logix_app/widget/gfsa_bottom_nav_bar.dart';
-import 'package:logix_app/widget/gfsa_chrome.dart';
+import '../../Constants.dart';
+import '../../controller/gfsa_daily_attendance_controller.dart';
+import '../../model/gfsa_daily_attendance.dart';
+import '../../widget/appbar.dart';
+import '../../widget/gfsa_bottom_nav_bar.dart';
+import '../../widget/gfsa_chrome.dart';
 
 class GfsaDailyOrganizationAttendanceScreen extends StatefulWidget {
   const GfsaDailyOrganizationAttendanceScreen({super.key});

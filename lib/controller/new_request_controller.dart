@@ -2,23 +2,19 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 import 'package:get/get_rx/get_rx.dart';
 import 'package:http/http.dart'as http;
-
-
-import 'package:get/get.dart';
 import 'package:loading_indicator/loading_indicator.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/model/new_request_model.dart';
-import 'package:logix_app/model/table_model.dart';
-import 'package:logix_app/model/vaction_day_type_model.dart';
-import 'package:logix_app/widget/dailog_widget.dart';
-
 
 import '../Constants.dart';
-import 'drop_button_controller.dart';
+import 'url.dart';
+import '../model/new_request_model.dart';
+import '../model/table_model.dart';
+import '../model/vaction_day_type_model.dart';
+import '../widget/dailog_widget.dart';
 
 class NewRequestFormController extends GetxController{
   final newRequestFormList =RxList<NewRequestModel>().obs;

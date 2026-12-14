@@ -3,13 +3,15 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_api_client.dart';
-import 'package:logix_app/controller/gfsa_session_guard.dart';
-import 'package:logix_app/controller/gfsa_users_controller.dart';
-import 'package:logix_app/controller/profile_controller.dart';
-import 'package:logix_app/model/gfsa_travel_lines.dart';
-import 'package:logix_app/model/gfsa_travel_detail.dart';
+
+import '../Constants.dart';
+import '../model/gfsa_travel_detail.dart';
+import '../model/gfsa_travel_lines.dart';
+import 'gfsa_api_client.dart';
+import 'gfsa_session_guard.dart';
+import 'gfsa_users_controller.dart';
+import 'profile_controller.dart';
+
 
 class GfsaTravelLinesController extends GetxController {
   final ProfileController _profileController = Get.put(ProfileController());

@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/widget/input_text.dart';
+import 'package:material_ui/material_ui.dart';
+import '../Constants.dart';
+import 'input_text.dart';
 
 
 class PasswordInputText extends StatefulWidget {

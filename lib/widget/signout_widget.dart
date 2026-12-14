@@ -1,10 +1,10 @@
-// import 'package:flutter/material.dart';
+// import 'package:material_ui/material_ui.dart';
 // import 'package:flutter_screenutil/flutter_screenutil.dart';
 // import 'package:get/get.dart';
 // import 'package:get_storage/get_storage.dart';
-// import 'package:logix_app/controller/profile_controller.dart';
-// import 'package:logix_app/controller/submit_controller.dart';
-// import 'package:logix_app/router/route_constants.dart';
+// import '../controller/profile_controller.dart';
+// import '../controller/submit_controller.dart';
+// import '../router/route_constants.dart';
 // import '../Constants.dart';
 // import '../controller/remove_token_controller.dart';
 // import '../custom_method.dart';

@@ -1,25 +1,26 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:loading_indicator/loading_indicator.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_hr_controller.dart';
-import 'package:logix_app/controller/gfsa_sign_in_token_auth.dart';
-import 'package:logix_app/controller/apiservice/api_service.dart';
-import 'package:logix_app/controller/gfsa_users_controller.dart';
-import 'package:logix_app/controller/network/network_controller.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/init.dart';
-import 'package:logix_app/model/gfsa_auth_response.dart';
-import 'package:logix_app/model/login_model.dart';
-import 'package:logix_app/router/route_constants.dart';
-import 'package:logix_app/widget/dailog_widget.dart';
 import 'package:local_auth/local_auth.dart';
+
+import '../Constants.dart';
+import 'gfsa_hr_controller.dart';
+import 'gfsa_sign_in_token_auth.dart';
+import 'apiservice/api_service.dart';
+import 'gfsa_users_controller.dart';
+import 'network/network_controller.dart';
+import 'url.dart';
+import '../init.dart';
+import '../model/gfsa_auth_response.dart';
+import '../model/login_model.dart';
+import '../router/route_constants.dart';
+import '../widget/dailog_widget.dart';
 
 class LoginController extends GetxController {
   static const String _gfsaAuthUrl =
@@ -225,10 +226,6 @@ class LoginController extends GetxController {
 
       return await _localAuth.authenticate(
         localizedReason: 'Use your fingerprint to sign in'.tr,
-        options: const AuthenticationOptions(
-          biometricOnly: false,
-          stickyAuth: true,
-        ),
       );
     } on PlatformException catch (error) {
       GetSnackMsg(

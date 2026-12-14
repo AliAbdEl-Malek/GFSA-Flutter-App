@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:material_ui/material_ui.dart' hide ThemeMode, ThemeData, Colors, GlobalMaterialLocalizations, Theme, Icons, TextButton, Scaffold, IconButton, ListTile, InputDecoration, BoxDecoration, MaterialTapTargetSize, TextFormField, OutlineInputBorder, Material, InkWell, FloatingLabelBehavior, ElevatedButton, CircularProgressIndicator, Tooltip, Ink, AlertDialog, FilledButton;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -8,17 +9,17 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/app_theme_controller.dart';
-import 'package:logix_app/controller/gfsa_sign_in_token_auth.dart';
-import 'package:logix_app/controller/network/bindings.dart';
-import 'package:logix_app/language/controller/app_language.dart';
-import 'package:logix_app/language/translations.dart';
-import 'package:logix_app/model/gfsa_auth_response.dart';
-import 'package:logix_app/router/gfsa_router.dart';
-import 'package:logix_app/router/route_constants.dart';
-import 'package:logix_app/screen/login/gfsa_knowledge_section.dart';
-import 'package:logix_app/screen/text_theme.dart';
+import 'Constants.dart';
+import 'controller/app_theme_controller.dart';
+import 'controller/gfsa_sign_in_token_auth.dart';
+import 'controller/network/bindings.dart';
+import 'language/controller/app_language.dart';
+import 'language/translations.dart';
+import 'model/gfsa_auth_response.dart';
+import 'router/gfsa_router.dart';
+import 'router/route_constants.dart';
+import 'screen/login/gfsa_knowledge_section.dart';
+import 'screen/text_theme.dart';
 import 'package:local_auth/local_auth.dart';
 
 Future<void> initializeService() async {}
@@ -91,14 +92,14 @@ class GfsaErpApp extends StatelessWidget {
             translations: Translation(),
             locale: Locale(appLanguage.appLocale.value),
             fallbackLocale: const Locale('ar', ''),
-            localizationsDelegates: const [
+            localizationsDelegates: [
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            supportedLocales: const [
-              Locale('en', 'US'),
-              Locale('ar', ''),
+            supportedLocales: [
+              const Locale('en', 'US'),
+              const Locale('ar', ''),
             ],
             title: 'GFSA ERP',
             initialBinding: NetworkBinding(),
@@ -1486,10 +1487,6 @@ class GfsaLoginController extends GetxController {
 
       return await _localAuth.authenticate(
         localizedReason: 'Use your fingerprint to sign in'.tr,
-        options: const AuthenticationOptions(
-          biometricOnly: false,
-          stickyAuth: true,
-        ),
       );
     } on PlatformException catch (error) {
       _showError(error.message ?? 'Fingerprint authentication failed'.tr);

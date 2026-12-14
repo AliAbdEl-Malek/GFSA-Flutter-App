@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:get/get.dart';
 import 'package:loading_indicator/loading_indicator.dart';
-import 'package:logix_app/controller/attendance_controller.dart';
-import 'package:logix_app/controller/network/network_controller.dart';
-import 'package:logix_app/screen/attendance/attendance_info.dart';
-import 'package:logix_app/widget/circular_progress.dart';
-import 'package:logix_app/widget/no_%20internet.dart';
+import '../../../controller/attendance_controller.dart';
+import '../../../controller/network/network_controller.dart';
+import '../../attendance/attendance_info.dart';
+import '../../../widget/circular_progress.dart';
+import '../../../widget/no_%20internet.dart';
 
 import '../../../Constants.dart';
 

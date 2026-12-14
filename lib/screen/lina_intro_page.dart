@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
+import '../Constants.dart';
 
-import 'package:logix_app/widget/appbar.dart';
+import '../widget/appbar.dart';
 
 class LinaIntroPage extends StatelessWidget {
   const LinaIntroPage({super.key});

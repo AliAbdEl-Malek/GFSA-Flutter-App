@@ -1,14 +1,14 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/login_controller.dart';
-import 'package:logix_app/screen/member/qr_scanner_user.dart';
-import 'package:logix_app/widget/customButton.dart';
-import 'package:logix_app/widget/drawer_login.dart';
-import 'package:logix_app/widget/input_text.dart';
+import '../../Constants.dart';
+import '../../controller/login_controller.dart';
+import 'qr_scanner_user.dart';
+import '../../widget/customButton.dart';
+import '../../widget/drawer_login.dart';
+import '../../widget/input_text.dart';
 
 class MemberScreen extends StatefulWidget {
    MemberScreen({Key? key}) : super(key: key);

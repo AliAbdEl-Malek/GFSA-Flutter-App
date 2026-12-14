@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
-import 'package:logix_app/language/utils/langs/ar.dart';
-import 'package:logix_app/language/utils/langs/en.dart';
+import 'utils/langs/ar.dart';
+import 'utils/langs/en.dart';
 
 class Translation extends Translations {
   @override

@@ -1,16 +1,16 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/groupLogix_Controller.dart';
-import 'package:logix_app/router/route_constants.dart';
-import 'package:logix_app/screen/group_logix/widget_group/custom_view_group_logix.dart';
-import 'package:logix_app/screen/homescreen/drawer.dart';
-import 'package:logix_app/screen/homescreen/widget/home_page_card.dart';
-import 'package:logix_app/widget/appbar.dart';
-import 'package:logix_app/widget/button_navigator_bar.dart';
-import 'package:logix_app/widget/logix_chrome.dart';
-import 'package:logix_app/widget/logix_section.dart';
+import '../../Constants.dart';
+import '../../controller/groupLogix_Controller.dart';
+import '../../router/route_constants.dart';
+import 'widget_group/custom_view_group_logix.dart';
+import '../homescreen/drawer.dart';
+import '../homescreen/widget/home_page_card.dart';
+import '../../widget/appbar.dart';
+import '../../widget/button_navigator_bar.dart';
+import '../../widget/logix_chrome.dart';
+import '../../widget/logix_section.dart';
 
 class GroupLogixScreen extends StatefulWidget {
   GroupLogixScreen({Key? key}) : super(key: key);

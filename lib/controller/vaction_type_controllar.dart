@@ -2,8 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart'as http;
 import 'package:get/get.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/model/vaction_type_model.dart';
+
+import 'url.dart';
+import '../model/vaction_type_model.dart';
 import '../Constants.dart';
 
 

@@ -2,21 +2,23 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:loading_indicator/loading_indicator.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/network/network_controller.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/model/comments_model.dart';
-import 'package:logix_app/model/count_group_logix_model.dart';
-import 'package:logix_app/model/group_logix_subject_model.dart';
+
+import '../Constants.dart';
+import '../model/group_logix_subject_model.dart';
+import '../widget/custom_succes_dialog.dart';
+import '../widget/dailog_widget.dart';
+import 'network/network_controller.dart';
+import 'url.dart';
+import '../model/comments_model.dart';
+import '../model/count_group_logix_model.dart';
 import 'package:dio/dio.dart' as dio;
-import 'package:logix_app/widget/custom_succes_dialog.dart';
-import 'package:logix_app/widget/dailog_widget.dart';
+
 
 class GroupLogixController extends GetxController implements GetxService {
   TextEditingController commentController = TextEditingController();

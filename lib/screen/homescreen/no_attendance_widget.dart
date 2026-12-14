@@ -1,11 +1,11 @@
-import 'package:logix_app/controller/new_request_controller.dart';
-import 'package:flutter/material.dart';
+import '../../controller/new_request_controller.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/no_atterdance_controller.dart';
-import 'package:logix_app/router/route_constants.dart';
-import 'package:logix_app/widget/customButton.dart';
+import '../../Constants.dart';
+import '../../controller/no_atterdance_controller.dart';
+import '../../router/route_constants.dart';
+import '../../widget/customButton.dart';
 
 class NoAttendanceWidget extends GetWidget<NoAttendanceController> {
    NoAttendanceWidget({

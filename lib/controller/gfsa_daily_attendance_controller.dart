@@ -1,9 +1,11 @@
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_api_client.dart';
-import 'package:logix_app/controller/gfsa_session_guard.dart';
-import 'package:logix_app/controller/profile_controller.dart';
-import 'package:logix_app/model/gfsa_daily_attendance.dart';
+
+import '../Constants.dart';
+import '../model/gfsa_daily_attendance.dart';
+import 'gfsa_api_client.dart';
+import 'gfsa_session_guard.dart';
+import 'profile_controller.dart';
+
 
 class GfsaDailyAttendanceController extends GetxController {
   final GfsaApiClient _apiClient = GfsaApiClient();

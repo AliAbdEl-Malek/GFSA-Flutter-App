@@ -5,7 +5,7 @@
 
 import 'package:intl/intl.dart';
 import 'package:jhijri/jHijri.dart';
-import 'package:logix_app/Constants.dart';
+import '../Constants.dart';
 
 getDateToday(){
   final String? stringValue = stg.read(calendarStg);

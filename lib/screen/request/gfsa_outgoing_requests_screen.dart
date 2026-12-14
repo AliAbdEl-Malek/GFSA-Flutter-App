@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/router/route_constants.dart';
-import 'package:logix_app/controller/gfsa_outgoing_requests_controller.dart';
-import 'package:logix_app/model/gfsa_outgoing_request_model.dart';
-import 'package:logix_app/widget/gfsa_chrome.dart';
+import '../../../Constants.dart';
+import '../../../router/route_constants.dart';
+import '../../../controller/gfsa_outgoing_requests_controller.dart';
+import '../../../model/gfsa_outgoing_request_model.dart';
+import '../../../widget/gfsa_chrome.dart';
 
 class GfsaOutgoingRequestsScreen extends StatefulWidget {
   const GfsaOutgoingRequestsScreen({super.key});

@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:logix_app/Constants.dart';
+import '../Constants.dart';
 
 OutlineInputBorder _logixInputBorder(
     {Color? color, double? radius, double width = 1}) {

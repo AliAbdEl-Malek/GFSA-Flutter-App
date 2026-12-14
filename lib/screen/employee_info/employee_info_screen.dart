@@ -1,19 +1,19 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:local_auth/local_auth.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_api_client.dart';
-import 'package:logix_app/controller/gfsa_dashboard_controller.dart';
-import 'package:logix_app/controller/gfsa_employee_card_controller.dart';
-import 'package:logix_app/model/gfsa_dashboard_data.dart';
-import 'package:logix_app/model/gfsa_employee_card.dart';
-import 'package:logix_app/controller/profile_controller.dart';
+import '../../../Constants.dart';
+import '../../../controller/gfsa_api_client.dart';
+import '../../../controller/gfsa_dashboard_controller.dart';
+import '../../../controller/gfsa_employee_card_controller.dart';
+import '../../../model/gfsa_dashboard_data.dart';
+import '../../../model/gfsa_employee_card.dart';
+import '../../../controller/profile_controller.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 const String employeeInfoCardHeroTag = 'employee-info-card-hero';
@@ -109,10 +109,6 @@ class _EmployeeInfoScreenState extends State<EmployeeInfoScreen> {
 
       final bool didAuthenticate = await auth.authenticate(
         localizedReason: 'يرجى المصادقة لعرض بطاقة الموظف',
-        options: const AuthenticationOptions(
-          stickyAuth: true,
-          biometricOnly: false,
-        ),
       );
 
       if (didAuthenticate) {

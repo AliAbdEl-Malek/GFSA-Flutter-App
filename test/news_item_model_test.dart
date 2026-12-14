@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:logix_app/model/news_item_model.dart';
+import '../lib/model/news_item_model.dart';
 
 void main() {
   test('parses GFSA blog post fields for banner usage', () {

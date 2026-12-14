@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:flutter/material.dart';
+import '../Constants.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 class TextInputField extends StatelessWidget {

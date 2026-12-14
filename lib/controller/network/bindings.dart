@@ -1,13 +1,14 @@
 import 'package:get/get.dart';
-import 'package:logix_app/controller/attendance_data_controller.dart';
-import 'package:logix_app/controller/inbox_controller.dart';
-import 'package:logix_app/controller/network/network_controller.dart';
-import 'package:logix_app/controller/no_atterdance_controller.dart';
-import 'package:logix_app/controller/profile_controller.dart';
-import 'package:logix_app/controller/status_controller.dart';
-import 'package:logix_app/screen/Assignes/Assignes_inbox/Assignes_inbox_controller.dart';
-import 'package:logix_app/screen/policy/policy_controller.dart';
-import 'package:logix_app/controller/session_controller.dart';
+
+import '../attendance_data_controller.dart';
+import '../inbox_controller.dart';
+import 'network_controller.dart';
+import '../no_atterdance_controller.dart';
+import '../profile_controller.dart';
+import '../status_controller.dart';
+import '../../screen/Assignes/Assignes_inbox/Assignes_inbox_controller.dart';
+import '../../screen/policy/policy_controller.dart';
+import '../session_controller.dart';
 import '../../screen/Advertisements/announcement_controllar.dart';
 import '../../screen/Assignes/assignes_send/assignes_sent_controller.dart';
 import '../../screen/notification_email/notification_email_controller.dart';

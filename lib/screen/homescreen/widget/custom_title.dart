@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:logix_app/widget/logix_section.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../../widget/logix_section.dart';
 
 class CustomTital extends StatelessWidget {
   const CustomTital({

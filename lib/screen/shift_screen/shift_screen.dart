@@ -1,17 +1,17 @@
 import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import 'package:local_auth/local_auth.dart';
-import 'package:logix_app/controller/forceLocation_controller.dart';
-import 'package:logix_app/screen/homescreen/drawer.dart';
-import 'package:logix_app/widget/button_navigator_bar.dart';
-import 'package:logix_app/widget/cutom_appbar.dart';
+import '../../controller/forceLocation_controller.dart';
+import '../homescreen/drawer.dart';
+import '../../widget/button_navigator_bar.dart';
+import '../../widget/cutom_appbar.dart';
 import 'package:timer_builder/timer_builder.dart';
 
 import '../../Constants.dart';

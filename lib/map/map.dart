@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/controller/attendance_data_controller.dart';
-import 'package:logix_app/widget/logix_chrome.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../controller/attendance_data_controller.dart';
+import '../widget/logix_chrome.dart';
 
 class MapEmployeeScreen extends StatelessWidget {
   MapEmployeeScreen({super.key});

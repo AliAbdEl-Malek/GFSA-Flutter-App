@@ -1,18 +1,18 @@
 
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/detail_controler.dart';
-import 'package:logix_app/controller/network/network_controller.dart';
-import 'package:logix_app/screen/definition_Salary/definition_salary_controller.dart';
-import 'package:logix_app/screen/request/web_veiw_request.dart';
-import 'package:logix_app/widget/circular_progress.dart';
-import 'package:logix_app/widget/customButton.dart';
-import 'package:logix_app/widget/dailog_widget.dart';
-import 'package:logix_app/widget/no_%20internet.dart';
+import '../../Constants.dart';
+import '../../controller/detail_controler.dart';
+import '../../controller/network/network_controller.dart';
+import '../definition_Salary/definition_salary_controller.dart';
+import '../request/web_veiw_request.dart';
+import '../../widget/circular_progress.dart';
+import '../../widget/customButton.dart';
+import '../../widget/dailog_widget.dart';
+import '../../widget/no_%20internet.dart';
 import 'package:url_launcher/url_launcher.dart';
 class DetailScreen extends StatelessWidget {
 

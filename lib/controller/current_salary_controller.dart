@@ -5,9 +5,11 @@ import 'package:http/http.dart'as http;
 import 'dart:convert' ;
 
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/model/current_model.dart';
+
+import '../Constants.dart';
+import '../model/current_model.dart';
+import 'url.dart';
+
 
 class CurrentSalaryController extends GetxController{
 
@@ -41,6 +43,7 @@ class CurrentSalaryController extends GetxController{
     }).catchError((onError)async{
       //  print(onError.toString());
       retryFuture(await  _apiGetCurrentSalary(),2000);
+      return null;
     });
 
 
@@ -83,9 +86,9 @@ class CurrentSalaryController extends GetxController{
 // import 'dart:convert' ;
 //
 // import 'package:get/get.dart';
-// import 'package:logix_app/Constants.dart';
-// import 'package:logix_app/controller/url.dart';
-// import 'package:logix_app/model/current_model.dart';
+// import '../../Constants.dart';
+// import '../../controller/url.dart';
+// import '../../model/current_model.dart';
 //
 // class CurrentSalaryController extends GetxController{
 //

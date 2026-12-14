@@ -1,8 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_api_client.dart';
-import 'package:logix_app/model/gfsa_employee_card.dart';
+
+import '../Constants.dart';
+import '../model/gfsa_employee_card.dart';
+import 'gfsa_api_client.dart';
 
 class GfsaEmployeeCardController extends GetxController {
   final GfsaApiClient _client = GfsaApiClient();

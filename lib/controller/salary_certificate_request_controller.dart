@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/gfsa_api_client.dart';
-import 'package:logix_app/controller/gfsa_hr_controller.dart';
-import 'package:logix_app/controller/profile_controller.dart';
-import 'package:logix_app/model/salary_certificate_request_model.dart';
+
+import '../Constants.dart';
+import 'gfsa_api_client.dart';
+import 'gfsa_hr_controller.dart';
+import 'profile_controller.dart';
+import '../model/salary_certificate_request_model.dart';
 
 class SalaryCertificateRequestController extends GetxController {
   SalaryCertificateRequestController({

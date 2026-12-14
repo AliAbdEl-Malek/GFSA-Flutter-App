@@ -1,5 +1,5 @@
+import 'package:Logix_app/controller/gfsa_ads_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:logix_app/controller/gfsa_ads_controller.dart';
 
 void main() {
   test('extracts GFSA homepage slider images from html', () {

@@ -6,11 +6,11 @@ import 'package:http/http.dart'as http;
 
 
 import 'package:get/get.dart';
-import 'package:logix_app/controller/profile_controller.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/model/request_form.dart';
+import 'profile_controller.dart';
+import 'url.dart';
 
 import '../Constants.dart';
+import '../model/request_form.dart';
 
 class RequestFormController extends GetxController{
   var requestFormList =RxList<RequestFormModel>().obs;

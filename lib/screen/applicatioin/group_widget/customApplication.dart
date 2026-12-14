@@ -1,11 +1,11 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/model/my_Aplication_model.dart';
-import 'package:logix_app/screen/applicatioin/group_widget/CustomCard.dart';
-import 'package:logix_app/widget/logix_chrome.dart';
+import '../../../Constants.dart';
+import '../../../model/my_Aplication_model.dart';
+import 'CustomCard.dart';
+import '../../../widget/logix_chrome.dart';
 
 class customCardApplication extends StatelessWidget {
   const customCardApplication({

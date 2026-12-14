@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:get/get.dart';
-import 'package:logix_app/model/gfsa_locale_utils.dart';
+
+import 'gfsa_locale_utils.dart';
 
 class GfsaDailyAttendance {
   final String? userId;

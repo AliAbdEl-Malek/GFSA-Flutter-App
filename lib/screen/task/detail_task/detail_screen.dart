@@ -1,16 +1,16 @@
 
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/screen/homescreen/drawer.dart';
-import 'package:logix_app/screen/task/detail_task/detail_task_controller.dart';
-import 'package:logix_app/screen/task/myTask/task_controller.dart';
+import '../../../Constants.dart';
+import '../../homescreen/drawer.dart';
+import './detail_task_controller.dart';
+import '../myTask/task_controller.dart';
 
-import 'package:logix_app/widget/customButton.dart';
-import 'package:logix_app/widget/custom_time_filed.dart';
+import '../../../widget/customButton.dart';
+import '../../../widget/custom_time_filed.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:math' as math;
 import '../../../widget/button_navigator_bar.dart';

@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/groupLogix_Controller.dart';
-import 'package:logix_app/model/group_logix_subject_model.dart';
-import 'package:logix_app/widget/my_widgetHtml.dart';
+import '../../../Constants.dart';
+import '../../../controller/groupLogix_Controller.dart';
+import '../../../model/group_logix_subject_model.dart';
+import '../../../widget/my_widgetHtml.dart';
 
 
 class CommonQuesitionCardWidget extends StatelessWidget {

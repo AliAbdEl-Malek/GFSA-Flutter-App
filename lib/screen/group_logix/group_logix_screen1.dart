@@ -1,12 +1,12 @@
 //
 //
 //
-// import 'package:flutter/material.dart';
+// import 'package:material_ui/material_ui.dart';
 // import 'package:flutter_screenutil/flutter_screenutil.dart';
 // import 'package:get/get.dart';
-// import 'package:logix_app/Constants.dart';
-// import 'package:logix_app/widget/appbar.dart';
-// import 'package:logix_app/widget/button_navigator_bar.dart';
+// import '../Constants.dart';
+// import '../widget/appbar.dart';
+// import '../widget/button_navigator_bar.dart';
 //
 // class GroupLogixScreen extends StatelessWidget {
 //   const GroupLogixScreen({Key? key}) : super(key: key);

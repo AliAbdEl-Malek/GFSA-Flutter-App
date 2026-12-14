@@ -1,15 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:logix_app/Constants.dart';
+import '../Constants.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/custom_method.dart';
-import 'package:logix_app/init.dart';
-import 'package:logix_app/router/route_constants.dart';
-import 'package:logix_app/screen/Logix_screen.dart';
-import 'package:logix_app/screen/contact_us_screen.dart';
-import 'package:logix_app/widget/animated_custom_dialog.dart';
-import 'package:logix_app/widget/guest_dialog.dart';
-import 'package:logix_app/widget/widget_custom_drawer.dart';
+import '../custom_method.dart';
+import '../init.dart';
+import '../router/route_constants.dart';
+import '../screen/Logix_screen.dart';
+import '../screen/contact_us_screen.dart';
+import 'animated_custom_dialog.dart';
+import 'guest_dialog.dart';
+import 'widget_custom_drawer.dart';
 
 
 

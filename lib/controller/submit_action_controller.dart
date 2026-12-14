@@ -3,15 +3,15 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:loading_indicator/loading_indicator.dart';
-import 'package:logix_app/controller/inbox_controller.dart';
-import 'package:logix_app/controller/notification_controller.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/widget/custom_succes_dialog.dart';
-import 'package:logix_app/widget/no_%20internet.dart';
+import 'inbox_controller.dart';
+import 'notification_controller.dart';
+import 'url.dart';
+import '../widget/custom_succes_dialog.dart';
+import '../widget/no_%20internet.dart';
 
 import '../Constants.dart';
 

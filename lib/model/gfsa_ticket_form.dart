@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:logix_app/model/gfsa_locale_utils.dart';
+import 'gfsa_locale_utils.dart';
 
 const String gfsaTicketCategoryLookupPath =
     '/api/services/app/ESS_TicketCategories/GetCategoryNameByTypeId';

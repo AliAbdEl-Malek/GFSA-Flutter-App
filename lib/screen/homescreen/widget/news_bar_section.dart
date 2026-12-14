@@ -1,10 +1,10 @@
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/news_controller.dart';
-import 'package:logix_app/model/news_item_model.dart';
+import '../../../Constants.dart';
+import '../../../controller/news_controller.dart';
+import '../../../model/news_item_model.dart';
 
 class NewsBarSection extends StatefulWidget {
   const NewsBarSection({super.key});

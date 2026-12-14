@@ -2,12 +2,12 @@
 
 
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/model/drop_custom_model.dart';
-import 'package:logix_app/screen/task/myTask/task_controller.dart';
+import '../../../Constants.dart';
+import '../../../model/drop_custom_model.dart';
+import 'task_controller.dart';
 
 selectCustomPriority(BuildContext context,DropCustomModel dropCustomModel,TextEditingController controller,TaskController taskController) {
   bool languageCode = Localizations.localeOf(context).languageCode=="ar";

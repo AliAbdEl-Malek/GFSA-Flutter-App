@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:logix_app/model/gfsa_exemption.dart';
+import '../lib/model/gfsa_exemption.dart';
 
 void main() {
   test('builds GFSA exemption validation uri with date and time params', () {

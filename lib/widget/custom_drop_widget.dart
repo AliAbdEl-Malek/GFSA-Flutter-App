@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/custom_dropdown_controller.dart';
+import 'package:material_ui/material_ui.dart';
+import '../Constants.dart';
+import '../controller/custom_dropdown_controller.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 class CustomDropWidget extends StatelessWidget {

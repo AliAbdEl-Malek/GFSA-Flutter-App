@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/controller/remove_token_controller.dart';
+import '../controller/remove_token_controller.dart';
 
 import '../Constants.dart';
 import '../router/route_constants.dart';

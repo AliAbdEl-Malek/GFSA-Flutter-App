@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
+import '../Constants.dart';
 
 EdgeInsets gfsaPagePadding({double bottom = 22}) {
   return EdgeInsets.fromLTRB(14.w, 14.h, 14.w, bottom.h);

@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:get/get.dart' as gets;
  import 'package:dio/dio.dart' as dios;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/submt_commit.dart';
-import 'package:logix_app/controller/transaction_controller.dart';
-import 'package:logix_app/widget/input_text.dart';
+import '../../Constants.dart';
+import '../../controller/submt_commit.dart';
+import '../../controller/transaction_controller.dart';
+import '../../widget/input_text.dart';
 
 import '../../controller/network/network_controller.dart';
 import '../../widget/circular_progress.dart';

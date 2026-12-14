@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/model/gfsa_menu_item.dart';
-import 'package:logix_app/model/gfsa_page_directory.dart';
-import 'package:logix_app/widget/appbar.dart';
-import 'package:logix_app/widget/gfsa_bottom_nav_bar.dart';
-import 'package:logix_app/widget/gfsa_chrome.dart';
+import '../../../Constants.dart';
+import '../../../model/gfsa_menu_item.dart';
+import '../../../model/gfsa_page_directory.dart';
+import '../../../widget/appbar.dart';
+import '../../../widget/gfsa_bottom_nav_bar.dart';
+import '../../../widget/gfsa_chrome.dart';
 
 class GfsaServicesDashboardScreen extends StatefulWidget {
   const GfsaServicesDashboardScreen({super.key});

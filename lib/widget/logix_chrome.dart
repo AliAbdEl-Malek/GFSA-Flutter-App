@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/controller/notification_controller.dart';
-import 'package:logix_app/router/route_constants.dart';
+import '../Constants.dart';
+import '../controller/notification_controller.dart';
+import '../router/route_constants.dart';
 
 class LogixIconAction extends StatelessWidget {
   const LogixIconAction({

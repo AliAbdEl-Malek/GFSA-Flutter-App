@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:dio/dio.dart' as dio;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:loading_indicator/loading_indicator.dart';
-import 'package:logix_app/controller/url.dart';
-import 'package:logix_app/widget/custom_succes_dialog.dart';
-import 'package:logix_app/widget/no_%20internet.dart';
+import 'url.dart';
+import '../widget/custom_succes_dialog.dart';
+import '../widget/no_%20internet.dart';
 import '../Constants.dart';
 
 import 'package:flutter_screenutil/flutter_screenutil.dart';

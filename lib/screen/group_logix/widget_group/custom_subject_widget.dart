@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/model/group_logix_subject_model.dart';
-import 'package:logix_app/screen/group_logix/widget_group/detail_view_group_logix.dart';
-import 'package:logix_app/widget/image_widegt.dart';
-import 'package:logix_app/widget/my_widgetHtml.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../../Constants.dart';
+import '../../../model/group_logix_subject_model.dart';
+import 'detail_view_group_logix.dart';
+import '../../../widget/image_widegt.dart';
+import '../../../widget/my_widgetHtml.dart';
 import 'package:shimmer_animation/shimmer_animation.dart';
 
 

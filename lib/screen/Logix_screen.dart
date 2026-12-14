@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:logix_app/widget/drawer_login.dart';
-import 'package:logix_app/widget/logix_chrome.dart';
+import '../widget/drawer_login.dart';
+import '../widget/logix_chrome.dart';
 import '../Constants.dart';
 
 class LogixScreen extends StatelessWidget {

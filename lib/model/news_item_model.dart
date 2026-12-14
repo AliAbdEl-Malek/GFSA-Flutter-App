@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 import 'package:html/parser.dart' as html_parser;
-import 'package:logix_app/controller/gfsa_api_client.dart';
+import '../controller/gfsa_api_client.dart';
 
 class NewsItemModel {
   int? id;

@@ -1,11 +1,11 @@
 import 'package:dotted_decoration/dotted_decoration.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/widget/CustomText.dart';
-import 'package:logix_app/widget/customButton.dart';
-import 'package:logix_app/widget/input_text.dart';
+import '../../../Constants.dart';
+import '../../../widget/CustomText.dart';
+import '../../../widget/customButton.dart';
+import '../../../widget/input_text.dart';
 
 
 addFile(BuildContext context) {

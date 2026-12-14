@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:logix_app/controller/gfsa_session_guard.dart';
+import '../lib/controller/gfsa_session_guard.dart';
 
 void main() {
   test('detects expired session from HTTP status', () {

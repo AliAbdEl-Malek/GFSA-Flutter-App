@@ -2,11 +2,11 @@
 
 
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
-import 'package:logix_app/Constants.dart';
-import 'package:logix_app/screen/task/myTask/task_controller.dart';
-import 'package:logix_app/screen/user/user_model.dart';
+import '../../../Constants.dart';
+import './task_controller.dart';
+import '../../user/user_model.dart';
 
 selectCustomTask(BuildContext context, List<UserModel> dropCustomModel,TextEditingController controller,TaskController taskController) {
   bool languageCode = Localizations.localeOf(context).languageCode=="ar";
