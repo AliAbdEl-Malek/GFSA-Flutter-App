@@ -1,7 +1,7 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart' hide ThemeMode, ThemeData, Colors, GlobalMaterialLocalizations, Theme, Icons, TextButton, Scaffold, IconButton, ListTile, InputDecoration, BoxDecoration, MaterialTapTargetSize, TextFormField, OutlineInputBorder, Material, InkWell, FloatingLabelBehavior, ElevatedButton, CircularProgressIndicator, Tooltip, Ink, AlertDialog, FilledButton;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -9,6 +9,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:local_auth/local_auth.dart';
+
 import 'Constants.dart';
 import 'controller/app_theme_controller.dart';
 import 'controller/gfsa_sign_in_token_auth.dart';
@@ -20,7 +22,6 @@ import 'router/gfsa_router.dart';
 import 'router/route_constants.dart';
 import 'screen/login/gfsa_knowledge_section.dart';
 import 'screen/text_theme.dart';
-import 'package:local_auth/local_auth.dart';
 
 Future<void> initializeService() async {}
 
@@ -1546,10 +1547,66 @@ class GfsaLoginController extends GetxController {
     }
   }
 
+  // Future<void> testConnection() async {
+  //   try {
+  //     final response = await http.get(
+  //       Uri.parse('https://stg-erp.gfsa.gov.sa'),
+  //     );
+  //
+  //     debugPrint('STATUS: ${response.statusCode}');
+  //     debugPrint('BODY: ${response.body}');
+  //   } catch (e, stackTrace) {
+  //     debugPrint('NETWORK ERROR: $e');
+  //     debugPrintStack(stackTrace: stackTrace);
+  //   }
+  // }
+
+  Future<void> testConnection() async {
+    try {
+      final socket = await Socket.connect(
+        'stg-erp.gfsa.gov.sa',
+        80,
+        timeout: const Duration(seconds: 10),
+      );
+
+      print('TCP CONNECTION SUCCESS');
+      print('Remote: ${socket.remoteAddress}:${socket.remotePort}');
+
+      socket.destroy();
+    } catch (e) {
+      print('TCP CONNECTION FAILED: $e');
+    }
+  }
+
+  Future<void> testTls() async {
+    try {
+      print('Starting TLS handshake...');
+
+      final socket = await SecureSocket.connect(
+        'stg-erp.gfsa.gov.sa',
+        443,
+        timeout: const Duration(seconds: 15),
+      );
+
+      print('TLS CONNECTION SUCCESS');
+      print('Protocol: ${socket.selectedProtocol}');
+      print('Certificate: ${socket.peerCertificate?.issuer}');
+      print('Remote IP: ${socket.remoteAddress}');
+
+      socket.destroy();
+    } catch (e, stack) {
+      print('TLS CONNECTION FAILED: $e');
+      print(stack);
+    }
+  }
+
   Future<void> login({String? userName, String? password}) async {
     if (isLoading.value) {
       return;
     }
+
+    // await testConnection();
+// await testTls();
 
     isLoading.value = true;
     try {
@@ -1635,7 +1692,8 @@ class GfsaLoginController extends GetxController {
         userName,
         password,
         verified.accessToken!,
-        encryptedAccessToken: verified.encryptedAccessToken ?? response.encryptedAccessToken,
+        encryptedAccessToken:
+            verified.encryptedAccessToken ?? response.encryptedAccessToken,
         signInToken: verified.signInToken ?? response.signInToken,
       );
     } catch (error) {
@@ -1764,6 +1822,84 @@ class GfsaLoginController extends GetxController {
     _showError(parsed.errorMessage ?? 'Please enter the correct data'.tr);
     return null;
   }
+
+  // Future<GfsaAuthResponse?> _postLogin({
+  //   required String userName,
+  //   required String password,
+  //   String? twoFactorVerificationCode,
+  //   String? twoFactorRememberClientToken,
+  // }) async {
+  //   final uri = Uri.parse(_gfsaAuthUrl);
+  //
+  //   debugPrint('========== LOGIN HTTP DEBUG ==========');
+  //   debugPrint('URL: $uri');
+  //   debugPrint('Method: POST');
+  //   debugPrint('Scheme: ${uri.scheme}');
+  //   debugPrint('Host: ${uri.host}');
+  //   debugPrint('Port: ${uri.port}');
+  //
+  //   try {
+  //     final requestBody = jsonEncode({
+  //       'userNameOrEmailAddress': userName,
+  //       'password': password,
+  //       'rememberClient': stg.read(biometrics) == true,
+  //       if (twoFactorVerificationCode != null)
+  //         'twoFactorVerificationCode':
+  //         int.tryParse(twoFactorVerificationCode) ??
+  //             twoFactorVerificationCode,
+  //       'twoFactorRememberClientToken': twoFactorRememberClientToken,
+  //       'singleSignIn': false,
+  //       'returnUrl': null,
+  //     });
+  //
+  //     final headers = {
+  //       ..._headers,
+  //       'Content-Type': 'application/json',
+  //       'Accept': 'application/json',
+  //     };
+  //
+  //     debugPrint('Sending POST request...');
+  //
+  //     final response = await http
+  //         .post(
+  //       uri,
+  //       headers: headers,
+  //       body: requestBody,
+  //     )
+  //         .timeout(const Duration(seconds: 25));
+  //
+  //     debugPrint('HTTP STATUS: ${response.statusCode}');
+  //     debugPrint('RESPONSE HEADERS: ${response.headers}');
+  //     debugPrint('RESPONSE LENGTH: ${response.body.length}');
+  //     debugPrint('FINAL URL: ${response.request?.url}');
+  //     debugPrint('REDIRECT: ${response.isRedirect}');
+  //
+  //     final decoded = jsonDecode(response.body);
+  //
+  //     final parsed = GfsaAuthResponse.fromJson(
+  //       Map<String, dynamic>.from(
+  //         decoded is Map ? decoded : <String, dynamic>{},
+  //       ),
+  //     );
+  //
+  //     if (response.statusCode >= 200 &&
+  //         response.statusCode < 300) {
+  //       return parsed;
+  //     }
+  //
+  //     _showError(
+  //       parsed.errorMessage ?? 'Please enter the correct data'.tr,
+  //     );
+  //
+  //     return null;
+  //   } catch (e, stackTrace) {
+  //     debugPrint('HTTP ERROR TYPE: ${e.runtimeType}');
+  //     debugPrint('HTTP ERROR: $e');
+  //     debugPrint('STACK TRACE: $stackTrace');
+  //
+  //     rethrow;
+  //   }
+  // }
 
   Future<bool> _sendTwoFactorCode(GfsaAuthResponse response) async {
     final userId = response.userId;

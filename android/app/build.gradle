@@ -46,7 +46,7 @@ def hasReleaseSigning = keystoreStoreFile != null &&
 
 android {
     namespace = "sa.gov.gfsa.gfsaApp"
-    compileSdk = 36
+    compileSdk = 37
 //    ndkVersion = flutter.ndkVersion
     ndkVersion = "30.0.16248370"
     buildFeatures {
