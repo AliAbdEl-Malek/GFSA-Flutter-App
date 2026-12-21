@@ -10,6 +10,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:local_auth/local_auth.dart';
+import 'package:material_ui/material_ui.dart' as mui;
 
 import 'Constants.dart';
 import 'controller/app_theme_controller.dart';
@@ -97,6 +98,12 @@ class GfsaErpApp extends StatelessWidget {
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
+              // `material_ui` is a fork of Flutter's material library and defines
+              // its own MaterialLocalizations type. Its widgets (e.g.
+              // RefreshIndicator, TextField) look up that type, so its delegate
+              // must be registered alongside Flutter's, otherwise they throw
+              // "No MaterialLocalizations found".
+              mui.GlobalMaterialLocalizations.delegate,
             ],
             supportedLocales: [
               const Locale('en', 'US'),
@@ -121,7 +128,15 @@ class GfsaErpApp extends StatelessWidget {
                 child: Directionality(
                   textDirection:
                       isArabic ? TextDirection.rtl : TextDirection.ltr,
-                  child: child ?? const SizedBox.shrink(),
+                  // The app mixes Flutter material widgets (e.g. table_calendar's
+                  // InkWell) with `material_ui` widgets inside `material_ui`
+                  // Scaffolds, which only provide `material_ui.Material`. This
+                  // transparent Material gives Flutter widgets the ancestor
+                  // they require without changing the visible UI.
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: child ?? const SizedBox.shrink(),
+                  ),
                 ),
               );
             },

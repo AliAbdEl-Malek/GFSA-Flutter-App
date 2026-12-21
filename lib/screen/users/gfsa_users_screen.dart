@@ -26,8 +26,16 @@ class _GfsaUsersScreenState extends State<GfsaUsersScreen> {
   @override
   void initState() {
     super.initState();
-    _controller.loadCachedUsers();
-    _controller.refreshUsersCache();
+    // GfsaUsersController.onInit() already loads the cached users, so calling
+    // loadCachedUsers() here would clear/reassign the RxList a second time.
+    // Defer the network refresh until after the first frame: it updates Rx
+    // values synchronously (isLoading = true), which would otherwise mark the
+    // Obx widgets dirty while the tree is still being built.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _controller.refreshUsersCache();
+      }
+    });
   }
 
   @override

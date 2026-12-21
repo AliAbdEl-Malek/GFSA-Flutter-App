@@ -18,7 +18,11 @@ class AppLanguage extends GetxController {
         : (storedLanguage == English ? English : Arabic);
     appLocale.value = resolvedLanguage;
     stg.write(language, resolvedLanguage);
-    Get.updateLocale(Locale(resolvedLanguage));
+    // GetMaterialApp derives its locale from appLocale, and it registers the
+    // locale itself once it is mounted. Calling Get.updateLocale() here runs
+    // during GfsaErpApp.build() and forceAppUpdate() reassembles the root while
+    // the widget tree is still being built, which throws on newer Flutter.
+    Get.locale = Locale(resolvedLanguage);
   }
 
   void changeLanguage(String type) {

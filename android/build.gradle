@@ -18,7 +18,7 @@ subprojects {
 subprojects { project ->
         project.plugins.withId("com.android.library") {
             project.androidComponents.finalizeDsl { androidExtension ->
-            androidExtension.compileSdk = 36
+            androidExtension.compileSdk = 37
             androidExtension.buildFeatures.aidl = true
             androidExtension.compileOptions {
                 sourceCompatibility = JavaVersion.VERSION_17

@@ -49,7 +49,7 @@ class _GfsaHomeScreenState extends State<GfsaHomeScreen>
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final NewsController _newsController = Get.isRegistered<NewsController>()
       ? Get.find<NewsController>()
-      : Get.put(NewsController());
+      : Get.put(NewsController(), permanent: true);
   final GfsaDashboardController _dashboardController =
       Get.put(GfsaDashboardController());
   final ProfileController _profileController = Get.put(ProfileController());
@@ -495,6 +495,10 @@ class _FeaturedNewsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetBuilder<NewsController>(
+      init: Get.isRegistered<NewsController>()
+          ? Get.find<NewsController>()
+          : Get.put(NewsController(), permanent: true),
+      autoRemove: false,
       builder: (controller) {
         if (controller.isLoading && controller.newsList.isEmpty) {
           return const _FeaturedNewsLoading();

@@ -15,10 +15,24 @@ class NewsBarSection extends StatefulWidget {
 
 class _NewsBarSectionState extends State<NewsBarSection> {
   int _currentPage = 0;
+  late final NewsController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    // GetBuilder<T>() without `init` throws when the controller is not
+    // registered (e.g. after a route change removed it). Provide a safe
+    // fallback so this section is self-sufficient.
+    _controller = Get.isRegistered<NewsController>()
+        ? Get.find<NewsController>()
+        : Get.put(NewsController(), permanent: true);
+  }
 
   @override
   Widget build(BuildContext context) {
     return GetBuilder<NewsController>(
+      init: _controller,
+      autoRemove: false,
       builder: (con) {
         final items = con.securityAlerts.take(25).toList();
         return Container(
