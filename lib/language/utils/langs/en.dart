@@ -7,6 +7,7 @@ const Map<String, String> en = {
   'New News': 'New News',
   'New Security Alert': 'New Security Alert',
   'Primary Photo': 'Primary Photo',
+  'Profile photo': 'Profile photo',
   '3 photos with different technologies':
       '3 photos with different technologies',
   'Official verification methods': 'Official verification methods',

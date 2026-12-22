@@ -4,11 +4,9 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:local_auth/local_auth.dart';
 import '../../../Constants.dart';
-import '../../../controller/gfsa_api_client.dart';
 import '../../../controller/gfsa_dashboard_controller.dart';
 import '../../../controller/gfsa_employee_card_controller.dart';
 import '../../../model/gfsa_dashboard_data.dart';
@@ -279,7 +277,11 @@ class EmployeeInfoHomeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isArabic = Localizations.localeOf(context).languageCode == Arabic;
     final data = cardData != null
-        ? _EmployeeInfoData.fromGfsaCardData(cardData!, isArabic)
+        ? _EmployeeInfoData.fromGfsaCardData(
+            cardData!,
+            isArabic,
+            gender: _EmployeeInfoData.genderFromDashboard(dashboardData),
+          )
         : _EmployeeInfoData.fromProfile(
             profileController,
             isArabic,
@@ -390,8 +392,8 @@ class EmployeeInfoHomeCard extends StatelessWidget {
                               SizedBox(width: 12.w),
                               Expanded(
                                 child: _HomeInfoLine(
-                                  label: 'Employment start date'.tr,
-                                  value: data.joinDate,
+                                  label: 'Email'.tr,
+                                  value: data.email,
                                   forceLtr: true,
                                 ),
                               ),
@@ -402,34 +404,15 @@ class EmployeeInfoHomeCard extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: _HomeInfoLine(
-                                  label: 'Email'.tr,
-                                  value: data.email,
-                                  forceLtr: true,
+                                  label: 'Department'.tr,
+                                  value: data.department,
                                 ),
                               ),
                               SizedBox(width: 12.w),
                               Expanded(
                                 child: _HomeInfoLine(
-                                  label: 'Department'.tr,
-                                  value: data.department,
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 5.h),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _HomeInfoLine(
                                   label: isArabic ? 'الدرجة الوظيفية' : 'Job Level',
                                   value: data.jobLevel,
-                                ),
-                              ),
-                              SizedBox(width: 10.w),
-                              Expanded(
-                                child: _HomeInfoLine(
-                                  label: isArabic ? 'الحالة الاجتماعية' : 'Marital Status',
-                                  value: data.maritalStatus,
                                 ),
                               ),
                             ],
@@ -601,8 +584,8 @@ class _HomeEmployeeCardHeader extends StatelessWidget {
                     ),
                   ),
                   Image.asset(
-                    'assets/logo.png',
-                    height: 38.h,
+                    'assets/logo-full.png',
+                    height: 28.h,
                     fit: BoxFit.contain,
                   ),
                 ],
@@ -693,7 +676,6 @@ class _EmployeeInfoLandscapeCardState extends State<EmployeeInfoLandscapeCard>
     with SingleTickerProviderStateMixin {
   late final AnimationController _shadowController;
   late final Animation<double> _shadowPulse;
-  bool _showSalary = true;
 
   @override
   void initState() {
@@ -718,7 +700,13 @@ class _EmployeeInfoLandscapeCardState extends State<EmployeeInfoLandscapeCard>
   Widget build(BuildContext context) {
     final isArabic = Localizations.localeOf(context).languageCode == Arabic;
     final data = widget.cardData != null
-        ? _EmployeeInfoData.fromGfsaCardData(widget.cardData!, isArabic)
+        ? _EmployeeInfoData.fromGfsaCardData(
+            widget.cardData!,
+            isArabic,
+            gender: _EmployeeInfoData.genderFromDashboard(
+              widget.dashboardData,
+            ),
+          )
         : _EmployeeInfoData.fromProfile(
             widget.profileController,
             isArabic,
@@ -830,8 +818,8 @@ class _EmployeeInfoLandscapeCardState extends State<EmployeeInfoLandscapeCard>
                               child: Opacity(
                                 opacity: .07,
                                 child: Image.asset(
-                                  'assets/logo.png',
-                                  width: 200,
+                                  'assets/logo-full.png',
+                                  width: 220,
                                   fit: BoxFit.contain,
                                 ),
                               ),
@@ -852,9 +840,6 @@ class _EmployeeInfoLandscapeCardState extends State<EmployeeInfoLandscapeCard>
                               data: data,
                               photoProvider: photoProvider,
                               isFullscreen: widget.isFullscreen,
-                              showSalary: _showSalary,
-                              onToggleSalary: () =>
-                                  setState(() => _showSalary = !_showSalary),
                             ),
                           ),
                           SizedBox(height: widget.isFullscreen ? 8.0 : 10.h),
@@ -952,15 +937,11 @@ class _EmployeeContentSheet extends StatelessWidget {
     required this.data,
     required this.photoProvider,
     required this.isFullscreen,
-    required this.showSalary,
-    required this.onToggleSalary,
   });
 
   final _EmployeeInfoData data;
   final ImageProvider? photoProvider;
   final bool isFullscreen;
-  final bool showSalary;
-  final VoidCallback onToggleSalary;
 
   @override
   Widget build(BuildContext context) {
@@ -988,11 +969,6 @@ class _EmployeeContentSheet extends StatelessWidget {
         centerValue: isFullscreen,
       ),
       _DataPair(
-        label: isArabic ? 'الحالة الاجتماعية' : 'Marital Status',
-        value: data.maritalStatus,
-        centerValue: isFullscreen,
-      ),
-      _DataPair(
         label: 'Email'.tr,
         value: data.email,
         forceLtr: true,
@@ -1016,35 +992,6 @@ class _EmployeeContentSheet extends StatelessWidget {
         value: data.mobile,
         forceLtr: true,
         centerValue: isFullscreen,
-      ),
-      _DataPair(
-        label: 'Employment start date'.tr,
-        value: data.joinDate,
-        centerValue: isFullscreen,
-      ),
-      GestureDetector(
-        onTap: onToggleSalary,
-        child: _DataPair(
-          label: isArabic ? 'الراتب الأساسي' : 'Basic Salary',
-          value: showSalary ? data.salary : '****',
-          centerValue: isFullscreen,
-        ),
-      ),
-      GestureDetector(
-        onTap: onToggleSalary,
-        child: _DataPair(
-          label: isArabic ? 'البدلات' : 'Allowances',
-          value: showSalary ? data.totalAllowances : '****',
-          centerValue: isFullscreen,
-        ),
-      ),
-      GestureDetector(
-        onTap: onToggleSalary,
-        child: _DataPair(
-          label: isArabic ? 'الراتب الصافي' : 'Net Salary',
-          value: showSalary ? data.netSalary : '****',
-          centerValue: isFullscreen,
-        ),
       ),
     ];
 
@@ -1074,41 +1021,42 @@ class _EmployeeContentSheet extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SizedBox(
-                    width: isFullscreen ? 102.0 * scale : 108.w,
+                  Expanded(
+                    flex: 5,
                     child: _EmployeeInfoInnerPanel(
                       isFullscreen: isFullscreen,
                       padding: EdgeInsets.symmetric(
                         horizontal: 8 * scale,
                         vertical: 7 * scale,
                       ),
-                      child: _PhotoContentBlock(
-                        photoProvider: photoProvider,
-                        isFullscreen: isFullscreen,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _PhotoContentBlock(
+                            photoProvider: photoProvider,
+                            isFullscreen: isFullscreen,
+                            gender: data.gender,
+                          ),
+                          SizedBox(height: isFullscreen ? 6 * scale : 6.h),
+                          Expanded(
+                            child: _DataRows(
+                              spacing: isFullscreen ? 6 * scale : 6.h,
+                              children: identityRows,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                   SizedBox(width: 6 * scale),
                   Expanded(
-                    flex: 8,
+                    flex: 7,
                     child: _EmployeeInfoInnerPanel(
                       isFullscreen: isFullscreen,
                       child: _DataRows(
                         spacing: isFullscreen ? 10.5 * scale : 10.h,
                         fillHeight: isFullscreen,
                         children: primaryRows,
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 6 * scale),
-                  Expanded(
-                    flex: 5,
-                    child: _EmployeeInfoInnerPanel(
-                      isFullscreen: isFullscreen,
-                      child: _DataRows(
-                        spacing: isFullscreen ? 5.5 * scale : 5.h,
-                        fillHeight: isFullscreen,
-                        children: identityRows,
                       ),
                     ),
                   ),
@@ -1214,41 +1162,28 @@ class _PhotoContentBlock extends StatelessWidget {
   const _PhotoContentBlock({
     required this.photoProvider,
     required this.isFullscreen,
+    required this.gender,
   });
 
   final ImageProvider? photoProvider;
   final bool isFullscreen;
+  final String gender;
 
   @override
   Widget build(BuildContext context) {
     final scale = _EmployeeCardScale.of(context);
     return Column(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Column(
-          children: [
-            _MainEmployeePhoto(
-              photoProvider: photoProvider,
-              size: isFullscreen ? 72.0 * scale : 76.r,
-            ),
-            SizedBox(height: isFullscreen ? 6.0 * scale : 7.h),
-            _SectionLabel(
-              title: 'Primary Photo'.tr,
-              dense: !isFullscreen,
-            ),
-          ],
+        _MainEmployeePhoto(
+          photoProvider: photoProvider,
+          size: isFullscreen ? 72.0 * scale : 76.r,
+          gender: gender,
         ),
-        Column(
-          children: [
-            _VerificationPhotoStrip(
-              isFullscreen: isFullscreen,
-            ),
-            SizedBox(height: isFullscreen ? 6.0 * scale : 7.h),
-            _SectionLabel(
-              title: 'Official verification methods'.tr,
-              dense: !isFullscreen,
-            ),
-          ],
+        SizedBox(height: isFullscreen ? 6.0 * scale : 7.h),
+        _SectionLabel(
+          title: 'Profile photo'.tr,
+          dense: !isFullscreen,
         ),
       ],
     );
@@ -1259,10 +1194,30 @@ class _MainEmployeePhoto extends StatelessWidget {
   const _MainEmployeePhoto({
     required this.photoProvider,
     required this.size,
+    required this.gender,
   });
 
   final ImageProvider? photoProvider;
   final double size;
+  final String gender;
+
+  IconData get _fallbackIcon {
+    final value = gender.trim().toLowerCase();
+    if (value.contains('female') ||
+        value.contains('أنثى') ||
+        value.contains('انثى') ||
+        value == '2' ||
+        value == 'f') {
+      return Icons.woman_rounded;
+    }
+    if (value.contains('male') ||
+        value.contains('ذكر') ||
+        value == '1' ||
+        value == 'm') {
+      return Icons.man_rounded;
+    }
+    return Icons.person_rounded;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1280,77 +1235,18 @@ class _MainEmployeePhoto extends StatelessWidget {
         child: Container(
           color: kColorsBackground,
           child: photoProvider == null
-              ? Icon(Icons.person_rounded,
+              ? Icon(_fallbackIcon,
                   color: _saudiPassportGreen, size: size * .45)
               : Image(
                   image: photoProvider!,
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => Icon(
-                    Icons.person_rounded,
+                    _fallbackIcon,
                     color: _saudiPassportGreen,
                     size: size * .45,
                   ),
                 ),
         ),
-      ),
-    );
-  }
-}
-
-class _VerificationPhotoStrip extends StatelessWidget {
-  const _VerificationPhotoStrip({
-    required this.isFullscreen,
-  });
-
-  final bool isFullscreen;
-
-  @override
-  Widget build(BuildContext context) {
-    final scale = _EmployeeCardScale.of(context);
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        _VerificationPhoto(
-          icon: Icons.face_retouching_natural_rounded,
-          size: isFullscreen ? 26.0 * scale : 28.r,
-        ),
-        SizedBox(width: isFullscreen ? 6.0 * scale : 8.w),
-        _VerificationPhoto(
-          icon: Icons.fingerprint_rounded,
-          size: isFullscreen ? 26.0 * scale : 28.r,
-        ),
-        SizedBox(width: isFullscreen ? 6.0 * scale : 8.w),
-        _VerificationPhoto(
-          icon: Icons.visibility_rounded,
-          size: isFullscreen ? 26.0 * scale : 28.r,
-        ),
-      ],
-    );
-  }
-}
-
-class _VerificationPhoto extends StatelessWidget {
-  const _VerificationPhoto({
-    required this.icon,
-    required this.size,
-  });
-
-  final IconData icon;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(.70),
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: _passportSecurityBlue.withOpacity(.26)),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12.r),
-        child: Icon(icon, color: _saudiPassportGreen, size: size * .56),
       ),
     );
   }
@@ -1570,12 +1466,19 @@ class _MachineReadableQr extends StatelessWidget {
       height: size,
       padding: EdgeInsets.all(size * .06),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(.90),
-        borderRadius: BorderRadius.circular(size * .16),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(size * .10),
         border: Border.all(
-          color: _passportSecurityBlue.withOpacity(.34),
-          width: .6,
+          color: _saudiPassportGreen.withOpacity(.45),
+          width: 1.1,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: _saudiPassportGreen.withOpacity(.12),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: QrImageView(
         data: data.isEmpty ? 'GFSA' : data,
@@ -1584,11 +1487,11 @@ class _MachineReadableQr extends StatelessWidget {
         backgroundColor: Colors.transparent,
         eyeStyle: const QrEyeStyle(
           eyeShape: QrEyeShape.square,
-          color: _passportInk,
+          color: _saudiPassportGreen,
         ),
         dataModuleStyle: const QrDataModuleStyle(
           dataModuleShape: QrDataModuleShape.square,
-          color: _passportInk,
+          color: _saudiPassportGreen,
         ),
       ),
     );
@@ -1603,7 +1506,6 @@ String _employeeQrData(_EmployeeInfoData data) {
     data.email,
     data.expiryDate,
     data.jobLevel,
-    data.totalAllowances,
   ].where((item) => item.trim().isNotEmpty && item.trim() != '-').join('|');
 }
 
@@ -1680,26 +1582,21 @@ class _SaudiEmblemMark extends StatelessWidget {
           ])
             Transform.translate(
               offset: offset,
-              child: SvgPicture.asset(
-                'assets/saudi_emblem.svg',
-                width: emblemSize,
-                height: emblemSize,
-                fit: BoxFit.contain,
-                colorFilter: ColorFilter.mode(
-                  _saudiPassportGreen.withOpacity(.42),
-                  BlendMode.srcIn,
+              child: Opacity(
+                opacity: .42,
+                child: Image.asset(
+                  'assets/logo.png',
+                  width: emblemSize,
+                  height: emblemSize,
+                  fit: BoxFit.contain,
                 ),
               ),
             ),
-          SvgPicture.asset(
-            'assets/saudi_emblem.svg',
+          Image.asset(
+            'assets/logo.png',
             width: emblemSize,
             height: emblemSize,
             fit: BoxFit.contain,
-            colorFilter: const ColorFilter.mode(
-              _saudiPassportGreen,
-              BlendMode.srcIn,
-            ),
           ),
         ],
       ),
@@ -1824,15 +1721,11 @@ class _EmployeeInfoData {
     required this.facility,
     required this.branch,
     required this.nationality,
-    required this.joinDate,
     required this.issueDate,
     required this.expiryDate,
-    required this.salary,
-    required this.netSalary,
     required this.jobLevel,
-    required this.totalAllowances,
-    required this.maritalStatus,
     required this.combinedInternalIds,
+    this.gender = '',
     this.entryTime,
     this.exitTime,
   });
@@ -1848,14 +1741,10 @@ class _EmployeeInfoData {
   final String facility;
   final String branch;
   final String nationality;
-  final String joinDate;
   final String issueDate;
   final String expiryDate;
-  final String salary;
-  final String netSalary;
   final String jobLevel;
-  final String totalAllowances;
-  final String maritalStatus;
+  final String gender;
   final String combinedInternalIds;
   final String? entryTime;
   final String? exitTime;
@@ -1885,7 +1774,6 @@ class _EmployeeInfoData {
     final department = isArabic ? profile.depName : profile.depName2;
     final facility = isArabic ? profile.facility_Name : profile.facility_Name2;
     final branch = isArabic ? profile.branchName : profile.branchName2;
-    final vacationJoinDate = dashboardData?.vacationJoinDate;
     final departmentRoleName = _firstAvailable([
       _dashboardValue(allDashboardFields, const [
         'departmentrolename',
@@ -1945,26 +1833,10 @@ class _EmployeeInfoData {
       nationality: _mapNationality(_firstAvailable([
         _dashboardValue(allDashboardFields, const ['nationality', 'natcode']),
       ])),
-      joinDate: _firstAvailable([
-        if (vacationJoinDate != null) _formatDateIfPossible(vacationJoinDate),
-        _formatDateIfPossible(_dashboardValue(allDashboardFields, const [
-          'workdate',
-          'hiredat',
-          'joindate',
-          'hiredate',
-          'joindt',
-          'startdate'
-        ])),
-        '01/01/2026',
-      ]),
       issueDate: _formatDate(now),
       expiryDate: _formatDate(DateTime(now.year + 1, now.month, now.day)),
-      salary:
-          _dashboardValue(allDashboardFields, const ['salary', 'totalsalary']),
-      netSalary: _dashboardValue(allDashboardFields, const ['netsalary']),
       jobLevel: _dashboardValue(allDashboardFields, const ['joblevel', 'level']),
-      totalAllowances: _dashboardValue(allDashboardFields, const ['totalallowances', 'allowances']),
-      maritalStatus: _dashboardValue(allDashboardFields, const ['maritalstatus']),
+      gender: _dashboardValue(allDashboardFields, const ['gender', 'sex']),
       combinedInternalIds: profile.empCode ?? profile.empID ?? '-',
       entryTime: dashboardData?.todayEntryTime,
       exitTime: dashboardData?.todayExitTime,
@@ -1973,28 +1845,16 @@ class _EmployeeInfoData {
 
   factory _EmployeeInfoData.fromGfsaCardData(
     GfsaEmployeeCardData data,
-    bool isArabic,
-  ) {
+    bool isArabic, {
+    String gender = '',
+  }) {
     final info = data.employeeInfo;
-    final lastContract = data.contracts.isNotEmpty ? data.contracts.last : null;
+    final lastContract = _latestContract(data.contracts);
     final job = data.jobs;
     final now = DateTime.now();
 
-    // Prioritize salary from last contract
-    final basicSalary = lastContract?.salary ?? lastContract?.basicSalary ?? info?.salary ?? 0.0;
-    
-    // Sum allowances
-    double totalAllowancesValue = 0.0;
-    for (final allowance in data.allowances) {
-      if (allowance.amount != null) {
-        totalAllowancesValue += allowance.amount!;
-      }
-    }
-
-    final totalSalaryValue = basicSalary + totalAllowancesValue;
-
     // Use department from employeeInfo as primary source
-    final department = isArabic 
+    final department = isArabic
         ? (info?.depName ?? job?.depName ?? lastContract?.depName ?? '-')
         : (job?.depName2 ?? info?.depName ?? lastContract?.depName2 ?? info?.depName ?? '-');
 
@@ -2010,20 +1870,49 @@ class _EmployeeInfoData {
       facility: isArabic ? (job?.braName ?? info?.braName ?? '-') : (job?.braName2 ?? info?.braName ?? '-'),
       branch: isArabic ? (job?.braName ?? info?.braName ?? '-') : (job?.braName2 ?? info?.braName ?? '-'),
       nationality: info?.nationalityName ?? '-',
-      joinDate: _formatDateIfPossible(info?.doappointment ?? lastContract?.startDate ?? ''),
       issueDate: _formatDate(now),
       expiryDate: _firstAvailable([
         if (lastContract?.dateTo != null) _formatDateIfPossible(lastContract!.dateTo!),
         if (info?.contractExpiryDate != null) _formatDateIfPossible(info!.contractExpiryDate!),
         _formatDate(DateTime(now.year + 1, now.month, now.day)),
       ]),
-      salary: basicSalary > 0 ? basicSalary.toStringAsFixed(2) : '-',
-      netSalary: totalSalaryValue > 0 ? totalSalaryValue.toStringAsFixed(2) : '-',
       jobLevel: job?.levelName ?? '-',
-      totalAllowances: totalAllowancesValue > 0 ? totalAllowancesValue.toStringAsFixed(2) : '-',
-      maritalStatus: info?.maritalStatusName ?? '-',
+      gender: gender,
       combinedInternalIds: 'UID<${info?.userId ?? 0}<RID<${info?.id ?? 0}<BID<${info?.branchId ?? 0}',
     );
+  }
+
+  static GfsaContract? _latestContract(List<GfsaContract> contracts) {
+    if (contracts.isEmpty) {
+      return null;
+    }
+    GfsaContract? latest;
+    DateTime? latestDate;
+    for (final contract in contracts) {
+      final raw =
+          contract.dateTo ?? contract.startDate ?? contract.dateFrom ?? '';
+      final date = DateTime.tryParse(raw.replaceAll('/', '-'));
+      if (date == null) {
+        latest ??= contract;
+        continue;
+      }
+      if (latestDate == null || date.isAfter(latestDate)) {
+        latestDate = date;
+        latest = contract;
+      }
+    }
+    return latest ?? contracts.last;
+  }
+
+  static String genderFromDashboard(GfsaDashboardData? dashboardData) {
+    if (dashboardData == null) return '';
+    final fields = <GfsaDashboardField>[];
+    for (final section in dashboardData.sections) {
+      for (final record in section.records) {
+        fields.addAll(record.fields);
+      }
+    }
+    return _dashboardValue(fields, const ['gender', 'sex']);
   }
 
   static String _formatDateIfPossible(String value) {

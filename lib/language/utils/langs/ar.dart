@@ -18,6 +18,7 @@ const Map<String, String> ar = {
   'New News': 'خبر جديد',
   'New Security Alert': 'تنبيه أمني جديد',
   'Primary Photo': 'الصورة الرئيسية',
+  'Profile photo': 'الصورة الشخصية',
   '3 photos with different technologies': '3 صور بتقنيات مختلفة',
   'Official verification methods': 'وسائل التحقق',
   'Verified': 'موثق',

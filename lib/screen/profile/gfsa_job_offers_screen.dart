@@ -166,16 +166,14 @@ class _JobOffersSummaryCard extends StatelessWidget {
               ),
               _SummaryPill(
                 label: 'Offer status'.tr,
-                value: _statusText(selected, locale),
+                value: _jobOfferStatusText(selected, locale),
                 icon: Icons.verified_rounded,
               ),
               _SummaryPill(
                 label: 'Offer date'.tr,
-                value: isGfsaArabicLocale(locale)
-                    ? (selected?.dateHijri ?? '-')
-                    : (selected?.dateGregorian ?? '-'),
+                value: _jobOfferDateText(selected),
                 icon: Icons.event_rounded,
-                forceLtr: !isGfsaArabicLocale(locale),
+                forceLtr: true,
               ),
             ],
           ),
@@ -214,19 +212,37 @@ class _JobOffersSummaryCard extends StatelessWidget {
       ),
     );
   }
+}
 
-  static String _statusText(GfsaJobOfferRecord? item, String locale) {
-    if (item == null) {
-      return '-';
-    }
-    if (item.isAccepted) {
-      return isGfsaArabicLocale(locale) ? 'معتمد' : 'Accepted';
-    }
-    if (item.rejectReason != '-') {
-      return isGfsaArabicLocale(locale) ? 'مرفوض' : 'Rejected';
-    }
-    return isGfsaArabicLocale(locale) ? 'قيد المراجعة' : 'Under review';
+String _jobOfferStatusText(GfsaJobOfferRecord? item, String locale) {
+  if (item == null) {
+    return '-';
   }
+  if (item.isAccepted) {
+    return isGfsaArabicLocale(locale) ? 'معتمد' : 'Accepted';
+  }
+  if (item.rejectReason != '-') {
+    return isGfsaArabicLocale(locale) ? 'مرفوض' : 'Rejected';
+  }
+  return isGfsaArabicLocale(locale) ? 'قيد المراجعة' : 'Under review';
+}
+
+String _jobOfferDateText(GfsaJobOfferRecord? item) {
+  if (item == null) {
+    return '-';
+  }
+  final gregorian = item.dateGregorian == '-' ? '' : item.dateGregorian;
+  final hijri = item.dateHijri == '-' ? '' : item.dateHijri;
+  if (gregorian.isEmpty && hijri.isEmpty) {
+    return '-';
+  }
+  if (hijri.isEmpty) {
+    return gregorian;
+  }
+  if (gregorian.isEmpty) {
+    return hijri;
+  }
+  return '$gregorian · $hijri';
 }
 
 class _JobOfferDocumentCard extends StatelessWidget {
@@ -241,7 +257,7 @@ class _JobOfferDocumentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isArabic = isGfsaArabicLocale(locale);
-    final salaryFormat = NumberFormat('#,##0.00', isArabic ? 'ar' : 'en');
+    final salaryFormat = NumberFormat('#,##0.00', 'en');
     final baseUrl =
         GetStorage().read(erpUrl)?.toString() ?? 'https://stg-erp.gfsa.gov.sa';
     final signatureUrl = item.signatureFileName != '-'
@@ -308,7 +324,7 @@ class _JobOfferDocumentCard extends StatelessWidget {
                 Divider(color: kColorsPrimary.withValues(alpha: .22)),
                 SizedBox(height: 12.h),
                 Text(
-                  '${'Date'.tr}: ${isArabic ? item.dateHijri : item.dateGregorian}',
+                  '${'Date'.tr}: ${_jobOfferDateText(item)}',
                   textAlign: isArabic ? TextAlign.right : TextAlign.left,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         color: kColorsDeepPrimary,
@@ -368,7 +384,7 @@ class _JobOfferDocumentCard extends StatelessWidget {
           _DocumentSection(
             title: 'Workflow'.tr,
             rows: {
-              'Offer status'.tr: _statusText(item, locale),
+              'Offer status'.tr: _jobOfferStatusText(item, locale),
               'Action date'.tr: item.actionDate,
               'Signed date'.tr: item.signedDate,
               'Assigned at'.tr: item.assignedToUserDateTime,
@@ -376,7 +392,9 @@ class _JobOfferDocumentCard extends StatelessWidget {
               'Offer counter end'.tr: item.counterEndDateTime,
               if (item.rejectReason != '-')
                 'Reject reason'.tr: item.rejectReason,
-            },
+            }..removeWhere(
+                (_, value) => value.trim().isEmpty || value.trim() == '-',
+              ),
           ),
           SizedBox(height: 14.h),
           Container(
@@ -449,16 +467,6 @@ class _JobOfferDocumentCard extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  static String _statusText(GfsaJobOfferRecord item, String locale) {
-    if (item.isAccepted) {
-      return isGfsaArabicLocale(locale) ? 'معتمد' : 'Accepted';
-    }
-    if (item.rejectReason != '-') {
-      return isGfsaArabicLocale(locale) ? 'مرفوض' : 'Rejected';
-    }
-    return isGfsaArabicLocale(locale) ? 'قيد المراجعة' : 'Under review';
   }
 }
 
