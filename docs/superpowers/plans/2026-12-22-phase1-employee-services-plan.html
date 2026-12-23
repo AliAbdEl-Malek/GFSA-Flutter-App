@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GFSA Employee Services App — Phase 1 Implementation Plan</title>
+  <style>
+    :root {
+      --gfsa-primary-dark: #005051;
+      --gfsa-primary: #006853;
+      --gfsa-primary-medium: #489361;
+      --gfsa-primary-light: #72B97D;
+      --gfsa-gold: #C8A951;
+      --gfsa-coral: #C62828;
+      --gfsa-blue: #96B5E4;
+      --gfsa-purple: #AD95DB;
+      --gfsa-border: #D2DCE5;
+      --gfsa-text-secondary: #435365;
+      --gfsa-text-tertiary: #607184;
+      --gfsa-bg: #F7FAFC;
+      --gfsa-card: #FFFFFF;
+      --gfsa-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      --gfsa-shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--gfsa-bg);
+      color: var(--gfsa-primary-dark);
+      line-height: 1.6;
+    }
+
+    .ar {
+      unicode-bidi: isolate;
+      font-family: "Segoe UI", Tahoma, "Traditional Arabic", sans-serif;
+    }
+
+    .frame { max-width: 1100px; margin: 0 auto; background: #fff; box-shadow: 0 0 24px rgba(0, 80, 81, .10); }
+
+    @media print {
+      body { background: #fff; }
+      .frame { box-shadow: none; max-width: 100%; }
+      .task { break-inside: avoid; }
+      .phase { break-inside: avoid; }
+    }
+
+    /* ---------- cover ---------- */
+    .cover {
+      background: linear-gradient(135deg, var(--gfsa-primary) 0%, var(--gfsa-primary-medium) 55%, var(--gfsa-primary-light) 100%);
+      color: #fff; padding: 56px 40px 44px; position: relative; overflow: hidden;
+    }
+    .cover::after {
+      content: ""; position: absolute; right: -80px; bottom: -60px; width: 320px; height: 320px;
+      background: radial-gradient(circle, rgba(255,255,255,.18) 0%, transparent 70%); border-radius: 50%;
+    }
+    .cover-kicker { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--gfsa-gold); font-weight: 700; display: block; margin-bottom: 12px; }
+    .cover h1 { font-size: 38px; line-height: 1.15; margin: 0 0 10px; font-weight: 800; }
+    .cover h2 { font-size: 18px; margin: 0 0 24px; font-weight: 300; opacity: .95; }
+    .cover-meta { display: flex; flex-wrap: wrap; gap: 10px; position: relative; z-index: 1; }
+    .chip { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); border-radius: 999px; padding: 6px 14px; font-size: 13px; }
+    .chip b { color: #fff; }
+    .chip.gold { border-color: var(--gfsa-gold); color: var(--gfsa-gold); }
+
+    /* ---------- layout ---------- */
+    .body { padding: 32px 40px 48px; }
+    h3.section-title {
+      font-size: 20px; color: var(--gfsa-primary-dark); margin: 34px 0 14px;
+      padding-bottom: 8px; border-bottom: 2px solid var(--gfsa-border); font-weight: 800;
+    }
+    h3.section-title:first-child { margin-top: 0; }
+    p.lead { color: var(--gfsa-text-secondary); margin: 0 0 8px; }
+
+    /* ---------- summary table ---------- */
+    table.summary { width: 100%; border-collapse: collapse; font-size: 14px; background: #fff; box-shadow: var(--gfsa-shadow-sm); border-radius: 10px; overflow: hidden; }
+    table.summary th { background: var(--gfsa-primary-dark); color: #fff; text-align: left; padding: 10px 12px; font-weight: 600; }
+    table.summary td { padding: 10px 12px; border-bottom: 1px solid var(--gfsa-border); vertical-align: top; }
+    table.summary tr:nth-child(even) td { background: #FAFCFD; }
+    table.summary tr:last-child td { border-bottom: 0; }
+    .num { display: inline-block; min-width: 26px; height: 26px; line-height: 26px; text-align: center; border-radius: 8px; background: rgba(0,104,83,.10); color: var(--gfsa-primary); font-weight: 700; font-size: 13px; padding: 0 6px; }
+
+    /* ---------- phases ---------- */
+    .phase { margin: 30px 0 10px; }
+    .phase-head {
+      display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+      padding: 12px 16px; border-radius: 10px 10px 0 0;
+      background: linear-gradient(90deg, rgba(0,104,83,.10), rgba(0,104,83,.02));
+      border-left: 5px solid var(--gfsa-primary);
+    }
+    .phase-head h4 { margin: 0; font-size: 18px; color: var(--gfsa-primary-dark); font-weight: 800; }
+    .phase-head .span-date { margin-left: auto; font-weight: 700; color: var(--gfsa-primary); font-size: 14px; white-space: nowrap; }
+    .phase-count { font-size: 12px; color: var(--gfsa-text-tertiary); text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ---------- task cards ---------- */
+    .task {
+      background: var(--gfsa-card); border: 1px solid var(--gfsa-border); border-left: 5px solid var(--gfsa-border);
+      border-radius: 10px; padding: 16px 18px; margin: 14px 0; box-shadow: var(--gfsa-shadow-sm);
+    }
+    .task:hover { box-shadow: var(--gfsa-shadow); }
+    .task-top { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .task-no {
+      flex: 0 0 auto; width: 34px; height: 34px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center;
+      background: var(--gfsa-primary); color: #fff; font-weight: 800; font-size: 15px;
+    }
+    .task-title { flex: 1 1 320px; min-width: 220px; }
+    .task-title .ar-name { display: block; font-size: 17px; font-weight: 800; color: var(--gfsa-primary-dark); line-height: 1.4; }
+    .task-title .en-name { display: block; font-size: 13px; color: var(--gfsa-text-tertiary); }
+    .task-dates {
+      flex: 0 0 auto; font-size: 13px; font-weight: 700; color: var(--gfsa-primary-dark);
+      background: #EAF4F0; border: 1px solid #CFE5DC; border-radius: 999px; padding: 4px 12px; white-space: nowrap;
+    }
+    .task-dates .arrow { color: var(--gfsa-primary-light); margin: 0 4px; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; padding: 2px 9px; border-radius: 999px; }
+    .badge.done { background: #E6F4EA; color: #1E7B34; border: 1px solid #B7DFC0; }
+    .badge.wip { background: #FDF3E0; color: #8A5A00; border: 1px solid #F0D9A8; }
+    .badge.ext { background: #EAF0FB; color: #2C4F8A; border: 1px solid #C4D5F0; }
+    .badge.block { background: #FDECEC; color: var(--gfsa-coral); border: 1px solid #F2C6C6; }
+
+    .files { margin: 12px 0 4px; font-size: 13px; }
+    .files .label, .steps .label { font-weight: 700; color: var(--gfsa-text-secondary); text-transform: uppercase; letter-spacing: .8px; font-size: 11px; }
+    .files ul { margin: 4px 0 0; padding-left: 18px; }
+    .files code { background: #F3F7F9; border: 1px solid var(--gfsa-border); border-radius: 5px; padding: 1px 6px; font-size: 12px; color: #0B4F4F; }
+
+    ol.steps { margin: 8px 0 0; padding: 0; list-style: none; counter-reset: step; }
+    ol.steps > li {
+      position: relative; padding: 4px 0 4px 30px; font-size: 14px; color: var(--gfsa-text-secondary); counter-increment: step;
+    }
+    ol.steps > li::before {
+      content: ""; position: absolute; left: 0; top: 8px; width: 14px; height: 14px;
+      border: 2px solid var(--gfsa-primary-medium); border-radius: 4px; background: #fff;
+    }
+    ol.steps > li::after {
+      content: counter(step); position: absolute; left: 20px; top: 4px; font-size: 11px; font-weight: 700; color: var(--gfsa-primary-light);
+    }
+    ol.steps > li:last-child { padding-bottom: 0; }
+    ol.steps > li b { color: var(--gfsa-primary-dark); }
+
+    .note {
+      margin: 14px 0 0; padding: 10px 14px; border-radius: 8px; font-size: 13.5px;
+      background: #FFF8E6; border: 1px solid #F0E0B0; color: #6B5300;
+    }
+    .note.blue { background: #EDF3FC; border-color: #C7D8F2; color: #2A4A7A; }
+    .note b { color: inherit; }
+
+    /* ---------- matrix ---------- */
+    table.matrix { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.matrix th { background: #EEF5F3; color: var(--gfsa-primary-dark); text-align: left; padding: 8px 10px; border: 1px solid var(--gfsa-border); }
+    table.matrix td { padding: 7px 10px; border: 1px solid var(--gfsa-border); }
+    table.matrix code { font-size: 12px; }
+
+    .footer { padding: 22px 40px 34px; font-size: 12px; color: var(--gfsa-text-tertiary); border-top: 1px solid var(--gfsa-border); }
+  </style>
+</head>
+
+<body>
+  <div class="frame">
+
+    <!-- ================= COVER ================= -->
+    <header class="cover">
+      <span class="cover-kicker">Implementation Plan · المرحلة الأولى</span>
+      <h1>Employee Services Mobile App</h1>
+      <h2>Phase 1 delivery plan · Flutter / GetX · 24 work items</h2>
+      <div class="cover-meta">
+        <span class="chip">📅 <b>22/12/2026 → 31/01/2027</b></span>
+        <span class="chip">🧩 <b>24</b> items · <b>5</b> phases</span>
+        <span class="chip">📱 Flutter · GetX · ScreenUtil</span>
+        <span class="chip gold">Source: <span class="ar" dir="rtl">المرحلة الأولى</span> + detail sheets</span>
+      </div>
+    </header>
+
+    <main class="body">
+
+      <!-- ================= SCOPE ================= -->
+      <h3 class="section-title">1. Scope &amp; source of truth</h3>
+      <p class="lead">
+        The workbook <code>خطة تطوير تطبيق الجوال لخدمات الموظفين.xlsx</code> has three sheets:
+      </p>
+      <table class="summary">
+        <thead>
+          <tr><th style="width:26%">Sheet</th><th style="width:14%">Role</th><th>Content</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="ar" dir="rtl">المرحلة الأولى</span></td>
+            <td><b>Master list</b></td>
+            <td>The 24 items we work through (م 1–24). Columns: task, description, department, priority, status, start/end date, notes. <b>م 3–24 are the service edits</b>; م 1–2 are platform/security items.</td>
+          </tr>
+          <tr>
+            <td><span class="ar" dir="rtl">بطاقة الموظف</span></td>
+            <td>Detail</td>
+            <td>Explains item <b>م 3</b>: logo, profile photo, fields to remove, QR frame, two-column layout.</td>
+          </tr>
+          <tr>
+            <td><span class="ar" dir="rtl">الاجازات</span></td>
+            <td>Detail</td>
+            <td>Explains items <b>م 12–22 + م 24</b> (and touches م 7): leave form, outgoing requests, portal integration, UX extras.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="note blue">
+        <b>How to read this plan:</b> each task keeps the Arabic name from the workbook, the dates that are now written in the Excel file, the files it touches in this repository, and the steps to execute. Tick a step only when it is verified on a device/emulator.
+      </div>
+
+      <!-- ================= TIMELINE ================= -->
+      <h3 class="section-title">2. Phases &amp; dates</h3>
+      <table class="summary">
+        <thead>
+          <tr><th style="width:8%">Phase</th><th style="width:24%">Focus</th><th style="width:8%">Items</th><th style="width:22%">Dates</th><th>Main screens</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>0</b></td><td>Foundation &amp; security</td><td>1–2</td><td>06/12/2026 → 17/12/2026 · item 2 open since 02/08/2026</td><td>Whole app (libraries, pentest)</td></tr>
+          <tr><td><b>1</b></td><td>Job information</td><td>3–5</td><td>22/12/2026 → 04/01/2027</td><td>Employee card, job offer, contract</td></tr>
+          <tr><td><b>2</b></td><td>Monitoring reports &amp; exemption</td><td>6–11</td><td>05/01/2027 → 14/01/2027</td><td>Monthly/daily attendance, admin report, overtime, travel document, استئذان</td></tr>
+          <tr><td><b>3</b></td><td>Leaves engine + 11 leave types</td><td>12–22</td><td>14/01/2027 → 26/01/2027</td><td>Create vacation, vacation view, HR lookups, balance</td></tr>
+          <tr><td><b>4</b></td><td>Requests inbox / outbox</td><td>23–24</td><td>27/01/2027 → 31/01/2027</td><td>الطلبات الواردة / الطلبات الصادرة</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <b>Dates:</b> these are the values from the updated workbook. The Excel file currently stores rows 1, 2 and 4–10 with the day and month swapped (see the check table), so this plan follows the <b>DD/MM</b> values as listed.
+      </div>
+
+      <p class="lead" style="margin-top:18px"><b>Schedule check</b> — items worth confirming before we start:</p>
+      <table class="matrix">
+        <thead>
+          <tr><th style="width:10%">Item</th><th style="width:18%">Check</th><th>Detail</th><th style="width:22%">Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>3</b></td><td>End date</td><td>Ends <b>31/12/2027</b> while it starts 22/12/2026 (over a year).</td><td>Confirm: most likely 31/12/2026.</td></tr>
+          <tr><td><b>1, 2, 4–10</b></td><td>Excel day/month</td><td>The workbook stores them as month/day: row 1 = 12/06/2026, row 2 = 08/02/2026, row 4 = 01/03/2027, row 8 = 01/10/2027 … The plan uses the DD/MM values you listed.</td><td>Re-enter the cells with a DD/MM format.</td></tr>
+          <tr><td><b>2</b></td><td>No end date</td><td>Started 02/08/2026 and is still <span class="ar" dir="rtl">قيد التنفيذ</span>.</td><td>Set a target end date.</td></tr>
+          <tr><td><b>4, 5</b></td><td>Same range</td><td>Both are 03/01/2027 → 04/01/2027.</td><td>Run in sequence, or confirm they are done in parallel.</td></tr>
+          <tr><td><b>7</b></td><td>Overlap</td><td>07/01/2027 → 14/01/2027 fully covers items 8, 9, 10 and 11, and touches item 12 on 14/01.</td><td>Either item 7 is long-running (parallel) or 8–11 need shifting.</td></tr>
+          <tr><td><b>12</b></td><td>Duration</td><td>One day for the leave engine that items 13–22 depend on.</td><td>Give it 2–3 days, or start the types after it is stable.</td></tr>
+          <tr><td><b>13, 14 · 18, 19</b></td><td>Same day</td><td>17/01/2027 for 13 and 14; 21/01/2027 for 18 and 19.</td><td>Fine if they are parallel; otherwise stagger them.</td></tr>
+        </tbody>
+      </table>
+
+      <!-- ================= PHASE 0 ================= -->
+      <section class="phase">
+        <div class="phase-head">
+          <h4>Phase 0 · Foundation &amp; security</h4>
+          <span class="phase-count">2 items</span>
+          <span class="span-date">02/08/2026 → 17/12/2026</span>
+        </div>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">1</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">تحديث مكتبات التطبيق البرمجية (Libraries) والأطر التقنية</span>
+              <span class="en-name">Update app libraries and technical frameworks</span>
+            </div>
+            <span class="task-dates">06/12/2026 <span class="arrow">→</span> 17/12/2026</span>
+            <span class="badge done">مكتمل</span>
+          </div>
+          <div class="files"><span class="label">Files</span>
+            <ul>
+              <li><code>pubspec.yaml</code> · <code>pubspec.lock</code></li>
+              <li><code>android/gradle.properties</code> · <code>android/app/build.gradle.kts</code></li>
+            </ul>
+          </div>
+          <ol class="steps">
+            <li>Freeze the current dependency set and record versions before upgrading.</li>
+            <li>Apply security/compatibility updates; upgrade majors only where the changelog is safe.</li>
+            <li>Run <code>flutter analyze</code> and a debug build; fix any breaking change.</li>
+            <li>Smoke-test the main tabs (Home, E-services, Attendance, Group Logix, Profile).</li>
+          </ol>
+        </article>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">2</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">تقييم الثغرات واختبارات الاختراق من قبل الوزارة</span>
+              <span class="en-name">Vulnerability assessment &amp; penetration test (Ministry)</span>
+            </div>
+            <span class="task-dates">02/08/2026 <span class="arrow">→</span> مفتوح</span>
+            <span class="badge wip">قيد التنفيذ</span>
+            <span class="badge ext">External</span>
+          </div>
+          <ol class="steps">
+            <li>Hand the ministry team the latest build + test accounts and the environment list.</li>
+            <li>Collect findings and triage them by severity (critical / high / medium / low).</li>
+            <li>Fix critical &amp; high findings in a dedicated branch; keep every finding linked to a commit.</li>
+            <li>Re-test after fixes and attach the final report to the workbook notes.</li>
+          </ol>
+        </article>
+      </section>
+
+      <!-- ================= PHASE 1 ================= -->
+      <section class="phase">
+        <div class="phase-head">
+          <h4>Phase 1 · Job information</h4>
+          <span class="phase-count">3 items</span>
+          <span class="span-date">22/12/2026 → 04/01/2027</span>
+        </div>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">3</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">بطاقة الموظف</span>
+              <span class="en-name">Employee card</span>
+            </div>
+            <span class="task-dates">22/12/2026 <span class="arrow">→</span> 31/12/2027</span>
+          </div>
+          <div class="files"><span class="label">Files</span>
+            <ul>
+              <li><code>lib/screen/employee_info/employee_info_screen.dart</code></li>
+              <li><code>lib/controller/gfsa_employee_card_controller.dart</code> · <code>lib/controller/emp_card_controller.dart</code></li>
+              <li><code>lib/model/gfsa_employee_card.dart</code></li>
+              <li>assets: Authority logo + default male/female photo</li>
+            </ul>
+          </div>
+          <ol class="steps">
+            <li>Replace the Sword &amp; Palm logo with the <b>Authority (الهيئة)</b> logo.</li>
+            <li>Rename <span class="ar" dir="rtl">الصورة الرئيسية</span> to <span class="ar" dir="rtl">الصورة الشخصية</span>; when the employee has no photo, show a <b>unified default photo by gender</b>.</li>
+            <li>Remove the verification-method icons.</li>
+            <li>Remove <b>marital status, appointment start date, basic salary, allowances, net salary</b>.</li>
+            <li>Restyle the QR code frame.</li>
+            <li>Re-layout into <b>two columns only</b> and delete the third column:
+              <br>Col 1 → photo · employee no · nationality · mobile
+              <br>Col 2 → name · job title · grade · department · email</li>
+            <li>Re-check the biometric gate, portrait/landscape rotation, and RTL/LTR rendering.</li>
+          </ol>
+        </article>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">4</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">العرض الوظيفي</span>
+              <span class="en-name">Job offer</span>
+            </div>
+            <span class="task-dates">03/01/2027 <span class="arrow">→</span> 04/01/2027</span>
+          </div>
+          <div class="files"><span class="label">Files</span>
+            <ul>
+              <li><code>lib/screen/profile/gfsa_job_offers_screen.dart</code></li>
+              <li><code>lib/controller/gfsa_job_offers_controller.dart</code> · <code>lib/model/gfsa_job_offer.dart</code></li>
+            </ul>
+          </div>
+          <ol class="steps">
+            <li>Audit every field label against the portal wording (AR/EN).</li>
+            <li>Unify date and number formatting (salary, allowances).</li>
+            <li>Fix the empty / loading / error states.</li>
+            <li>Verify long Arabic text wrapping on small screens.</li>
+          </ol>
+        </article>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">5</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">العقد الوظيفي</span>
+              <span class="en-name">Employment contract</span>
+            </div>
+            <span class="task-dates">03/01/2027 <span class="arrow">→</span> 04/01/2027</span>
+          </div>
+          <div class="files"><span class="label">Files</span>
+            <ul>
+              <li><code>lib/model/gfsa_employee_card.dart</code> (<code>GfsaContract</code>)</li>
+              <li><code>lib/screen/employee_info/employee_info_screen.dart</code></li>
+            </ul>
+          </div>
+          <ol class="steps">
+            <li>Display the contract from the latest <code>GfsaContract</code> entry (start, end, expiry).</li>
+            <li>Keep salary fields hidden on the card as required by item 3.</li>
+            <li>Format contract dates consistently and handle a missing contract gracefully.</li>
+          </ol>
+        </article>
+      </section>
+
+      <!-- ================= PHASE 2 ================= -->
+      <section class="phase">
+        <div class="phase-head">
+          <h4>Phase 2 · Monitoring reports &amp; exemption</h4>
+          <span class="phase-count">6 items</span>
+          <span class="span-date">05/01/2027 → 14/01/2027</span>
+        </div>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">6</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">سجل المتابعة الشهري</span>
+              <span class="en-name">Monthly follow-up record</span>
+            </div>
+            <span class="task-dates">05/01/2027 <span class="arrow">→</span> 06/01/2027</span>
+          </div>
+          <div class="files"><span class="label">Files</span>
+            <ul>
+              <li><code>lib/screen/attendance/gfsa_monthly_attendance_screen.dart</code></li>
+              <li><code>lib/controller/gfsa_monthly_attendance_controller.dart</code> · <code>lib/model/gfsa_monthly_attendance.dart</code></li>
+            </ul>
+          </div>
+          <ol class="steps">
+            <li>Verify every field returned by the API is shown with a readable label.</li>
+            <li>Replace any horizontal table with mobile cards (one row per day).</li>
+            <li>Add a month selector and totals (present / late / absent).</li>
+            <li>Handle empty months and network errors.</li>
+          </ol>
+        </article>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">7</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">طلب استئذان</span>
+              <span class="en-name">Attendance exemption request</span>
+            </div>
+            <span class="task-dates">07/01/2027 <span class="arrow">→</span> 14/01/2027</span>
+          </div>
+          <div class="files"><span class="label">Files</span>
+            <ul>
+              <li><code>lib/screen/request/gfsa_exemption_screen.dart</code></li>
+              <li><code>lib/screen/request/gfsa_exemption_view_screen.dart</code></li>
+            </ul>
+          </div>
+          <ol class="steps">
+            <li>Check the form fields: date, from/to time, reason, attachment.</li>
+            <li>Validate against working hours and required fields.</li>
+            <li>Show the request status and the rejection reason in the detail screen.</li>
+          </ol>
+        </article>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">8</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">سجل المتابعة اليومي</span>
+              <span class="en-name">Daily follow-up record</span>
+            </div>
+            <span class="task-dates">10/01/2027 <span class="arrow">→</span> 10/01/2027</span>
+          </div>
+          <div class="files"><span class="label">Files</span>
+            <ul>
+              <li><code>lib/screen/attendance/gfsa_daily_organization_attendance_screen.dart</code></li>
+              <li><code>lib/controller/gfsa_daily_attendance_controller.dart</code> · <code>lib/model/gfsa_daily_attendance.dart</code></li>
+            </ul>
+          </div>
+          <ol class="steps">
+            <li>Show the day rows with entry/exit time and late hours.</li>
+            <li>Highlight late / absent / leave days with a clear colour and label.</li>
+            <li>Add a date picker and keep the empty state readable.</li>
+          </ol>
+        </article>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">9</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">تقرير موظفي الإدارة الشهري</span>
+              <span class="en-name">Monthly department employees report</span>
+            </div>
+            <span class="task-dates">11/01/2027 <span class="arrow">→</span> 11/01/2027</span>
+          </div>
+          <div class="files"><span class="label">Files</span>
+            <ul>
+              <li><code>lib/screen/attendance/gfsa_monthly_attendance_screen.dart</code> (manager view)</li>
+              <li><code>lib/controller/gfsa_monthly_attendance_controller.dart</code></li>
+            </ul>
+          </div>
+          <ol class="steps">
+            <li>Gate the report by role (manager / HR roles only).</li>
+            <li>Summarise per employee: days present, late, absent, leaves.</li>
+            <li>Add share/export if the portal provides it.</li>
+          </ol>
+        </article>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">10</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">حالة استمارة العمل الإضافي</span>
+              <span class="en-name">Overtime form status</span>
+            </div>
+            <span class="task-dates">12/01/2027 <span class="arrow">→</span> 12/01/2027</span>
+          </div>
+          <div class="files"><span class="label">Files</span>
+            <ul>
+              <li><code>lib/screen/attendance/gfsa_overtime_screen.dart</code> · <code>gfsa_overtime_detail_screen.dart</code></li>
+              <li><code>lib/controller/gfsa_overtime_controller.dart</code> · <code>lib/model/gfsa_overtime.dart</code></li>
+            </ul>
+          </div>
+          <ol class="steps">
+            <li>Show the status as a clear chip (pending / approved / rejected) on the list and detail.</li>
+            <li>Verify hours, dates and approver fields match the portal.</li>
+            <li>Show the rejection reason when rejected.</li>
+          </ol>
+        </article>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">11</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">حالة وثيقة إنهاء مهمة رسمية للانتداب</span>
+              <span class="en-name">Official end-of-mission document for travel</span>
+            </div>
+            <span class="task-dates">13/01/2027 <span class="arrow">→</span> 13/01/2027</span>
+          </div>
+          <div class="files"><span class="label">Files</span>
+            <ul>
+              <li><code>lib/screen/request/gfsa_travel_detail_screen.dart</code> · <code>gfsa_travel_lines_screen.dart</code></li>
+              <li><code>lib/model/gfsa_travel_detail.dart</code> · <code>lib/controller/gfsa_travel_lines_controller.dart</code></li>
+            </ul>
+          </div>
+          <ol class="steps">
+            <li>Display the document status on the travel detail.</li>
+            <li>Let the employee request / view the document when the mission is finished.</li>
+            <li>Check the field list against the printed document.</li>
+          </ol>
+        </article>
+      </section>
+
+      <!-- ================= PHASE 3 ================= -->
+      <section class="phase">
+        <div class="phase-head">
+          <h4>Phase 3 · Leaves engine + 11 leave types</h4>
+          <span class="phase-count">11 items</span>
+          <span class="span-date">14/01/2027 → 26/01/2027</span>
+        </div>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">12</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">إجازة عادية</span>
+              <span class="en-name">Normal leave + the shared leave form engine</span>
+            </div>
+            <span class="task-dates">14/01/2027 <span class="arrow">→</span> 14/01/2027</span>
+          </div>
+          <div class="files"><span class="label">Files</span>
+            <ul>
+              <li><code>lib/screen/request/gfsa_create_vacation_screen.dart</code> · <code>gfsa_vacation_view_screen.dart</code></li>
+              <li><code>lib/controller/gfsa_hr_controller.dart</code> · <code>lib/controller/vaction_balance.dart</code> · <code>lib/controller/vaction_type_controllar.dart</code></li>
+              <li><code>lib/model/vaction_type_model.dart</code> · <code>lib/model/vaction_balance.dart</code> · <code>lib/model/vaction_day_type_model.dart</code></li>
+            </ul>
+          </div>
+          <ol class="steps">
+            <li><b>Dynamic form:</b> a leave-type dropdown, and required / optional fields + attachments shown or hidden per the selected type.</li>
+            <li><b>No per-field “OK”:</b> picked values are accepted immediately.</li>
+            <li><b>Auto-calc:</b> days are computed from start/end; show the available balance for balance-bound types and the expected balance after approval.</li>
+            <li><b>Portal rules:</b> eligibility, balance, dates, restrictions and required attachments are enforced the same way as the employee portal.</li>
+            <li><b>Layout:</b> apply the proposed screen sketch (field order, balance, duration, expected balance) while keeping the app's visual identity.</li>
+          </ol>
+        </article>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">13</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">إجازة تمديد</span>
+              <span class="en-name">Extension leave</span>
+            </div>
+            <span class="task-dates">17/01/2027 <span class="arrow">→</span> 17/01/2027</span>
+          </div>
+          <ol class="steps">
+            <li>Confirm the type exists in the lookup and is selectable.</li>
+            <li>Set required fields, attachments and the min/max duration.</li>
+            <li>Verify the balance rule (bound / not bound) and the “extend an existing leave” link.</li>
+            <li>Test in AR and EN on a small screen.</li>
+          </ol>
+        </article>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">14</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">إجازة مرضية</span>
+              <span class="en-name">Sick leave</span>
+            </div>
+            <span class="task-dates">17/01/2027 <span class="arrow">→</span> 17/01/2027</span>
+            <span class="badge done" style="background:#FDECEC;color:#C62828;border-color:#F2C6C6">duplicate of 13</span>
+          </div>
+          <ol class="steps">
+            <li>Confirm the type exists in the lookup and is selectable.</li>
+            <li>Require the medical report attachment; set the min/max duration.</li>
+            <li>Verify the balance rule and the days-type (working days).</li>
+            <li>Test in AR and EN on a small screen.</li>
+          </ol>
+        </article>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">15</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">إجازة مرافقة</span>
+              <span class="en-name">Companion (escort) leave</span>
+            </div>
+            <span class="task-dates">18/01/2027 <span class="arrow">→</span> 18/01/2027</span>
+          </div>
+          <ol class="steps">
+            <li>Confirm the type exists in the lookup and is selectable.</li>
+            <li>Set required fields (companion data) and attachments.</li>
+            <li>Verify the balance rule and limits.</li>
+            <li>Test in AR and EN on a small screen.</li>
+          </ol>
+        </article>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">16</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">إجازة ولادة</span>
+              <span class="en-name">Maternity / birth leave</span>
+            </div>
+            <span class="task-dates">19/01/2027 <span class="arrow">→</span> 19/01/2027</span>
+          </div>
+          <ol class="steps">
+            <li>Confirm the type exists in the lookup and is selectable.</li>
+            <li>Set the fixed duration rules and the birth-certificate attachment.</li>
+            <li>Verify the balance rule and limits.</li>
+            <li>Test in AR and EN on a small screen.</li>
+          </ol>
+        </article>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">17</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">إجازة وفاة</span>
+              <span class="en-name">Bereavement leave</span>
+            </div>
+            <span class="task-dates">20/01/2027 <span class="arrow">→</span> 20/01/2027</span>
+          </div>
+          <ol class="steps">
+            <li>Confirm the type exists in the lookup and is selectable.</li>
+            <li>Require the death certificate; set the duration by degree of kinship.</li>
+            <li>Verify the balance rule and limits.</li>
+            <li>Test in AR and EN on a small screen.</li>
+          </ol>
+        </article>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">18</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">إجازة زواج</span>
+              <span class="en-name">Marriage leave</span>
+            </div>
+            <span class="task-dates">21/01/2027 <span class="arrow">→</span> 21/01/2027</span>
+          </div>
+          <ol class="steps">
+            <li>Confirm the type exists in the lookup and is selectable.</li>
+            <li>Require the marriage contract; set the fixed duration.</li>
+            <li>Verify the balance rule and limits.</li>
+            <li>Test in AR and EN on a small screen.</li>
+          </ol>
+        </article>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">19</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">العدة للمتوفى زوجها</span>
+              <span class="en-name">Waiting period (iddah) after a spouse's death</span>
+            </div>
+            <span class="task-dates">21/01/2027 <span class="arrow">→</span> 21/01/2027</span>
+          </div>
+          <ol class="steps">
+            <li>Confirm the type exists in the lookup and is selectable.</li>
+            <li>Require the death certificate; set the fixed duration.</li>
+            <li>Verify the balance rule and limits.</li>
+            <li>Test in AR and EN on a small screen.</li>
+          </ol>
+        </article>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">20</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">إجازة الحج</span>
+              <span class="en-name">Hajj leave</span>
+            </div>
+            <span class="task-dates">24/01/2027 <span class="arrow">→</span> 24/01/2027</span>
+          </div>
+          <ol class="steps">
+            <li>Confirm the type exists in the lookup and is selectable.</li>
+            <li>Set the service-length eligibility and the once-in-service rule.</li>
+            <li>Verify the balance rule and limits.</li>
+            <li>Test in AR and EN on a small screen.</li>
+          </ol>
+        </article>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">21</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">إجازة الامتحانات الدراسية</span>
+              <span class="en-name">Study / exam leave</span>
+            </div>
+            <span class="task-dates">25/01/2027 <span class="arrow">→</span> 25/01/2027</span>
+          </div>
+          <ol class="steps">
+            <li>Confirm the type exists in the lookup and is selectable.</li>
+            <li>Require the exam schedule attachment; set the days rule.</li>
+            <li>Verify the balance rule and limits.</li>
+            <li>Test in AR and EN on a small screen.</li>
+          </ol>
+        </article>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">22</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">إجازة المولود</span>
+              <span class="en-name">Newborn (paternity) leave</span>
+            </div>
+            <span class="task-dates">26/01/2027 <span class="arrow">→</span> 26/01/2027</span>
+          </div>
+          <ol class="steps">
+            <li>Confirm the type exists in the lookup and is selectable.</li>
+            <li>Set the fixed duration and the newborn certificate attachment.</li>
+            <li>Verify the balance rule and limits.</li>
+            <li>Test in AR and EN on a small screen.</li>
+          </ol>
+        </article>
+
+        <div class="note">
+          <b>Why one day per type:</b> types 12–22 share the engine built in item 12. Each day is spent on its configuration, rules, attachments and a test pass. If a type needs backend work, it is flagged and moved into the next available slot.
+        </div>
+      </section>
+
+      <!-- ================= PHASE 4 ================= -->
+      <section class="phase">
+        <div class="phase-head">
+          <h4>Phase 4 · Requests inbox / outbox</h4>
+          <span class="phase-count">2 items</span>
+          <span class="span-date">27/01/2027 → 31/01/2027</span>
+        </div>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">23</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">الطلبات الواردة</span>
+              <span class="en-name">Incoming requests</span>
+            </div>
+            <span class="task-dates">27/01/2027 <span class="arrow">→</span> 28/01/2027</span>
+          </div>
+          <div class="files"><span class="label">Files</span>
+            <ul>
+              <li><code>lib/screen/applicatioin/inbox_screen.dart</code></li>
+              <li><code>lib/controller/inbox_controller.dart</code> · <code>lib/model/Inbox_model.dart</code></li>
+            </ul>
+          </div>
+          <ol class="steps">
+            <li>Unify the list: one card per request with type, sub-type and status.</li>
+            <li>Add search by request number and filters by type / status / period.</li>
+            <li>Fix the detail data shown to the approver and keep the action buttons working.</li>
+            <li>Show the workflow path and the current stage.</li>
+          </ol>
+        </article>
+
+        <article class="task">
+          <div class="task-top">
+            <span class="task-no">24</span>
+            <div class="task-title">
+              <span class="ar-name ar" dir="rtl">الطلبات الصادرة</span>
+              <span class="en-name">Outgoing requests</span>
+            </div>
+            <span class="task-dates">31/01/2027 <span class="arrow">→</span> 31/01/2027</span>
+          </div>
+          <div class="files"><span class="label">Files</span>
+            <ul>
+              <li><code>lib/screen/request/gfsa_outgoing_requests_screen.dart</code></li>
+              <li><code>lib/controller/gfsa_outgoing_requests_controller.dart</code> · <code>lib/model/gfsa_outgoing_request_model.dart</code></li>
+            </ul>
+          </div>
+          <ol class="steps">
+            <li>Merge leave and travel requests into the same screen.</li>
+            <li>Fix the detail data: requester name, start/end date, number of days, reason.</li>
+            <li>Make the detail mobile-friendly and drop horizontal tables.</li>
+            <li>Hide fields that do not concern the beneficiary (year id, period name).</li>
+            <li>Add search by request number and filters (type, sub-type, status, period).</li>
+            <li>Improve the request cards: type, sub-type and status must be obvious.</li>
+            <li>UX extras: workflow path + current stage, push notifications on status change, rejection reason, expected balance after approval, attachments from camera or device files, approved leaves in the employee calendar, and a direct jump to the detail after a successful submit.</li>
+          </ol>
+        </article>
+      </section>
+
+      <!-- ================= DOD ================= -->
+      <h3 class="section-title">3. Definition of done (per task)</h3>
+      <table class="matrix">
+        <thead>
+          <tr><th style="width:24%">Check</th><th>What it means</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>Matches the portal</b></td><td>Labels, fields, rules and the workflow match the employee portal (or a documented deviation).</td></tr>
+          <tr><td><b>AR + EN</b></td><td>The screen renders correctly in both languages and both directions, on a small phone.</td></tr>
+          <tr><td><b>States</b></td><td>Loading, empty, error and no-internet states are handled.</td></tr>
+          <tr><td><b>Analyze + build</b></td><td><code>flutter analyze</code> is clean for the touched files and the debug APK builds.</td></tr>
+          <tr><td><b>Status updated</b></td><td>The row in the workbook is set to <span class="ar" dir="rtl">مكتمل</span> and the notes column records anything outstanding.</td></tr>
+        </tbody>
+      </table>
+
+      <h3 class="section-title">4. Risks &amp; dependencies</h3>
+      <table class="matrix">
+        <thead>
+          <tr><th style="width:24%">Risk</th><th style="width:14%">Impact</th><th>Mitigation</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Ministry pentest findings (item 2) arrive during Phase 1</td><td><span class="badge block">High</span></td><td>Keep a buffer: item 3 is the longest item (22/12/2026 → 31/12/2027 as entered) and the findings are triaged the same week.</td></tr>
+          <tr><td>Leave rules differ per type / per entity</td><td><span class="badge wip">Medium</span></td><td>Config-driven leave engine (item 12) so each type is a config row, not a new screen.</td></tr>
+          <tr><td>APIs differ between portal and app</td><td><span class="badge wip">Medium</span></td><td>Unify the APIs/business logic (sheet 3, block 3) before adding UX extras.</td></tr>
+          <tr><td>Backend change needed for a field</td><td><span class="badge wip">Medium</span></td><td>Flag the row, move it to the next slot and continue the chain.</td></tr>
+          <tr><td>Single-day items slip</td><td><span class="badge dash">Low</span></td><td>Items 9–22 have no dependency between types and can be reordered freely.</td></tr>
+        </tbody>
+      </table>
+
+      <h3 class="section-title">5. Per-phase verification</h3>
+      <ol class="steps">
+        <li><code>flutter analyze</code> on the touched files.</li>
+        <li><code>flutter build apk --flavor debugApp --debug</code>.</li>
+        <li>Manual pass on a device: open each screen touched in the phase, in Arabic and English.</li>
+        <li>Update the workbook status + notes, then commit with <code>feat(&lt;service&gt;): …</code>.</li>
+      </ol>
+
+    </main>
+
+    <footer class="footer">
+      Employee Services Mobile App · Phase 1 plan · 22/12/2026 → 31/01/2027 · generated from
+      <span class="ar" dir="rtl">خطة تطوير تطبيق الجوال لخدمات الموظفين.xlsx</span> · repository D:\LogixApp\LogixApp
+    </footer>
+  </div>
+</body>
+
+</html>
