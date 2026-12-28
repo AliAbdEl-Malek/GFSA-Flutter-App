@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -35,9 +36,9 @@ class _GfsaExemptionScreenState extends State<GfsaExemptionScreen> {
   TimeOfDay _startTime = const TimeOfDay(hour: 7, minute: 0);
   TimeOfDay _endTime = const TimeOfDay(hour: 9, minute: 4);
 
-  bool _validationPassed = false;
   String _statusMessage = '';
   Color _statusColor = kColorsSuccess;
+  PlatformFile? _attachment;
   static const List<_SubjectOption> _subjectOptions = [
     _SubjectOption('6', 'Permission'),
     _SubjectOption('1', 'Official Mission'),
@@ -132,7 +133,12 @@ class _GfsaExemptionScreenState extends State<GfsaExemptionScreen> {
                                               _subjectController.text,
                                             ),
                                             reasonController: _reasonController,
+                                            attachmentName: _attachment?.name,
                                             onTapSubject: _pickSubject,
+                                            onPickAttachment: _pickAttachment,
+                                            onClearAttachment: () => setState(
+                                              () => _attachment = null,
+                                            ),
                                             isSubmitting: _hrController
                                                 .isSubmittingExemption.value,
                                             onSubmit: _submit,
@@ -339,21 +345,36 @@ class _GfsaExemptionScreenState extends State<GfsaExemptionScreen> {
     });
   }
 
-  Future<void> _validate() async {
-    if (!_ensureBasicValidation()) return;
-    final message = await _hrController.validateExemption(
-      employeeCode: _employeeCodeController.text.trim(),
+  Future<void> _pickAttachment() async {
+    try {
+      final picked = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'],
+      );
+      if (picked.isEmpty) return;
+      setState(() => _attachment = picked.first);
+    } catch (error) {
+      _snack(error.toString(), kColorsDanger);
+    }
+  }
+
+  bool _ensureLocalValidation() {
+    final validationError = validateGfsaExemptionInput(
+      subject: _subjectController.text.trim(),
+      reason: _reasonController.text.trim(),
       startDate: _startDate,
       endDate: _endDate,
-      startTime: _formatTime(_startTime),
-      endTime: _formatTime(_endTime),
+      startMinutes: gfsaTimeOfDayToMinutes(_startTime.hour, _startTime.minute),
+      endMinutes: gfsaTimeOfDayToMinutes(_endTime.hour, _endTime.minute),
     );
+    if (validationError == null) return true;
+
     setState(() {
-      _validationPassed = message == null;
-      _statusMessage = message ?? 'Validation passed'.tr;
-      _statusColor = message == null ? kColorsSuccess : kColorsDanger;
+      _statusMessage = validationError.tr;
+      _statusColor = kColorsDanger;
     });
     _snack(_statusMessage, _statusColor);
+    return false;
   }
 
   String _subjectLabel(String value) {
@@ -432,7 +453,7 @@ class _GfsaExemptionScreenState extends State<GfsaExemptionScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_ensureBasicValidation()) return;
+    if (!_ensureBasicValidation() || !_ensureLocalValidation()) return;
 
     _hrController.isSubmittingExemption.value = true;
     setState(() {
@@ -451,7 +472,6 @@ class _GfsaExemptionScreenState extends State<GfsaExemptionScreen> {
 
       if (validationMsg != null) {
         setState(() {
-          _validationPassed = false;
           _statusMessage = validationMsg;
           _statusColor = kColorsDanger;
         });
@@ -588,7 +608,10 @@ class _ActionCard extends StatelessWidget {
     required this.subjectValue,
     required this.subjectLabel,
     required this.reasonController,
+    required this.attachmentName,
     required this.onTapSubject,
+    required this.onPickAttachment,
+    required this.onClearAttachment,
     required this.isSubmitting,
     required this.onSubmit,
   });
@@ -596,7 +619,10 @@ class _ActionCard extends StatelessWidget {
   final String subjectValue;
   final String subjectLabel;
   final TextEditingController reasonController;
+  final String? attachmentName;
   final VoidCallback onTapSubject;
+  final VoidCallback onPickAttachment;
+  final VoidCallback onClearAttachment;
   final bool isSubmitting;
   final VoidCallback onSubmit;
 
@@ -654,6 +680,14 @@ class _ActionCard extends StatelessWidget {
               ),
               SizedBox(
                 width: constraints.maxWidth,
+                child: _AttachmentField(
+                  fileName: attachmentName,
+                  onTap: onPickAttachment,
+                  onClear: onClearAttachment,
+                ),
+              ),
+              SizedBox(
+                width: constraints.maxWidth,
                 height: 54.h,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
@@ -707,6 +741,84 @@ class _ActionCard extends StatelessWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _AttachmentField extends StatelessWidget {
+  const _AttachmentField({
+    required this.fileName,
+    required this.onTap,
+    required this.onClear,
+  });
+
+  final String? fileName;
+  final VoidCallback onTap;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasFile = fileName != null && fileName!.trim().isNotEmpty;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16.r),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+          decoration: BoxDecoration(
+            color: kGfsaMint,
+            borderRadius: BorderRadius.circular(16.r),
+            border: Border.all(color: kColorsPrimary.withValues(alpha: .14)),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.attach_file_rounded,
+                color: kColorsPrimary,
+                size: 20.r,
+              ),
+              SizedBox(width: 10.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Attachment (optional)'.tr,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: kColorsBlackLight,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                    SizedBox(height: 3.h),
+                    Text(
+                      hasFile ? fileName! : 'Tap to choose a file'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            color: kColorsDeepPrimary,
+                            fontWeight: FontWeight.w800,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+              if (hasFile) ...[
+                SizedBox(width: 8.w),
+                IconButton(
+                  tooltip: 'Remove attachment'.tr,
+                  onPressed: onClear,
+                  icon: const Icon(Icons.close_rounded),
+                  color: kColorsDanger,
+                  iconSize: 20.r,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

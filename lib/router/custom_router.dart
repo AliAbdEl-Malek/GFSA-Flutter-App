@@ -25,6 +25,7 @@ import '../screen/payslip/detail_payslip.dart';
 import '../screen/payslip/payslip_screen.dart';
 import '../screen/profile/gfsa_insurance_beneficiaries_screen.dart';
 import '../screen/profile/gfsa_job_offers_screen.dart';
+import '../screen/employee_info/gfsa_contract_screen.dart';
 import '../screen/settings/account_settings_screen.dart';
 
 import '../screen/request/e_service_screen.dart';
@@ -42,6 +43,7 @@ import '../screen/attendance/gfsa_monthly_attendance_screen.dart';
 import '../screen/attendance/gfsa_overtime_screen.dart';
 import '../screen/attendance/gfsa_tickets_screen.dart';
 import '../screen/request/gfsa_travel_lines_screen.dart';
+import '../screen/request/gfsa_travel_detail_screen.dart';
 import '../screen/request/gfsa_exemption_screen.dart';
 import '../screen/attendance/attendance_screen_v2.dart';
 import '../screen/employee_info/employee_info_screen.dart';
@@ -158,6 +160,10 @@ class Pages {
         page: () => GfsaTravelLinesScreen(),
       ),
       GetPage(
+        name: gfsaTravelDetailRoute,
+        page: () => const GfsaTravelDetailScreen(),
+      ),
+      GetPage(
         name: gfsaExemptionRoute,
         page: () => const GfsaExemptionScreen(),
       ),
@@ -204,6 +210,10 @@ class Pages {
       GetPage(
         name: gfsaJobOffersRoute,
         page: () => const GfsaJobOffersScreen(),
+      ),
+      GetPage(
+        name: gfsaContractRoute,
+        page: () => const GfsaContractScreen(),
       ),
 
       GetPage(

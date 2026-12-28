@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import '../lib/model/gfsa_exemption.dart';
+import 'package:Logix_app/model/gfsa_exemption.dart';
 
 void main() {
   test('builds GFSA exemption validation uri with date and time params', () {
@@ -65,6 +65,68 @@ void main() {
         DateTime(2026, 5, 7),
       ),
       3,
+    );
+  });
+
+  test('validates required fields, dates and working hours', () {
+    expect(
+      validateGfsaExemptionInput(
+        subject: '6',
+        reason: 'medical appointment',
+        startDate: DateTime(2026, 5, 5),
+        endDate: DateTime(2026, 5, 5),
+        startMinutes: 7 * 60,
+        endMinutes: 9 * 60 + 4,
+      ),
+      isNull,
+    );
+
+    expect(
+      validateGfsaExemptionInput(
+        subject: '6',
+        reason: 'medical appointment',
+        startDate: DateTime(2026, 5, 6),
+        endDate: DateTime(2026, 5, 5),
+        startMinutes: 7 * 60,
+        endMinutes: 9 * 60 + 4,
+      ),
+      'End date must not be before start date',
+    );
+
+    expect(
+      validateGfsaExemptionInput(
+        subject: '6',
+        reason: 'medical appointment',
+        startDate: DateTime(2026, 5, 5),
+        endDate: DateTime(2026, 5, 5),
+        startMinutes: 10 * 60,
+        endMinutes: 9 * 60,
+      ),
+      'End time must be after start time',
+    );
+
+    expect(
+      validateGfsaExemptionInput(
+        subject: '6',
+        reason: 'medical appointment',
+        startDate: DateTime(2026, 5, 5),
+        endDate: DateTime(2026, 5, 5),
+        startMinutes: 6 * 60,
+        endMinutes: 9 * 60,
+      ),
+      'Exemption must be within working hours (07:00 - 18:00)',
+    );
+
+    expect(
+      validateGfsaExemptionInput(
+        subject: '6',
+        reason: '   ',
+        startDate: DateTime(2026, 5, 5),
+        endDate: DateTime(2026, 5, 5),
+        startMinutes: 7 * 60,
+        endMinutes: 9 * 60 + 4,
+      ),
+      'Please complete required fields',
     );
   });
 }

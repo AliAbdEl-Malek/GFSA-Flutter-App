@@ -227,8 +227,25 @@ class _GfsaExemptionViewScreenState extends State<GfsaExemptionViewScreen> {
                 );
                 final reason = _firstText(
                   exemption,
-                  const ['reason', 'rejectReason'],
+                  const ['reason'],
                   fallback: '--',
+                  locale: locale,
+                );
+                final rejectReason = _firstText(
+                  exemption,
+                  const ['rejectReason', 'RejectReason', 'rejectionReason'],
+                  fallback: '',
+                  locale: locale,
+                );
+                final attachmentPath = _firstText(
+                  exemption,
+                  const [
+                    'attachmentPath',
+                    'filePath',
+                    'attachment',
+                    'Attachment',
+                  ],
+                  fallback: '',
                   locale: locale,
                 );
 
@@ -266,6 +283,7 @@ class _GfsaExemptionViewScreenState extends State<GfsaExemptionViewScreen> {
                               _ExemptionSummaryItem(
                                 label: 'Status'.tr,
                                 value: status,
+                                statusColor: _statusColorFor(status),
                               ),
                               _ExemptionSummaryItem(
                                 label: 'Employee'.tr,
@@ -307,6 +325,20 @@ class _GfsaExemptionViewScreenState extends State<GfsaExemptionViewScreen> {
                           _DetailRow(label: 'Start time'.tr, value: startTime),
                           _DetailRow(label: 'End time'.tr, value: endTime),
                           _DetailRow(label: 'Reason'.tr, value: reason),
+                          if (rejectReason.isNotEmpty &&
+                              rejectReason != '--') ...[
+                            _DetailRow(
+                              label: 'Rejection reason'.tr,
+                              value: rejectReason,
+                              valueColor: kColorsDanger,
+                            ),
+                          ],
+                          if (attachmentPath.isNotEmpty) ...[
+                            _DetailRow(
+                              label: 'Attachment'.tr,
+                              value: 'Click here to view the attachment'.tr,
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -370,7 +402,8 @@ class _ExemptionSummaryGrid extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleMedium?.copyWith(
-                          color: theme.textTheme.bodyLarge?.color,
+                          color: item.statusColor ??
+                              theme.textTheme.bodyLarge?.color,
                           fontWeight: FontWeight.w900,
                           fontSize: 18.sp,
                         ),
@@ -386,58 +419,42 @@ class _ExemptionSummaryGrid extends StatelessWidget {
   }
 }
 
+Color? _statusColorFor(String status) {
+  final normalized = status.trim().toLowerCase();
+  if (normalized.contains('reject') || normalized.contains('رفض')) {
+    return kColorsDanger;
+  }
+  if (normalized.contains('approv') ||
+      normalized.contains('accept') ||
+      normalized.contains('معتمد') ||
+      normalized.contains('موافق')) {
+    return kColorsSuccess;
+  }
+  return kColorsOrange;
+}
+
 class _ExemptionSummaryItem {
   const _ExemptionSummaryItem({
     required this.label,
     required this.value,
+    this.statusColor,
   });
 
   final String label;
   final String value;
-}
-
-TableRow _exemptionTableRow({
-  required List<String> cells,
-  required Color backgroundColor,
-  required Color textColor,
-  bool isHeader = false,
-}) {
-  return TableRow(
-    decoration: BoxDecoration(color: backgroundColor),
-    children: [
-      for (final cell in cells)
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
-          child: Text(
-            cell,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: isHeader
-                ? TextStyle(
-                    fontWeight: FontWeight.w900,
-                    color: textColor,
-                    fontSize: 13.sp,
-                  )
-                : TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: textColor,
-                    fontSize: 12.5.sp,
-                  ),
-          ),
-        ),
-    ],
-  );
+  final Color? statusColor;
 }
 
 class _DetailRow extends StatelessWidget {
   const _DetailRow({
     required this.label,
     required this.value,
+    this.valueColor,
   });
 
   final String label;
   final String value;
+  final Color? valueColor;
 
   @override
   Widget build(BuildContext context) {
@@ -479,7 +496,7 @@ class _DetailRow extends StatelessWidget {
                 value,
                 textAlign: TextAlign.end,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.textTheme.bodyLarge?.color,
+                  color: valueColor ?? theme.textTheme.bodyLarge?.color,
                   fontWeight: FontWeight.w800,
                   fontSize: 17.sp,
                 ),

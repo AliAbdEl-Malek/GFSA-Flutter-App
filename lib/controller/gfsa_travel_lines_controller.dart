@@ -8,10 +8,10 @@ import '../Constants.dart';
 import '../model/gfsa_travel_detail.dart';
 import '../model/gfsa_travel_lines.dart';
 import 'gfsa_api_client.dart';
+import 'gfsa_api_urls.dart';
 import 'gfsa_session_guard.dart';
 import 'gfsa_users_controller.dart';
 import 'profile_controller.dart';
-
 
 class GfsaTravelLinesController extends GetxController {
   final ProfileController _profileController = Get.put(ProfileController());
@@ -22,7 +22,8 @@ class GfsaTravelLinesController extends GetxController {
   final RxString errorMessage = ''.obs;
   final RxInt statusCode = 0.obs;
   final RxInt totalCount = 0.obs;
-  final RxInt selectedYear = (DateTime.now().year < 2026 ? 2026 : DateTime.now().year).obs;
+  final RxInt selectedYear =
+      (DateTime.now().year < 2026 ? 2026 : DateTime.now().year).obs;
   final RxList<GfsaTravelRecord> records = <GfsaTravelRecord>[].obs;
 
   List<GfsaTravelRecord> get visibleRecords => records.where((record) {
@@ -40,11 +41,6 @@ class GfsaTravelLinesController extends GetxController {
     fetchTravelLines();
   }
 
-  @override
-  void onReady() {
-    super.onReady();
-  }
-
   Future<void> refreshTravelLines() {
     return fetchTravelLines(year: selectedYear.value);
   }
@@ -59,9 +55,13 @@ class GfsaTravelLinesController extends GetxController {
     isLoadingDetail.value = true;
     travelDetail.value = null;
     try {
-      final response = await _apiClient.getJson(
-        '/api/services/app/HRTrvTxs/GetHRTrvTxForEdit',
+      final uri = buildGfsaApiUri(
+        gfsaTravelDetailPath,
         query: {'id': id.toString()},
+      );
+      final response = await _apiClient.getJson(
+        uri.path,
+        query: uri.queryParameters,
       );
 
       if (response != null && response['success'] == true) {

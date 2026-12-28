@@ -193,6 +193,11 @@ class _CalendarPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
+    // table_calendar animates day-cell decorations with AnimatedContainer, so
+    // every cell state must share the same shape (rectangle + borderRadius).
+    // Mixing the default BoxShape.circle with a borderRadius makes
+    // BoxDecoration.lerp produce an invalid circle-with-borderRadius decoration.
+    final cellRadius = BorderRadius.circular(14.r);
 
     return GfsaSurface(
       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 12.h),
@@ -252,10 +257,23 @@ class _CalendarPanel extends StatelessWidget {
             color: kGfsaGold,
             shape: BoxShape.circle,
           ),
+          defaultDecoration: BoxDecoration(borderRadius: cellRadius),
+          weekendDecoration: BoxDecoration(borderRadius: cellRadius),
+          disabledDecoration: BoxDecoration(borderRadius: cellRadius),
+          outsideDecoration: BoxDecoration(borderRadius: cellRadius),
+          withinRangeDecoration: BoxDecoration(borderRadius: cellRadius),
+          rangeStartDecoration: BoxDecoration(borderRadius: cellRadius),
+          rangeEndDecoration: BoxDecoration(borderRadius: cellRadius),
+          holidayDecoration: BoxDecoration(
+            border: Border.fromBorderSide(
+              BorderSide(color: kColorsPrimary.withValues(alpha: .35)),
+            ),
+            borderRadius: cellRadius,
+          ),
           todayDecoration: BoxDecoration(
             color: kColorsPrimaryLight,
             shape: BoxShape.rectangle,
-            borderRadius: BorderRadius.circular(14.r),
+            borderRadius: cellRadius,
           ),
           todayTextStyle: const TextStyle(
             color: kColorsDeepPrimary,
@@ -264,7 +282,7 @@ class _CalendarPanel extends StatelessWidget {
           selectedDecoration: BoxDecoration(
             color: kColorsPrimary,
             shape: BoxShape.rectangle,
-            borderRadius: BorderRadius.circular(14.r),
+            borderRadius: cellRadius,
           ),
           selectedTextStyle: const TextStyle(
             color: kColorsBackground,

@@ -50,14 +50,10 @@ class _GfsaDailyOrganizationAttendanceScreenState
                 separatorBuilder: (_, __) => SizedBox(height: 12.h),
                 itemBuilder: (context, index) {
                   if (index == 0) {
-                    final lateCount = items.where((e) {
-                      final val = e.deductionTime?.replaceAll(':', '') ?? '0';
-                      return (double.tryParse(val) ?? 0) > 0;
-                    }).length;
                     return _DailyAttendanceHero(
                       total: _attendanceController.totalCount,
                       present: _attendanceController.presentCount,
-                      late: lateCount,
+                      late: _attendanceController.lateCount,
                       absent: _attendanceController.absentCount,
                       vacation: _attendanceController.vacationCount,
                       isWeekend: _attendanceController.isWeekend,
@@ -72,6 +68,7 @@ class _GfsaDailyOrganizationAttendanceScreenState
                   if (items.isEmpty) {
                     return _EmptyAttendanceState(
                       message: _attendanceController.errorMessage.value,
+                      onRetry: _attendanceController.loadAttendance,
                     );
                   }
                   return _DailyEmployeeCard(
@@ -290,36 +287,23 @@ class _DailyAttendanceHero extends StatelessWidget {
 }
 
 class _EmptyAttendanceState extends StatelessWidget {
-  const _EmptyAttendanceState({required this.message});
+  const _EmptyAttendanceState({
+    required this.message,
+    required this.onRetry,
+  });
 
   final String message;
+  final Future<void> Function() onRetry;
 
   @override
   Widget build(BuildContext context) {
-    return GfsaSurface(
-      radius: 20.r,
-      padding: EdgeInsets.all(22.r),
-      child: Column(
-        children: [
-          GfsaIconBadge(
-            icon: Icons.event_busy_rounded,
-            color: kColorsBlackLight,
-            backgroundColor: kColorsPrimaryLight,
-            size: 52.r,
-          ),
-          SizedBox(height: 12.h),
-          Text(
-            message.isEmpty
-                ? 'No attendance records for the selected date'.tr
-                : message,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: kColorsDeepPrimary,
-                  fontWeight: FontWeight.w800,
-                ),
-          ),
-        ],
-      ),
+    return GfsaStatusPanel(
+      icon: Icons.event_busy_rounded,
+      title: 'No attendance records for the selected date'.tr,
+      message: message.isEmpty
+          ? 'Try another date or pull down to refresh'.tr
+          : message,
+      onRetry: onRetry,
     );
   }
 }
@@ -337,117 +321,154 @@ class _DailyEmployeeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isArabic = Localizations.localeOf(context).languageCode == Arabic;
     final bool isPresent = attendance.isPresent;
+    final bool isLate = attendance.isLate;
+    final statusLabel = isLate
+        ? 'Late'.tr
+        : (isPresent
+            ? 'Present'.tr
+            : (isWeekend ? 'Vacation'.tr : 'Absent'.tr));
+    final statusColor = isLate
+        ? kColorsOrange
+        : (isPresent
+            ? kColorsSuccess
+            : (isWeekend ? kGfsaGold : kColorsDanger));
+    final highlightColor =
+        isPresent && !isLate ? null : statusColor.withValues(alpha: .06);
 
     return GfsaSurface(
       radius: 20.r,
       padding: EdgeInsets.all(16.r),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                decoration: BoxDecoration(
-                  color: kColorsPrimary.withValues(alpha: .1),
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-                child: Text(
-                  '#${attendance.userId ?? '--'}',
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w900,
-                    color: kColorsPrimary,
+      child: Container(
+        decoration: BoxDecoration(
+          color: highlightColor,
+          borderRadius: BorderRadius.circular(16.r),
+          border: highlightColor == null
+              ? null
+              : Border.all(color: statusColor.withValues(alpha: .28)),
+        ),
+        padding: EdgeInsets.all(highlightColor == null ? 0 : 10.r),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                  decoration: BoxDecoration(
+                    color: kColorsPrimary.withValues(alpha: .1),
+                    borderRadius: BorderRadius.circular(8.r),
                   ),
-                ),
-              ),
-              const Spacer(),
-              _StatusPill(
-                label: isPresent
-                    ? 'Present'.tr
-                    : (isWeekend ? 'Vacation'.tr : 'Absent'.tr),
-                color: isPresent
-                    ? kColorsSuccess
-                    : (isWeekend ? kGfsaGold : kColorsDanger),
-              ),
-            ],
-          ),
-          SizedBox(height: 12.h),
-          Text(
-            attendance.getDisplayName(isArabic),
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: kColorsDeepPrimary,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 18.sp,
-                ),
-          ),
-          if (attendance.shiftName != null &&
-              attendance.shiftName!.trim().isNotEmpty) ...[
-            SizedBox(height: 6.h),
-            Text(
-              attendance.shiftName!.trim(),
-              style: TextStyle(
-                fontSize: 14.sp,
-                color: kGfsaGold,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-          SizedBox(height: 12.h),
-          const Divider(height: 1),
-          SizedBox(height: 12.h),
-          Row(
-            children: [
-              Expanded(
-                child: _TimeBlock(
-                  label: 'Entry time'.tr,
-                  time: attendance.entryTime,
-                  icon: Icons.login_rounded,
-                  color: Colors.blue,
-                ),
-              ),
-              Container(width: 1, height: 30.h, color: kGfsaBorder),
-              Expanded(
-                child: _TimeBlock(
-                  label: 'Exit time'.tr,
-                  time: attendance.exitTime,
-                  icon: Icons.logout_rounded,
-                  color: Colors.orange,
-                ),
-              ),
-            ],
-          ),
-          if (attendance.notes?.isNotEmpty == true) ...[
-            SizedBox(height: 12.h),
-            Container(
-              padding: EdgeInsets.all(10.r),
-              decoration: BoxDecoration(
-                color: Theme.of(context).brightness == Brightness.dark
-                    ? Colors.white.withValues(alpha: .05)
-                    : kGfsaMist,
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(color: kGfsaBorder),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.notes_rounded,
-                      size: 16.r, color: kColorsBlackLight),
-                  SizedBox(width: 8.w),
-                  Expanded(
-                    child: Text(
-                      attendance.notes!,
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        color: kColorsBlackLight,
-                        fontWeight: FontWeight.w600,
-                      ),
+                  child: Text(
+                    '#${attendance.userId ?? '--'}',
+                    style: TextStyle(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w900,
+                      color: kColorsPrimary,
                     ),
                   ),
-                ],
-              ),
+                ),
+                const Spacer(),
+                _StatusPill(label: statusLabel, color: statusColor),
+              ],
             ),
+            SizedBox(height: 12.h),
+            Text(
+              attendance.getDisplayName(isArabic),
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: kColorsDeepPrimary,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 18.sp,
+                  ),
+            ),
+            if (attendance.shiftName != null &&
+                attendance.shiftName!.trim().isNotEmpty) ...[
+              SizedBox(height: 6.h),
+              Text(
+                attendance.shiftName!.trim(),
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  color: kGfsaGold,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+            SizedBox(height: 12.h),
+            const Divider(height: 1),
+            SizedBox(height: 12.h),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final wide = constraints.maxWidth >= 420;
+                final tileWidth = wide
+                    ? (constraints.maxWidth - 20.w) / 3
+                    : (constraints.maxWidth - 10.w) / 2;
+                return Wrap(
+                  spacing: 10.w,
+                  runSpacing: 10.h,
+                  children: [
+                    SizedBox(
+                      width: tileWidth,
+                      child: _TimeBlock(
+                        label: 'Entry time'.tr,
+                        time: attendance.entryTime,
+                        icon: Icons.login_rounded,
+                        color: Colors.blue,
+                      ),
+                    ),
+                    SizedBox(
+                      width: tileWidth,
+                      child: _TimeBlock(
+                        label: 'Exit time'.tr,
+                        time: attendance.exitTime,
+                        icon: Icons.logout_rounded,
+                        color: Colors.orange,
+                      ),
+                    ),
+                    SizedBox(
+                      width: tileWidth,
+                      child: _TimeBlock(
+                        label: 'Late hours'.tr,
+                        time: attendance.deductionDisplay ?? '--:--',
+                        icon: Icons.schedule_rounded,
+                        color: isLate ? kColorsDanger : kColorsPrimary,
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+            if (attendance.notes?.isNotEmpty == true) ...[
+              SizedBox(height: 12.h),
+              Container(
+                padding: EdgeInsets.all(10.r),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? Colors.white.withValues(alpha: .05)
+                      : kGfsaMist,
+                  borderRadius: BorderRadius.circular(12.r),
+                  border: Border.all(color: kGfsaBorder),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.notes_rounded,
+                        size: 16.r, color: kColorsBlackLight),
+                    SizedBox(width: 8.w),
+                    Expanded(
+                      child: Text(
+                        attendance.notes!,
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          color: kColorsBlackLight,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

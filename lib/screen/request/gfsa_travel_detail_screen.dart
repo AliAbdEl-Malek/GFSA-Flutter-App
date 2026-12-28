@@ -75,11 +75,14 @@ class _DetailHeader extends StatelessWidget {
       radius: 20.r,
       child: Column(
         children: [
-          _buildRow('Request number'.tr, detail.hrTravel?.id?.toString() ?? '', 'Year'.tr, detail.yearName ?? ''),
+          _buildRow('Request number'.tr, detail.hrTravel?.id?.toString() ?? '',
+              'Year'.tr, detail.yearName ?? ''),
           const Divider(),
-          _buildRow('Status'.tr, detail.txStatusName ?? '', 'Period'.tr, detail.periodName ?? ''),
+          _buildRow('Status'.tr, detail.txStatusName ?? '', 'Period'.tr,
+              detail.periodName ?? ''),
           const Divider(),
-          _buildRow('Vacation type'.tr, detail.travelTypeName ?? '', 'Department'.tr, detail.organizationUnitName ?? ''),
+          _buildRow('Vacation type'.tr, detail.travelTypeName ?? '',
+              'Department'.tr, detail.organizationUnitName ?? ''),
         ],
       ),
     );
@@ -164,7 +167,8 @@ class _TravelLinesTable extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             itemCount: lines.length,
             separatorBuilder: (_, __) => SizedBox(height: 12.h),
-            itemBuilder: (context, index) => _TravelEmployeeCard(line: lines[index], index: index + 1),
+            itemBuilder: (context, index) =>
+                _TravelEmployeeCard(line: lines[index], index: index + 1),
           ),
       ],
     );
@@ -188,7 +192,7 @@ class _TravelEmployeeCard extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 14.r,
-                backgroundColor: kColorsPrimary.withOpacity(.1),
+                backgroundColor: kColorsPrimary.withValues(alpha: .1),
                 child: Text(
                   '$index',
                   style: TextStyle(
@@ -232,7 +236,7 @@ class _TravelEmployeeCard extends StatelessWidget {
               padding: EdgeInsets.all(10.r),
               width: double.infinity,
               decoration: BoxDecoration(
-                color: kGfsaMint.withOpacity(.3),
+                color: kGfsaMint.withValues(alpha: .3),
                 borderRadius: BorderRadius.circular(12.r),
               ),
               child: Column(

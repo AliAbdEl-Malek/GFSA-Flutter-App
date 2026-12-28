@@ -1368,7 +1368,7 @@ class _MachineReadableBand extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scale = _EmployeeCardScale.of(context);
-    final qrSize = isFullscreen ? 62.0 * scale : 0.0;
+    final qrSize = isFullscreen ? 50.0 * scale : 0.0;
     return Container(
       height: isFullscreen ? 48.0 * scale : 48.h,
       padding: EdgeInsets.symmetric(

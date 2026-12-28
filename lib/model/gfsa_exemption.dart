@@ -28,6 +28,42 @@ int calculateGfsaExemptionDays(DateTime startDate, DateTime endDate) {
   return days < 1 ? 1 : days;
 }
 
+const int gfsaExemptionWorkStartMinutes = 7 * 60;
+const int gfsaExemptionWorkEndMinutes = 18 * 60;
+
+/// Returns a translation key describing the first invalid field, or null when valid.
+String? validateGfsaExemptionInput({
+  required String subject,
+  required String reason,
+  required DateTime startDate,
+  required DateTime endDate,
+  required int startMinutes,
+  required int endMinutes,
+}) {
+  if (subject.trim().isEmpty || reason.trim().isEmpty) {
+    return 'Please complete required fields';
+  }
+
+  final startDay = DateTime(startDate.year, startDate.month, startDate.day);
+  final endDay = DateTime(endDate.year, endDate.month, endDate.day);
+  if (endDay.isBefore(startDay)) {
+    return 'End date must not be before start date';
+  }
+
+  if (startMinutes < gfsaExemptionWorkStartMinutes ||
+      endMinutes > gfsaExemptionWorkEndMinutes) {
+    return 'Exemption must be within working hours (07:00 - 18:00)';
+  }
+
+  if (endMinutes <= startMinutes) {
+    return 'End time must be after start time';
+  }
+
+  return null;
+}
+
+int gfsaTimeOfDayToMinutes(int hour, int minute) => hour * 60 + minute;
+
 Uri buildGfsaExemptionValidationUri({
   required String employeeCode,
   required DateTime startDate,

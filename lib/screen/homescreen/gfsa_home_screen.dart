@@ -31,11 +31,11 @@ import 'widget/news_bar_section.dart';
 import '../../../controller/gfsa_favorites_controller.dart';
 import '../../../model/gfsa_menu_item.dart';
 import '../../../model/gfsa_dashboard_data.dart';
-import '../../../model/gfsa_employee_card.dart';
+// import '../../../model/gfsa_employee_card.dart';
 import '../../../model/news_item_model.dart';
 import '../../../model/gfsa_page_directory.dart';
 
-const _gfsaSupportUrl = 'https://www.gfsa.gov.sa/contact-us';
+// const _gfsaSupportUrl = 'https://www.gfsa.gov.sa/contact-us';
 
 class GfsaHomeScreen extends StatefulWidget {
   const GfsaHomeScreen({super.key});
@@ -1924,7 +1924,7 @@ class _AttendanceSummaryPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasAny = entryTime != null || exitTime != null;
+    // final hasAny = entryTime != null || exitTime != null;
     final hasExit = exitTime != null && exitTime!.trim().isNotEmpty;
 
     return Container(
@@ -2717,10 +2717,10 @@ class _FavoritesCenterState extends State<_FavoritesCenter> {
 
   @override
   Widget build(BuildContext context) {
-    final notificationsController =
-        Get.isRegistered<GfsaNotificationsController>()
-            ? Get.find<GfsaNotificationsController>()
-            : Get.put(GfsaNotificationsController());
+    // final notificationsController =
+    //     Get.isRegistered<GfsaNotificationsController>()
+    //         ? Get.find<GfsaNotificationsController>()
+    //         : Get.put(GfsaNotificationsController());
 
     return Obx(() {
       final favorites = _controller.favoriteItems;
@@ -2954,10 +2954,10 @@ class _ManageFavoritesSheet extends StatelessWidget {
                   itemCount: controller.allAvailableItems.length,
                   itemBuilder: (context, index) {
                     final item = controller.allAvailableItems[index];
-                    final notificationsController =
-                        Get.isRegistered<GfsaNotificationsController>()
-                            ? Get.find<GfsaNotificationsController>()
-                            : Get.put(GfsaNotificationsController());
+                    // final notificationsController =
+                    //     Get.isRegistered<GfsaNotificationsController>()
+                    //         ? Get.find<GfsaNotificationsController>()
+                    //         : Get.put(GfsaNotificationsController());
 
                     return Obx(() {
                       final isFav = controller.isFavorite(item);
@@ -3035,10 +3035,10 @@ class _DashboardCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final notificationsController =
-        Get.isRegistered<GfsaNotificationsController>()
-            ? Get.find<GfsaNotificationsController>()
-            : Get.put(GfsaNotificationsController());
+    // final notificationsController =
+    //     Get.isRegistered<GfsaNotificationsController>()
+    //         ? Get.find<GfsaNotificationsController>()
+    //         : Get.put(GfsaNotificationsController());
 
     return Obx(() {
       final snapshot = controller.dashboard.value;

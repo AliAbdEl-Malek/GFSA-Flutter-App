@@ -33,6 +33,7 @@ import '../screen/request/vacation_extend_request_screen.dart';
 import '../screen/profile/gfsa_insurance_beneficiaries_screen.dart';
 import '../screen/login/gfsa_webview_screen.dart';
 import '../screen/profile/gfsa_job_offers_screen.dart';
+import '../screen/employee_info/gfsa_contract_screen.dart';
 import '../screen/settings/account_settings_screen.dart';
 import '../screen/settings/support_screen.dart';
 import '../screen/users/gfsa_users_screen.dart';
@@ -239,6 +240,11 @@ class GfsaPages {
         transition: Transition.noTransition,
         name: gfsaJobOffersRoute,
         page: () => const GfsaJobOffersScreen(),
+      ),
+      GetPage(
+        transition: Transition.noTransition,
+        name: gfsaContractRoute,
+        page: () => const GfsaContractScreen(),
       ),
       GetPage(
         transition: Transition.noTransition,

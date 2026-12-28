@@ -19,10 +19,17 @@ class GfsaMonthlyAttendanceController extends GetxController {
   final Rx<DateTime> fromDate =
       buildGfsaMonthlyAttendanceStartDate(DateTime.now()).obs;
   final Rx<DateTime> toDate = DateTime.now().obs;
+  final RxBool viewAsTable = false.obs;
 
-  List<GfsaMonthlyAttendanceRecord> get visibleRecords =>
-      filterAndSortGfsaMonthlyAttendanceRecords(
-          records, fromDate.value, toDate.value);
+  // The API returns the full month in one response — show it exactly as
+  // returned, with no client-side filtering or re-sorting.
+  List<GfsaMonthlyAttendanceRecord> get visibleRecords => List.of(records);
+
+  DateTime get selectedMonth =>
+      DateTime(fromDate.value.year, fromDate.value.month);
+
+  GfsaMonthlyAttendanceTotals get totals =>
+      computeGfsaMonthlyAttendanceTotals(visibleRecords);
 
   @override
   void onInit() {
@@ -64,7 +71,7 @@ class GfsaMonthlyAttendanceController extends GetxController {
         userName: userName,
         startDate: startDate ?? fromDate.value,
       );
-      print('GFSA monthly attendance url: $uri');
+      debugPrint('GFSA monthly attendance url: $uri');
 
       final response = await http
           .get(
@@ -74,8 +81,8 @@ class GfsaMonthlyAttendanceController extends GetxController {
           .timeout(const Duration(seconds: 30));
 
       statusCode.value = response.statusCode;
-      print('GFSA monthly attendance status: ${response.statusCode}');
-      print('GFSA monthly attendance body: ${response.body}');
+      debugPrint('GFSA monthly attendance status: ${response.statusCode}');
+      debugPrint('GFSA monthly attendance body: ${response.body}');
 
       if (await logoutIfGfsaSessionExpired(
         statusCode: response.statusCode,
@@ -103,7 +110,7 @@ class GfsaMonthlyAttendanceController extends GetxController {
       errorMessage.value = 'The connection has timed out, Please try again!'.tr;
     } catch (error) {
       errorMessage.value = error.toString();
-      print('GFSA monthly attendance error: $error');
+      debugPrint('GFSA monthly attendance error: $error');
     } finally {
       isLoading.value = false;
     }
@@ -128,5 +135,17 @@ class GfsaMonthlyAttendanceController extends GetxController {
     fromDate.value = start;
     toDate.value = end;
     await fetchMonthlyAttendance(startDate: start);
+  }
+
+  Future<void> setMonth(DateTime month) async {
+    final start = DateTime(month.year, month.month, 1);
+    final end = endOfMonth(start);
+    fromDate.value = start;
+    toDate.value = end;
+    await fetchMonthlyAttendance(startDate: start);
+  }
+
+  void toggleView() {
+    viewAsTable.value = !viewAsTable.value;
   }
 }

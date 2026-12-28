@@ -61,14 +61,31 @@ class _MainDrawerState extends State<MainDrawer> {
                       child: Obx(() {
                         final permissions =
                             _profileController.appPermission.value;
-                        final mainItems = [
+                        final employmentItems = [
                           _DrawerActionItem(
                             title: 'Emp Card'.tr,
                             subtitle: 'Employee Cards'.tr,
                             icon: Icons.badge_rounded,
                             color: kGfsaGold,
-                            onTap: () => Get.toNamed(empCardRoute),
+                            onTap: () => Get.toNamed(employeeInfoRoute),
                           ),
+                          _DrawerActionItem(
+                            title: 'Job offer'.tr,
+                            subtitle: 'Official offer'.tr,
+                            icon: Icons.assignment_ind_rounded,
+                            color: kColorsPrimary,
+                            onTap: () => Get.toNamed(gfsaJobOffersRoute),
+                          ),
+                          _DrawerActionItem(
+                            title: 'Employment Contract'.tr,
+                            subtitle: 'Current contract'.tr,
+                            icon: Icons.description_rounded,
+                            color: Colors.teal,
+                            onTap: () => Get.toNamed(gfsaContractRoute),
+                          ),
+                        ];
+
+                        final mainItems = [
                           _DrawerActionItem(
                             title: 'Home'.tr,
                             subtitle: 'Dashboard'.tr,
@@ -83,13 +100,6 @@ class _MainDrawerState extends State<MainDrawer> {
                             color: Colors.green,
                             onTap: () =>
                                 Get.toNamed(gfsaInsuranceBeneficiariesRoute),
-                          ),
-                          _DrawerActionItem(
-                            title: 'Job offers'.tr,
-                            subtitle: 'Official offer'.tr,
-                            icon: Icons.assignment_ind_rounded,
-                            color: kColorsPrimary,
-                            onTap: () => Get.toNamed(gfsaJobOffersRoute),
                           ),
                         ];
 
@@ -186,6 +196,14 @@ class _MainDrawerState extends State<MainDrawer> {
                             onTap: () =>
                                 Get.toNamed(gfsaMonthlyAttendanceRoute),
                           ),
+                          _DrawerActionItem(
+                            title: 'Daily organization attendance'.tr,
+                            subtitle: 'Attendance'.tr,
+                            icon: Icons.groups_rounded,
+                            color: Colors.green,
+                            onTap: () => Get.toNamed(
+                                gfsaDailyOrganizationAttendanceRoute),
+                          ),
                         ];
 
                         final financeItems = [
@@ -249,6 +267,11 @@ class _MainDrawerState extends State<MainDrawer> {
                         return ListView(
                           padding: EdgeInsets.fromLTRB(14.w, 12.h, 14.w, 18.h),
                           children: [
+                            _DrawerSection(
+                              title: 'Employment Information'.tr,
+                              items: employmentItems,
+                            ),
+                            SizedBox(height: 10.h),
                             _DrawerSection(title: 'Main'.tr, items: mainItems),
                             SizedBox(height: 10.h),
                             _DrawerSection(

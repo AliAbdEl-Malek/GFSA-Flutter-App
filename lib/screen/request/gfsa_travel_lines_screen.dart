@@ -5,12 +5,10 @@ import 'package:intl/intl.dart';
 import '../../../Constants.dart';
 import '../../../controller/gfsa_travel_lines_controller.dart';
 import '../../../model/gfsa_travel_lines.dart';
-import '../../../model/gfsa_work_service.dart';
 import '../../../router/route_constants.dart';
 import '../../../widget/appbar.dart';
 import '../../../widget/gfsa_bottom_nav_bar.dart';
 import '../../../widget/gfsa_chrome.dart';
-import '../workflow/gfsa_work_system_screen.dart';
 
 class GfsaTravelLinesScreen extends StatelessWidget {
   GfsaTravelLinesScreen({super.key});
@@ -54,7 +52,7 @@ class GfsaTravelLinesScreen extends StatelessWidget {
             totalCount: controller.totalCount.value,
             year: controller.selectedYear.value,
             isRefreshing: controller.isLoading.value,
-            onPrevious: controller.selectedYear.value > 2026 
+            onPrevious: controller.selectedYear.value > 2026
                 ? () => controller.setYear(controller.selectedYear.value - 1)
                 : null,
             onNext: () => controller.setYear(controller.selectedYear.value + 1),
@@ -79,7 +77,7 @@ class GfsaTravelLinesScreen extends StatelessWidget {
             totalCount: 0,
             year: controller.selectedYear.value,
             isRefreshing: controller.isLoading.value,
-            onPrevious: controller.selectedYear.value > 2026 
+            onPrevious: controller.selectedYear.value > 2026
                 ? () => controller.setYear(controller.selectedYear.value - 1)
                 : null,
             onNext: () => controller.setYear(controller.selectedYear.value + 1),
@@ -95,86 +93,27 @@ class GfsaTravelLinesScreen extends StatelessWidget {
       );
     }
 
-    return ListView.separated(
+    return ListView(
       padding: EdgeInsets.all(12.r),
-      itemCount: visibleRecords.length + 1,
-      separatorBuilder: (_, __) => SizedBox(height: 10.h),
-      itemBuilder: (context, index) {
-        if (index == 0) {
-          return GfsaFadeSlide(
-            child: _SummaryHeader(
-              count: visibleRecords.length,
-              totalCount: controller.totalCount.value,
-              year: controller.selectedYear.value,
-              isRefreshing: controller.isLoading.value,
-              onPrevious: controller.selectedYear.value > 2026 
-                  ? () => controller.setYear(controller.selectedYear.value - 1)
-                  : null,
-              onNext: () =>
-                  controller.setYear(controller.selectedYear.value + 1),
-            ),
-          );
-        }
-
-        return GfsaFadeSlide(
-          delay: Duration(milliseconds: (index * 35).clamp(0, 220)),
-          child: _TravelRecordCard(record: visibleRecords[index - 1]),
-        );
-      },
-    );
-  }
-}
-
-class _TravelWorkflowCard extends StatelessWidget {
-  const _TravelWorkflowCard({required this.service});
-
-  final GfsaWorkService service;
-
-  @override
-  Widget build(BuildContext context) {
-    return GfsaSurface(
-      radius: 20.r,
-      padding: EdgeInsets.all(14.r),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              GfsaIconBadge(
-                icon: service.icon,
-                color: service.color,
-                backgroundColor: service.color.withValues(alpha: .10),
-                size: 46.r,
-              ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      service.title,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: kColorsDeepPrimary,
-                            fontWeight: FontWeight.w900,
-                          ),
-                    ),
-                    SizedBox(height: 3.h),
-                    Text(
-                      'Workflow approval'.tr,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: kColorsBlackLight,
-                            fontWeight: FontWeight.w700,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+      children: [
+        GfsaFadeSlide(
+          child: _SummaryHeader(
+            count: visibleRecords.length,
+            totalCount: controller.totalCount.value,
+            year: controller.selectedYear.value,
+            isRefreshing: controller.isLoading.value,
+            onPrevious: controller.selectedYear.value > 2026
+                ? () => controller.setYear(controller.selectedYear.value - 1)
+                : null,
+            onNext: () => controller.setYear(controller.selectedYear.value + 1),
           ),
-          SizedBox(height: 12.h),
-          GfsaWorkflowPreview(service: service),
-        ],
-      ),
+        ),
+        SizedBox(height: 10.h),
+        GfsaFadeSlide(
+          delay: const Duration(milliseconds: 60),
+          child: _TravelTable(records: visibleRecords),
+        ),
+      ],
     );
   }
 }
@@ -318,13 +257,19 @@ class _YearButton extends StatelessWidget {
           width: 48.r,
           height: 48.r,
           decoration: BoxDecoration(
-            color: enabled ? kColorsBackground : kColorsBackground.withOpacity(0.5),
+            color: enabled
+                ? kColorsBackground
+                : kColorsBackground.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(color: enabled ? kGfsaBorder : kGfsaBorder.withOpacity(0.5)),
+            border: Border.all(
+                color:
+                    enabled ? kGfsaBorder : kGfsaBorder.withValues(alpha: 0.5)),
           ),
           child: Icon(
             icon,
-            color: enabled ? kColorsPrimary : kColorsPrimary.withOpacity(0.5),
+            color: enabled
+                ? kColorsPrimary
+                : kColorsPrimary.withValues(alpha: 0.5),
           ),
         ),
       ),
@@ -332,185 +277,287 @@ class _YearButton extends StatelessWidget {
   }
 }
 
-class _TravelRecordCard extends StatelessWidget {
-  const _TravelRecordCard({required this.record});
+class _TravelTable extends StatefulWidget {
+  const _TravelTable({required this.records});
 
-  final GfsaTravelRecord record;
+  final List<GfsaTravelRecord> records;
+
+  @override
+  State<_TravelTable> createState() => _TravelTableState();
+}
+
+class _TravelTableState extends State<_TravelTable> {
+  /// Request numbers whose detail row is open.
+  final Set<String> _expanded = {};
+
+  // Fixed column widths keep the header and every row aligned while the
+  // table scrolls horizontally on small screens.
+  static const List<double> _widths = [46, 92, 104, 128, 92, 104, 104];
+
+  static const List<String> _headers = [
+    'Details',
+    'Request Number',
+    'Creation Date',
+    'Request Status',
+    'Qarar Number',
+    'Istimara',
+    'Print Status',
+  ];
 
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
-    final start = _formatDate(record.startDate, locale);
-    final end = _formatDate(record.endDate, locale);
-    final isToday = record.isToday;
 
     return GfsaSurface(
-      onTap: () {
-        final id = record.txId;
-        if (id != null) {
-          Get.toNamed(gfsaTravelDetailRoute, arguments: id);
-        }
-      },
-      padding: EdgeInsets.all(14.r),
+      padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 8.w),
       radius: 18.r,
-      child: Container(
-        padding: EdgeInsets.all(isToday ? 10.r : 0),
-        decoration: BoxDecoration(
-          color: isToday ? kColorsPrimaryLight : Colors.transparent,
-          borderRadius: BorderRadius.circular(14.r),
-          border: isToday
-              ? Border.all(color: kColorsPrimary.withValues(alpha: .22))
-              : null,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    record.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: isToday ? kColorsDeepPrimary : kColorsPrimary,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 18.sp,
-                        ),
-                  ),
-                ),
-                if (isToday) ...[
-                  SizedBox(width: 8.w),
-                  _Chip(label: 'Today'.tr, color: kColorsPrimary),
-                ],
-              ],
-            ),
-            SizedBox(height: 8.h),
-            Wrap(
-              spacing: 8.w,
-              runSpacing: 8.h,
-              children: [
-                if (record.statusLabel(locale).isNotEmpty)
-                  _Chip(
-                    label: record.statusLabel(locale),
-                    color: _accentFor(record.statusLabel(locale)),
-                  ),
-                if (record.destinationLabel(locale).isNotEmpty)
-                  _Chip(
-                    label: record.destinationLabel(locale),
-                    color: kColorsWarning,
-                  ),
-                if (record.ticketOptionLabel(locale).isNotEmpty)
-                  _Chip(
-                    label: record.ticketOptionLabel(locale),
-                    color: kColorsButtonGreen,
-                  ),
-              ],
-            ),
-            SizedBox(height: 12.h),
-            _FieldRow(
-              label: 'Request number'.tr,
-              value: record.requestNumber,
-            ),
-            _FieldRow(
-              label: 'Qarar number'.tr,
-              value: record.qararNumber,
-            ),
-            _FieldRow(
-              label: 'Start date'.tr,
-              value: start,
-            ),
-            _FieldRow(
-              label: 'End date'.tr,
-              value: end,
-            ),
-            ...record.displayEntries.map(
-              (entry) => _FieldRow(
-                label: entry.key.tr,
-                value: entry.value,
-              ),
-            ),
-            if (record.lines.isNotEmpty) ...[
-              SizedBox(height: 8.h),
-              ExpansionTile(
-                tilePadding: EdgeInsets.zero,
-                childrenPadding: EdgeInsets.only(bottom: 4.h),
-                collapsedIconColor: kColorsPrimary,
-                iconColor: kColorsPrimary,
-                title: Text(
-                  '${'Travel details'.tr} (${record.lines.length})',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: kColorsDeepPrimary,
-                        fontWeight: FontWeight.w800,
-                      ),
-                ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SizedBox(
+          width: _widths.reduce((a, b) => a + b),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
                 children: [
-                  ...record.lines.map(
-                    (line) => Padding(
-                      padding: EdgeInsets.only(top: 8.h),
-                      child: GfsaSurface(
-                        padding: EdgeInsets.all(12.r),
-                        radius: 16.r,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              line.title,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(
-                                    color: kColorsBlack,
-                                    fontWeight: FontWeight.w800,
-                                  ),
+                  for (var i = 0; i < _headers.length; i++)
+                    SizedBox(
+                      width: _widths[i],
+                      child: Text(
+                        _headers[i].tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: i == 0 ? TextAlign.center : TextAlign.start,
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                              color: kColorsBlackLight,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 12.sp,
                             ),
-                            SizedBox(height: 8.h),
-                            ...line.displayEntries.map(
-                              (entry) => _FieldRow(
-                                label: entry.key.tr,
-                                value: entry.value,
-                              ),
-                            ),
-                          ],
-                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
+              SizedBox(height: 6.h),
+              const Divider(height: 1),
+              for (final record in widget.records)
+                _buildRow(context, record, locale),
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 
-  String _formatDate(DateTime? value, String locale) {
-    if (value == null) {
-      return '--';
-    }
-    return DateFormat('yyyy-MM-dd', locale).format(value);
+  Widget _buildRow(
+      BuildContext context, GfsaTravelRecord record, String locale) {
+    final key = record.requestNumber.isNotEmpty
+        ? record.requestNumber
+        : (record.txId?.toString() ?? record.creationDateLabel);
+    final isOpen = _expanded.contains(key);
+    final status = record.statusLabel(locale);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        InkWell(
+          onTap: () => _openDetail(record),
+          borderRadius: BorderRadius.circular(12.r),
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: 6.h),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: _widths[0],
+                  child: Center(
+                    child: IconButton(
+                      onPressed: () => setState(() {
+                        if (isOpen) {
+                          _expanded.remove(key);
+                        } else {
+                          _expanded.add(key);
+                        }
+                      }),
+                      padding: EdgeInsets.zero,
+                      constraints:
+                          BoxConstraints(minWidth: 34.r, minHeight: 34.r),
+                      icon: Icon(
+                        isOpen
+                            ? Icons.expand_less_rounded
+                            : Icons.expand_more_rounded,
+                        color: kColorsPrimary,
+                        size: 26.r,
+                      ),
+                    ),
+                  ),
+                ),
+                _cell(context, _widths[1], record.requestNumber),
+                _cell(context, _widths[2], record.creationDateLabel),
+                SizedBox(
+                  width: _widths[3],
+                  child: status.isEmpty
+                      ? const SizedBox.shrink()
+                      : Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: _Chip(
+                              label: status,
+                              color: _accentForStatus(status),
+                            ),
+                          ),
+                        ),
+                ),
+                _cell(context, _widths[4], record.qararNumber),
+                _cell(context, _widths[5], _flagLabel(record.istemaraPrinted)),
+                _cell(context, _widths[6], _flagLabel(record.printStatus)),
+              ],
+            ),
+          ),
+        ),
+        if (isOpen) _buildDetails(context, record, locale),
+        const Divider(height: 1),
+      ],
+    );
   }
 
-  Color _accentFor(String status) {
-    final lower = status.toLowerCase();
-    if (lower.contains('accept') ||
-        lower.contains('approved') ||
-        lower.contains('done') ||
-        lower.contains('مقبول') ||
-        lower.contains('معتمد') ||
-        lower.contains('تم')) {
-      return kColorsSuccess;
-    }
-    if (lower.contains('refus') ||
-        lower.contains('reject') ||
-        lower.contains('cancel') ||
-        lower.contains('رفض') ||
-        lower.contains('ملغي')) {
-      return kColorsDanger;
-    }
-    return kColorsOrange;
+  Widget _cell(BuildContext context, double width, String value) {
+    return SizedBox(
+      width: width,
+      child: Text(
+        value,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              color: kColorsBlack,
+              fontWeight: FontWeight.w700,
+              fontSize: 13.sp,
+            ),
+      ),
+    );
   }
+
+  Widget _buildDetails(
+      BuildContext context, GfsaTravelRecord record, String locale) {
+    final line = record.primaryLine;
+    final items = [
+      _DetailItem(
+        label: 'Start Date'.tr,
+        value: _formatTableDate(line?.startDate ?? record.startDate),
+      ),
+      _DetailItem(
+        label: 'End Date'.tr,
+        value: _formatTableDate(line?.endDate ?? record.endDate),
+      ),
+      _DetailItem(
+        label: 'Days'.tr,
+        value: line?.days?.toString() ?? '--',
+      ),
+      _DetailItem(
+        label: 'Destination'.tr,
+        value: record.destinationLabel(locale),
+      ),
+      _DetailItem(
+        label: 'Ticket Option'.tr,
+        value: record.ticketOptionLabel(locale),
+      ),
+      _DetailItem(
+        label: 'Notes'.tr,
+        value: line?.notes ?? '',
+      ),
+    ];
+
+    return Container(
+      width: double.infinity,
+      margin: EdgeInsets.only(bottom: 8.h),
+      padding: EdgeInsets.all(12.r),
+      decoration: BoxDecoration(
+        color: kGfsaMint.withValues(alpha: .35),
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      child: Wrap(
+        spacing: 20.w,
+        runSpacing: 10.h,
+        children: [
+          for (final item in items) SizedBox(width: 150.w, child: item),
+        ],
+      ),
+    );
+  }
+
+  void _openDetail(GfsaTravelRecord record) {
+    final id = record.txId;
+    if (id != null) {
+      Get.toNamed(gfsaTravelDetailRoute, arguments: id);
+    }
+  }
+}
+
+class _DetailItem extends StatelessWidget {
+  const _DetailItem({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: kColorsBlackLight,
+                fontWeight: FontWeight.w700,
+                fontSize: 11.sp,
+              ),
+        ),
+        SizedBox(height: 2.h),
+        Text(
+          value.isEmpty ? '--' : value,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: kColorsBlack,
+                fontWeight: FontWeight.w800,
+                fontSize: 14.sp,
+              ),
+        ),
+      ],
+    );
+  }
+}
+
+String _formatTableDate(DateTime? value) {
+  if (value == null) return '--';
+  return DateFormat('yyyy-MM-dd').format(value);
+}
+
+String _flagLabel(bool? flag) {
+  if (flag == null) return '--';
+  return flag ? 'Printed'.tr : 'Not Printed'.tr;
+}
+
+Color _accentForStatus(String status) {
+  final lower = status.toLowerCase();
+  if (lower.contains('accept') ||
+      lower.contains('approved') ||
+      lower.contains('done') ||
+      lower.contains('مقبول') ||
+      lower.contains('معتمد') ||
+      lower.contains('تم')) {
+    return kColorsSuccess;
+  }
+  if (lower.contains('refus') ||
+      lower.contains('reject') ||
+      lower.contains('cancel') ||
+      lower.contains('رفض') ||
+      lower.contains('ملغي')) {
+    return kColorsDanger;
+  }
+  return kColorsOrange;
 }
 
 class _Chip extends StatelessWidget {
@@ -538,54 +585,6 @@ class _Chip extends StatelessWidget {
               color: kColorsBackground,
               fontWeight: FontWeight.w800,
             ),
-      ),
-    );
-  }
-}
-
-class _FieldRow extends StatelessWidget {
-  const _FieldRow({
-    required this.label,
-    required this.value,
-  });
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 4.h),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            flex: 4,
-            child: Text(
-              label,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: kColorsBlackLight,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14.sp,
-                  ),
-            ),
-          ),
-          SizedBox(width: 10.w),
-          Expanded(
-            flex: 6,
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: kColorsBlack,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16.sp,
-                  ),
-            ),
-          ),
-        ],
       ),
     );
   }

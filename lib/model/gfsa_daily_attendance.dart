@@ -3,6 +3,26 @@ import 'package:get/get.dart';
 
 import 'gfsa_locale_utils.dart';
 
+/// Start of the selected day, sent as UTC ISO — matches the portal request
+/// (2026-12-27 00:00 +03:00 → 2026-12-26T21:00:00.000Z).
+DateTime buildGfsaDailyAttendanceStartDate(DateTime date) =>
+    DateTime(date.year, date.month, date.day).toUtc();
+
+/// GET /HREmployeeHelper/GetAttendanceDailyTimesheetById?OrgUnitId=...&StartDate=...
+Uri buildGfsaDailyAttendanceUri({
+  required int orgUnitId,
+  required DateTime startDate,
+}) {
+  return Uri.https(
+    'stg-erp.gfsa.gov.sa',
+    '/api/services/app/HREmployeeHelper/GetAttendanceDailyTimesheetById',
+    {
+      'OrgUnitId': orgUnitId.toString(),
+      'StartDate': startDate.toIso8601String(),
+    },
+  );
+}
+
 class GfsaDailyAttendance {
   final String? userId;
   final String? userName;
@@ -28,12 +48,14 @@ class GfsaDailyAttendance {
 
   factory GfsaDailyAttendance.fromJson(Map<String, dynamic> json) {
     final locale = Get.locale?.languageCode;
-    
-    String _pick(List<String> keys) {
+
+    String pick(List<String> keys, {bool raw = false}) {
       for (final key in keys) {
         final value = _valueForKey(json, key);
         if (value != null) {
-          final text = localizedGfsaText(value, locale: locale).trim();
+          final text = raw
+              ? value.toString().trim()
+              : localizedGfsaText(value, locale: locale).trim();
           if (text.isNotEmpty && text.toLowerCase() != 'null') {
             return text;
           }
@@ -42,14 +64,33 @@ class GfsaDailyAttendance {
       return '';
     }
 
-    final userId = _pick(['userId', 'userid', 'employeeId', 'employeeID', 'empID', 'id', 'employeeNo', 'empCode']);
-    final userName = _pick(['userName', 'username', 'name', 'employeeName', 'fullName', 'empName', 'displayName']);
-    final entryTime = _pick(['entrytime', 'entryTime', 'firstInTime', 'firstEntryTime', 'inTime']);
-    final exitTime = _pick(['exitTime', 'exittime', 'lastOutTime', 'lastExitTime', 'outTime']);
-    final presentTime = _pick(['presentTime', 'presenttime', 'attendanceTime']);
-    final deductionTime = _pick(['deductionTime', 'deductiontime', 'delayTime']);
-    final shiftName = _pick(['shiftName', 'shiftname', 'shift', 'shifts']);
-    final notes = _pick(['notes', 'remark', 'remarks']);
+    final userId = pick([
+      'userId',
+      'userid',
+      'employeeId',
+      'employeeID',
+      'empID',
+      'id',
+      'employeeNo',
+      'empCode'
+    ]);
+    final userName = pick([
+      'userName',
+      'username',
+      'name',
+      'employeeName',
+      'fullName',
+      'empName',
+      'displayName'
+    ], raw: true);
+    final entryTime = pick(
+        ['entrytime', 'entryTime', 'firstInTime', 'firstEntryTime', 'inTime']);
+    final exitTime = pick(
+        ['exitTime', 'exittime', 'lastOutTime', 'lastExitTime', 'outTime']);
+    final presentTime = pick(['presentTime', 'presenttime', 'attendanceTime']);
+    final deductionTime = pick(['deductionTime', 'deductiontime', 'delayTime']);
+    final shiftName = pick(['shiftName', 'shiftname', 'shift', 'shifts']);
+    final notes = pick(['notes', 'remark', 'remarks']);
 
     return GfsaDailyAttendance(
       userId: userId.isEmpty ? null : userId,
@@ -66,12 +107,13 @@ class GfsaDailyAttendance {
 
   String getDisplayName(bool isArabic) {
     if (userName == null || userName!.isEmpty) return '';
-    
+
     // If it's not a JSON-like string, return it as is
-    if (!userName!.trim().startsWith('[') && !userName!.trim().startsWith('{')) {
+    if (!userName!.trim().startsWith('[') &&
+        !userName!.trim().startsWith('{')) {
       return userName!;
     }
-    
+
     try {
       final dynamic decoded = jsonDecode(userName!);
       if (decoded is List) {
@@ -82,12 +124,12 @@ class GfsaDailyAttendance {
           orElse: () => decoded.first,
         );
         if (nameMap is Map) {
-          return nameMap[isArabic ? 'ar' : 'en']?.toString() ?? 
-                 nameMap.values.first.toString();
+          return nameMap[isArabic ? 'ar' : 'en']?.toString() ??
+              nameMap.values.first.toString();
         }
       } else if (decoded is Map) {
         return decoded[isArabic ? 'ar' : 'en']?.toString() ??
-               decoded.values.first.toString();
+            decoded.values.first.toString();
       }
       return userName!;
     } catch (_) {
@@ -100,6 +142,21 @@ class GfsaDailyAttendance {
       (exitTime != null && exitTime!.isNotEmpty);
 
   bool get isPresent => hasRecordedTime;
+
+  /// Late/deduction time can arrive as "00:30", "0:30:00" or "30".
+  bool get isLate => deductionDisplay != null;
+
+  String? get deductionDisplay {
+    final raw = deductionTime?.trim() ?? '';
+    if (raw.isEmpty || raw == '0' || raw.toLowerCase() == 'null') {
+      return null;
+    }
+    final digitsOnly = raw.replaceAll(RegExp(r'[:.]'), '');
+    if (num.tryParse(digitsOnly) == 0 || !RegExp(r'[1-9]').hasMatch(raw)) {
+      return null;
+    }
+    return raw;
+  }
 
   bool get isValid =>
       (userId != null && userId!.isNotEmpty) ||
@@ -118,11 +175,12 @@ class GfsaDailyAttendanceResponse {
   factory GfsaDailyAttendanceResponse.fromJson(Map<String, dynamic> json) {
     final items = <dynamic>[];
     _collectListItems(json, items);
-    
+
     return GfsaDailyAttendanceResponse(
       result: items
           .whereType<Map>()
-          .map((e) => GfsaDailyAttendance.fromJson(Map<String, dynamic>.from(e)))
+          .map(
+              (e) => GfsaDailyAttendance.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
       success: json['success'] ?? (items.isNotEmpty),
     );

@@ -1,11 +1,10 @@
 import 'package:get/get.dart';
 
-import '../Constants.dart';
 import '../model/gfsa_daily_attendance.dart';
 import 'gfsa_api_client.dart';
+import 'gfsa_hr_controller.dart';
 import 'gfsa_session_guard.dart';
 import 'profile_controller.dart';
-
 
 class GfsaDailyAttendanceController extends GetxController {
   final GfsaApiClient _apiClient = GfsaApiClient();
@@ -31,45 +30,37 @@ class GfsaDailyAttendanceController extends GetxController {
     isLoading.value = true;
     errorMessage.value = '';
     try {
-      final ProfileController profileController = Get.find<ProfileController>();
-      final profile = profileController.profile.value;
-      
-      String? userName = stg.read(usernameStg)?.toString().trim();
-      if (userName == null || userName.isEmpty) {
-        userName = stg.read(saveId)?.toString().trim();
-      }
-      if (userName == null || userName.isEmpty) {
-        userName = profile.empCode?.toString().trim();
-      }
-      if (userName == null || userName.isEmpty) {
-        userName = profile.empID?.toString().trim();
+      // The daily organization timesheet is read for the current user's
+      // organization unit:
+      // GetAttendanceDailyTimesheetById?OrgUnitId=10043&StartDate=2026-12-26T21:00:00.000Z
+      final hrController = Get.put(GfsaHrController());
+      var orgUnitId = hrController.resolveSelectedOrganizationUnitId();
+      if (orgUnitId <= 0) {
+        await hrController.syncSelectedOrganizationContext();
+        orgUnitId = hrController.resolveSelectedOrganizationUnitId();
       }
 
-      if (userName == null || userName.isEmpty) {
+      if (orgUnitId <= 0) {
         attendanceList.clear();
-        errorMessage.value = 'Missing employee identification'.tr;
+        errorMessage.value = 'Missing organization unit'.tr;
         return;
       }
 
-      final date = selectedDate.value;
-      // Start of day local time to match curl behavior
-      final requestDate = DateTime(date.year, date.month, date.day);
-      final startDate = requestDate.toUtc().toIso8601String();
-
+      final uri = buildGfsaDailyAttendanceUri(
+        orgUnitId: orgUnitId,
+        startDate: buildGfsaDailyAttendanceStartDate(selectedDate.value),
+      );
       final response = await _apiClient.getJson(
-        '/api/services/app/HREmployeeHelper/GetExemptionDailyTimesheetById',
-        query: {
-          'UserName': userName,
-          'StartDate': startDate,
-          'MaxResultCount': '1000',
-        },
+        uri.path,
+        query: uri.queryParameters,
       );
 
-      if (response != null && (response['success'] == true || response['result'] != null)) {
+      if (response != null &&
+          (response['success'] == true || response['result'] != null)) {
         final data = GfsaDailyAttendanceResponse.fromJson(response);
         // Filter out invalid items if any, but show all valid ones
         attendanceList.value = data.result.where((e) => e.isValid).toList();
-        
+
         if (attendanceList.isEmpty) {
           errorMessage.value = 'No attendance records for the selected date'.tr;
         }
@@ -87,7 +78,9 @@ class GfsaDailyAttendanceController extends GetxController {
     }
   }
 
-  int get presentCount => attendanceList.where((e) => e.isPresent).length;
+  int get presentCount =>
+      attendanceList.where((e) => e.isPresent && !e.isLate).length;
+  int get lateCount => attendanceList.where((e) => e.isLate).length;
   int get totalCount => attendanceList.length;
 
   bool get isWeekend {

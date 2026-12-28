@@ -46,6 +46,7 @@ const String gfsaDailyOrganizationAttendanceRoute =
 const String gfsaEmployeeSearchRoute = "/gfsaEmployeeSearch";
 const String gfsaInsuranceBeneficiariesRoute = "/gfsaInsuranceBeneficiaries";
 const String gfsaJobOffersRoute = "/gfsaJobOffers";
+const String gfsaContractRoute = "/gfsaContract";
 const String gfsaKnowledgeDetailRoute = "/gfsaKnowledgeDetail";
 const String gfsaWebViewRoute = "/gfsaWebView";
 const String AttendanceConfirmListRoute = "/attendanceConfirmListRoute";

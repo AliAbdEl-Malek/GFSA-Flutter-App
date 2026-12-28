@@ -4,8 +4,9 @@ import 'package:intl/intl.dart';
 import 'package:get/get.dart';
 import '../../Constants.dart';
 import '../../controller/gfsa_monthly_attendance_controller.dart';
+import '../../controller/profile_controller.dart';
+import '../../model/gfsa_locale_utils.dart';
 import '../../model/gfsa_monthly_attendance.dart';
-import '../../router/route_constants.dart';
 import '../../widget/appbar.dart';
 import '../../widget/gfsa_bottom_nav_bar.dart';
 import '../../widget/gfsa_chrome.dart';
@@ -24,7 +25,7 @@ class GfsaMonthlyAttendanceScreen extends StatelessWidget {
       backgroundColor: kColorsDeepBackground,
       appBar: CusAppBar(
         context,
-        'GFSA Monthly Attendance'.tr,
+        'Monthly attendance'.tr,
         show: true,
         leading: const GfsaBackButton(),
       ),
@@ -75,36 +76,91 @@ class GfsaMonthlyAttendanceScreen extends StatelessWidget {
       );
     }
 
-    return ListView.separated(
-      padding: EdgeInsets.all(12.r),
-      itemCount: visibleRecords.length + 2,
-      separatorBuilder: (_, __) => SizedBox(height: 10.h),
-      itemBuilder: (context, index) {
-        if (index == 0) {
-          return GfsaFadeSlide(
-            child: _SummaryHeader(
-              count: visibleRecords.length,
-              isRefreshing: controller.isLoading.value,
-            ),
-          );
-        }
-        if (index == 1) {
-          return GfsaFadeSlide(
-            delay: const Duration(milliseconds: 35),
-            child: _FilterPanel(
-              fromDate: controller.fromDate.value,
-              toDate: controller.toDate.value,
-              onSelectRange: () => _pickDateRange(context),
-              onReset: controller.resetDateRange,
-            ),
-          );
-        }
-        return GfsaFadeSlide(
-          delay: Duration(milliseconds: (index * 35).clamp(0, 220)),
-          child: _AttendanceCard(record: visibleRecords[index - 2]),
+    final employeeNo = _resolveEmployeeNo();
+    final employeeName =
+        _resolveEmployeeName(Localizations.localeOf(context).languageCode);
+
+    // Page order: filter on top, day records in the middle (table or cards),
+    // summary always at the bottom.
+    final children = <Widget>[
+      GfsaFadeSlide(
+        child: _MonthYearFilter(
+          month: controller.selectedMonth,
+          onApply: controller.setMonth,
+        ),
+      ),
+      SizedBox(height: 10.h),
+      GfsaFadeSlide(
+        delay: const Duration(milliseconds: 35),
+        child: _ViewToolbar(
+          count: visibleRecords.length,
+          asTable: controller.viewAsTable.value,
+          onToggle: controller.toggleView,
+          isRefreshing: controller.isLoading.value,
+        ),
+      ),
+      SizedBox(height: 10.h),
+    ];
+
+    if (controller.viewAsTable.value) {
+      children.add(
+        GfsaFadeSlide(
+          delay: const Duration(milliseconds: 55),
+          child: _AttendanceTable(records: visibleRecords),
+        ),
+      );
+    } else {
+      for (var i = 0; i < visibleRecords.length; i++) {
+        children.add(
+          GfsaFadeSlide(
+            delay: Duration(milliseconds: (i * 35).clamp(0, 220)),
+            child: _AttendanceCard(record: visibleRecords[i]),
+          ),
         );
-      },
+        children.add(SizedBox(height: 10.h));
+      }
+    }
+
+    children.add(
+      GfsaFadeSlide(
+        delay: const Duration(milliseconds: 55),
+        child: _EmployeesTableCard(
+          employeeNo: employeeNo,
+          employeeName: employeeName,
+          totals: controller.totals,
+          dayCount: visibleRecords.length,
+        ),
+      ),
     );
+
+    return ListView(
+      padding: EdgeInsets.all(12.r),
+      children: children,
+    );
+  }
+
+  String _resolveEmployeeNo() {
+    final profile = Get.find<ProfileController>().profile.value;
+    return resolveGfsaMonthlyAttendanceUserName(
+      profileEmpCode: profile.empCode,
+      loginUserName: stg.read(usernameStg)?.toString(),
+    );
+  }
+
+  String _resolveEmployeeName(String locale) {
+    final profile = Get.find<ProfileController>().profile.value;
+    final arabic = isGfsaArabicLocale(locale);
+    final candidates = arabic
+        ? [profile.arabicName, profile.englishName]
+        : [profile.englishName, profile.arabicName];
+
+    for (final name in candidates) {
+      final text = name?.trim() ?? '';
+      if (text.isNotEmpty && text.toLowerCase() != 'null') {
+        return text;
+      }
+    }
+    return '—';
   }
 
   Widget _buildEmptyState(
@@ -117,19 +173,9 @@ class GfsaMonthlyAttendanceScreen extends StatelessWidget {
       padding: EdgeInsets.all(16.r),
       children: [
         GfsaFadeSlide(
-          child: _SummaryHeader(
-            count: controller.visibleRecords.length,
-            isRefreshing: controller.isLoading.value,
-          ),
-        ),
-        SizedBox(height: 10.h),
-        GfsaFadeSlide(
-          delay: const Duration(milliseconds: 35),
-          child: _FilterPanel(
-            fromDate: controller.fromDate.value,
-            toDate: controller.toDate.value,
-            onSelectRange: () => _pickDateRange(context),
-            onReset: controller.resetDateRange,
+          child: _MonthYearFilter(
+            month: controller.selectedMonth,
+            onApply: controller.setMonth,
           ),
         ),
         SizedBox(height: 10.h),
@@ -142,109 +188,225 @@ class GfsaMonthlyAttendanceScreen extends StatelessWidget {
       ],
     );
   }
-
-
-
-  Future<void> _pickDateRange(BuildContext context) async {
-    final range = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
-      initialDateRange: DateTimeRange(
-        start: controller.fromDate.value,
-        end: controller.toDate.value,
-      ),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: Theme.of(context).colorScheme.copyWith(
-                  primary: kColorsPrimary,
-                  onPrimary: kColorsBackground,
-                ),
-          ),
-          child: child ?? const SizedBox.shrink(),
-        );
-      },
-    );
-
-    if (range != null) {
-      await controller.setDateRange(range);
-    }
-  }
 }
 
-class _SummaryHeader extends StatelessWidget {
-  const _SummaryHeader({
+class _ViewToolbar extends StatelessWidget {
+  const _ViewToolbar({
     required this.count,
+    required this.asTable,
+    required this.onToggle,
     required this.isRefreshing,
   });
 
   final int count;
+  final bool asTable;
+  final VoidCallback onToggle;
   final bool isRefreshing;
 
   @override
   Widget build(BuildContext context) {
     return GfsaSurface(
-      padding: EdgeInsets.all(16.r),
-      radius: 20.r,
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+      radius: 16.r,
       child: Row(
         children: [
-          GfsaIconBadge(icon: Icons.calendar_month, size: 46.r),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Monthly attendance'.tr,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: kColorsBlack,
-                        fontWeight: FontWeight.w800,
-                      ),
+          Icon(Icons.event_note_rounded, size: 20.r, color: kColorsPrimary),
+          SizedBox(width: 8.w),
+          Text(
+            '$count ${'records'.tr}',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: kColorsBlack,
+                  fontWeight: FontWeight.w700,
                 ),
-                SizedBox(height: 3.h),
-                Text(
-                  '$count ${'records'.tr}',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: kColorsBlackLight,
-                        fontWeight: FontWeight.w600,
-                      ),
-                ),
-              ],
-            ),
           ),
-          if (isRefreshing)
+          if (isRefreshing) ...[
+            SizedBox(width: 8.w),
             SizedBox(
-              width: 22.r,
-              height: 22.r,
+              width: 14.r,
+              height: 14.r,
               child: const CircularProgressIndicator(strokeWidth: 2),
             ),
+          ],
+          const Spacer(),
+          _ViewChip(
+            label: 'Table'.tr,
+            icon: Icons.table_rows_rounded,
+            selected: asTable,
+            onTap: asTable ? null : onToggle,
+          ),
+          SizedBox(width: 6.w),
+          _ViewChip(
+            label: 'Cards'.tr,
+            icon: Icons.grid_view_rounded,
+            selected: !asTable,
+            onTap: asTable ? onToggle : null,
+          ),
         ],
       ),
     );
   }
 }
 
-class _FilterPanel extends StatelessWidget {
-  const _FilterPanel({
-    required this.fromDate,
-    required this.toDate,
-    required this.onSelectRange,
-    required this.onReset,
+class _ViewChip extends StatelessWidget {
+  const _ViewChip({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
   });
 
-  final DateTime fromDate;
-  final DateTime toDate;
-  final VoidCallback onSelectRange;
-  final Future<void> Function() onReset;
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(999),
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+        decoration: BoxDecoration(
+          color: selected ? kColorsPrimary : kColorsBackground,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: selected
+                ? kColorsPrimary
+                : kColorsPrimary.withValues(alpha: .2),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 14.r,
+              color: selected ? kColorsBackground : kColorsBlackLight,
+            ),
+            SizedBox(width: 5.w),
+            Text(
+              label,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: selected ? kColorsBackground : kColorsBlackLight,
+                    fontWeight: FontWeight.w800,
+                  ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AttendanceTable extends StatelessWidget {
+  const _AttendanceTable({required this.records});
+
+  final List<GfsaMonthlyAttendanceRecord> records;
+
+  @override
+  Widget build(BuildContext context) {
+    // Columns come straight from the returned payload: every field the API
+    // sent is present (even when its value is empty) and values are shown
+    // exactly as returned — only labels are translated.
+    final rows = records
+        .map((record) => Map<String, String>.fromEntries(record.displayEntries))
+        .toList();
+
+    final columnKeys = <String>[];
+    for (final row in rows) {
+      for (final key in row.keys) {
+        if (!columnKeys.contains(key)) {
+          columnKeys.add(key);
+        }
+      }
+    }
+
+    final labelOf = records.first.labelForKey;
+
+    return GfsaSurface(
+      padding: EdgeInsets.symmetric(vertical: 6.r),
+      radius: 18.r,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
+          headingRowColor: WidgetStatePropertyAll(kColorsPrimaryLight),
+          columnSpacing: 18.w,
+          horizontalMargin: 14.w,
+          columns: [
+            DataColumn(label: Text('Date'.tr)),
+            for (final key in columnKeys)
+              DataColumn(label: Text(labelOf(key).tr)),
+          ],
+          rows: [
+            for (var i = 0; i < records.length; i++)
+              DataRow(
+                cells: [
+                  DataCell(Text(
+                    records[i].dateLabel,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  )),
+                  for (final key in columnKeys)
+                    DataCell(_tableCell(rows[i][key] ?? '')),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Flagged values (holiday 1, vacation 1, ...) render as a check mark,
+  // exactly like the card view; everything else is shown as returned.
+  Widget _tableCell(String value) {
+    if (value.trim() == '1') {
+      return Icon(
+        Icons.check_circle_rounded,
+        color: kColorsSuccess,
+        size: 18.r,
+      );
+    }
+    return Text(value);
+  }
+}
+
+class _MonthYearFilter extends StatefulWidget {
+  const _MonthYearFilter({
+    required this.month,
+    required this.onApply,
+  });
+
+  final DateTime month;
+  final Future<void> Function(DateTime month) onApply;
+
+  @override
+  State<_MonthYearFilter> createState() => _MonthYearFilterState();
+}
+
+class _MonthYearFilterState extends State<_MonthYearFilter> {
+  late int _selectedMonth = widget.month.month;
+  late int _selectedYear = widget.month.year;
+  bool _searching = false;
+
+  Future<void> _apply() async {
+    if (_searching) return;
+    setState(() => _searching = true);
+    try {
+      await widget.onApply(DateTime(_selectedYear, _selectedMonth));
+    } finally {
+      if (mounted) {
+        setState(() => _searching = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
-    final formatter = DateFormat('yyyy-MM-dd', locale);
-    final isSameDay = fromDate.year == toDate.year &&
-        fromDate.month == toDate.month &&
-        fromDate.day == toDate.day;
+    final currentYear = DateTime.now().year;
+    final years = [
+      for (var y = currentYear - 1; y <= currentYear + 1; y++) y
+    ];
 
     return GfsaSurface(
       padding: EdgeInsets.all(14.r),
@@ -255,44 +417,25 @@ class _FilterPanel extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: 42.r,
-                height: 42.r,
+                width: 38.r,
+                height: 38.r,
                 decoration: BoxDecoration(
                   color: kColorsPrimaryLight,
-                  borderRadius: BorderRadius.circular(14.r),
+                  borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: Icon(
-                  Icons.date_range,
+                  Icons.filter_alt_rounded,
                   color: kColorsPrimary,
-                  size: 20.r,
+                  size: 18.r,
                 ),
               ),
               SizedBox(width: 10.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Filter by date'.tr,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: kColorsBlack,
-                            fontWeight: FontWeight.w800,
-                          ),
+              Text(
+                'Filter by month'.tr,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: kColorsBlack,
+                      fontWeight: FontWeight.w800,
                     ),
-                    SizedBox(height: 2.h),
-                    Text(
-                      isSameDay
-                          ? formatter.format(fromDate)
-                          : '${formatter.format(fromDate)} ${'to'.tr} ${formatter.format(toDate)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: kColorsBlackLight,
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
-                  ],
-                ),
               ),
             ],
           ),
@@ -300,111 +443,413 @@ class _FilterPanel extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16.r),
-                  onTap: onSelectRange,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 14.w,
-                      vertical: 12.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: kColorsPrimaryLight,
-                      borderRadius: BorderRadius.circular(16.r),
-                      border: Border.all(
-                        color: kColorsPrimary.withValues(alpha: .14),
+                child: _DropdownTile<int>(
+                  label: 'Month'.tr,
+                  value: _selectedMonth,
+                  items: [
+                    for (var m = 1; m <= 12; m++)
+                      DropdownMenuItem(
+                        value: m,
+                        child: Text(
+                          DateFormat('MMMM', locale).format(DateTime(2000, m)),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Date Start :'.tr,
-                          style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: kColorsBlackLight,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                        ),
-                        SizedBox(height: 4.h),
-                        Text(
-                          formatter.format(fromDate),
-                          style:
-                              Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    color: kColorsDeepPrimary,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  ],
+                  onChanged: (value) =>
+                      setState(() => _selectedMonth = value ?? _selectedMonth),
                 ),
               ),
               SizedBox(width: 10.w),
               Expanded(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16.r),
-                  onTap: onSelectRange,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 14.w,
-                      vertical: 12.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: kColorsBackground,
-                      borderRadius: BorderRadius.circular(16.r),
-                      border: Border.all(
-                        color: kColorsPrimary.withValues(alpha: .14),
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Date End :'.tr,
-                          style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: kColorsBlackLight,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                        ),
-                        SizedBox(height: 4.h),
-                        Text(
-                          formatter.format(toDate),
-                          style:
-                              Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    color: kColorsBlack,
+                child: _DropdownTile<int>(
+                  label: 'Year'.tr,
+                  value: _selectedYear,
+                  items: years
+                      .map((y) => DropdownMenuItem(
+                            value: y,
+                            child: Text('$y'),
+                          ))
+                      .toList(),
+                  onChanged: (value) =>
+                      setState(() => _selectedYear = value ?? _selectedYear),
+                ),
+              ),
+              SizedBox(width: 10.w),
+              InkWell(
+                borderRadius: BorderRadius.circular(14.r),
+                onTap: _searching ? null : _apply,
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 14.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: kColorsPrimary,
+                    borderRadius: BorderRadius.circular(14.r),
+                  ),
+                  child: _searching
+                      ? SizedBox(
+                          width: 18.r,
+                          height: 18.r,
+                          child: const CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: kColorsBackground,
+                          ),
+                        )
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.search_rounded,
+                              size: 18.r,
+                              color: kColorsBackground,
+                            ),
+                            SizedBox(width: 6.w),
+                            Text(
+                              'Search'.tr,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(
+                                    color: kColorsBackground,
                                     fontWeight: FontWeight.w800,
                                   ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
                 ),
               ),
             ],
           ),
-          SizedBox(height: 10.h),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: TextButton.icon(
-              onPressed: onReset,
-              icon: const Icon(Icons.today_outlined),
-              label: Text('This month'.tr),
-            ),
-          ),
-          SizedBox(height: 2.h),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              'Tap the date boxes to choose a range'.tr,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: kColorsBlackLight2,
-                    fontWeight: FontWeight.w500,
-                  ),
-            ),
-          ),
         ],
+      ),
+    );
+  }
+}
+
+class _DropdownTile<T> extends StatelessWidget {
+  const _DropdownTile({
+    required this.label,
+    required this.value,
+    required this.items,
+    required this.onChanged,
+  });
+
+  final String label;
+  final T value;
+  final List<DropdownMenuItem<T>> items;
+  final ValueChanged<T?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: kColorsBlackLight,
+                fontWeight: FontWeight.w700,
+              ),
+        ),
+        SizedBox(height: 4.h),
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 10.w),
+          decoration: BoxDecoration(
+            color: kColorsBackground,
+            borderRadius: BorderRadius.circular(12.r),
+            border: Border.all(color: kColorsPrimary.withValues(alpha: .18)),
+          ),
+          child: DropdownButton<T>(
+            value: value,
+            isExpanded: true,
+            underline: const SizedBox.shrink(),
+            items: items,
+            onChanged: onChanged,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: kColorsBlack,
+                  fontWeight: FontWeight.w700,
+                ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _EmployeeMetric {
+  const _EmployeeMetric(this.label, this.value, this.color);
+
+  final String label;
+  final int value;
+  final Color color;
+}
+
+class _EmployeesTableCard extends StatelessWidget {
+  const _EmployeesTableCard({
+    required this.employeeNo,
+    required this.employeeName,
+    required this.totals,
+    required this.dayCount,
+  });
+
+  final String employeeNo;
+  final String employeeName;
+  final GfsaMonthlyAttendanceTotals totals;
+  final int dayCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = <_EmployeeMetric>[
+      _EmployeeMetric('Present'.tr, totals.presentDays, kColorsSuccess),
+      _EmployeeMetric('Late'.tr, totals.lateDays, kColorsOrange),
+      _EmployeeMetric('Absent'.tr, totals.absentDays, kColorsDanger),
+      _EmployeeMetric('Leave'.tr, totals.vacationDays, kAccent2Color),
+    ];
+
+    return GfsaSurface(
+      padding: EdgeInsets.all(14.r),
+      radius: 18.r,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = constraints.maxWidth >= 560;
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  // GfsaIconBadge(icon: Icons.groups_rounded, size: 42.r),
+                  // SizedBox(width: 10.w),
+                  // Expanded(
+                  //   child: Text(
+                  //     'Attendance Employees'.tr,
+                  //     style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  //           color: kColorsBlack,
+                  //           fontWeight: FontWeight.w800,
+                  //         ),
+                  //   ),
+                  // ),
+                  Text(
+                    '$dayCount ${'records'.tr}',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: kColorsBlackLight,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 12.h),
+              if (wide)
+                Column(
+                  children: [
+                    Row(
+                      children: [
+                        _HeaderCell(
+                          label: 'Employee No'.tr,
+                          flex: 1,
+                        ),
+                        _HeaderCell(
+                          label: 'Employee Name'.tr,
+                          flex: 2,
+                        ),
+                        for (final metric in metrics)
+                          _HeaderCell(
+                            label: metric.label,
+                            flex: 1,
+                            align: TextAlign.center,
+                          ),
+                      ],
+                    ),
+                    const Divider(height: 1),
+                    SizedBox(height: 10.h),
+                    Row(
+                      children: [
+                        _ValueCell(value: employeeNo, flex: 1),
+                        _ValueCell(value: employeeName, flex: 2),
+                        for (final metric in metrics)
+                          Expanded(
+                            flex: 1,
+                            child: Text(
+                              '${metric.value}',
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(
+                                    color: metric.color,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                )
+              else ...[
+                Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(12.r),
+                  decoration: BoxDecoration(
+                    color: kColorsPrimaryLight,
+                    borderRadius: BorderRadius.circular(14.r),
+                    border: Border.all(
+                      color: kColorsPrimary.withValues(alpha: .16),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.person_rounded,
+                        size: 20.r,
+                        color: kColorsPrimary,
+                      ),
+                      SizedBox(width: 8.w),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              employeeName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleSmall
+                                  ?.copyWith(
+                                    color: kColorsDeepPrimary,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                            ),
+                            SizedBox(height: 2.h),
+                            Text(
+                              '${'Employee No'.tr}: $employeeNo',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
+                                    color: kColorsBlackLight,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 10.h),
+                Wrap(
+                  spacing: 10.w,
+                  runSpacing: 10.h,
+                  children: [
+                    for (final metric in metrics)
+                      SizedBox(
+                        width: (constraints.maxWidth - 10.w) / 2,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 12.w,
+                            vertical: 10.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: metric.color.withValues(alpha: .08),
+                            borderRadius: BorderRadius.circular(14.r),
+                            border: Border.all(
+                              color: metric.color.withValues(alpha: .2),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                metric.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      color: kColorsBlackLight,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                              ),
+                              SizedBox(height: 4.h),
+                              Text(
+                                '${metric.value}',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleLarge
+                                    ?.copyWith(
+                                      color: metric.color,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _HeaderCell extends StatelessWidget {
+  const _HeaderCell({
+    required this.label,
+    required this.flex,
+    this.align = TextAlign.start,
+  });
+
+  final String label;
+  final int flex;
+  final TextAlign align;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      flex: flex,
+      child: Text(
+        label,
+        textAlign: align,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: kColorsBlackLight,
+              fontWeight: FontWeight.w800,
+            ),
+      ),
+    );
+  }
+}
+
+class _ValueCell extends StatelessWidget {
+  const _ValueCell({required this.value, required this.flex});
+
+  final String value;
+  final int flex;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      flex: flex,
+      child: Text(
+        value,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: kColorsBlack,
+              fontWeight: FontWeight.w700,
+            ),
       ),
     );
   }
@@ -417,31 +862,11 @@ class _AttendanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var entries = record.displayEntries;
-
-    if (record.isVacation || record.isHoliday) {
-      // For vacations and holidays, we want to see the key details
-      // and ensure the status fields (vacation/holiday) are visible if they are the reason
-      entries = entries.where((e) {
-        final key = e.key.toLowerCase();
-        return key.contains('date') ||
-            key == 'day' ||
-            key == 'vacation' ||
-            key == 'holiday' ||
-            key == 'shiftname' ||
-            key == 'vacationtypeid';
-      }).take(6).toList();
-    } else if (entries.length > 6) {
-      // Normal days: show main attendance fields
-      // Usually the first few fields in displayOrder are entry/exit/total/deduction
-      entries = entries.take(6).toList();
-    }
+    final entries = record.displayEntries;
 
     final isToday = record.isForDay(DateTime.now());
-    final locale = Localizations.localeOf(context).languageCode;
-    final dateLabel = record.attendanceDate == null
-        ? record.title
-        : DateFormat('EEEE, d MMMM y', locale).format(record.attendanceDate!);
+    // Gregorian date exactly as returned by the API, date only (no time).
+    final dateLabel = record.dateLabel;
 
     return GfsaSurface(
       padding: EdgeInsets.all(14.r),
@@ -471,17 +896,17 @@ class _AttendanceCard extends StatelessWidget {
                         ),
                   ),
                 ),
-                if (record.isHoliday) ...[
+                if (record.isHoliday || record.isVacation) ...[
                   SizedBox(width: 8.w),
                   Container(
                     padding:
                         EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                     decoration: BoxDecoration(
-                      color: kColorsOrange,
+                      color: record.isHoliday ? kColorsOrange : kAccent2Color,
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
-                      'Holiday'.tr,
+                      (record.isHoliday ? 'Holiday' : 'Vacation').tr,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: kColorsBackground,
                             fontWeight: FontWeight.w800,

@@ -118,6 +118,7 @@
     .badge.wip { background: #FDF3E0; color: #8A5A00; border: 1px solid #F0D9A8; }
     .badge.ext { background: #EAF0FB; color: #2C4F8A; border: 1px solid #C4D5F0; }
     .badge.block { background: #FDECEC; color: var(--gfsa-coral); border: 1px solid #F2C6C6; }
+    .badge.hold { background: #F1ECFA; color: #5B3A96; border: 1px solid #D6C7F0; }
 
     .files { margin: 12px 0 4px; font-size: 13px; }
     .files .label, .steps .label { font-weight: 700; color: var(--gfsa-text-secondary); text-transform: uppercase; letter-spacing: .8px; font-size: 11px; }
@@ -212,8 +213,8 @@
         </thead>
         <tbody>
           <tr><td><b>0</b></td><td>Foundation &amp; security</td><td>1–2</td><td>06/12/2026 → 17/12/2026 · item 2 open since 02/08/2026</td><td>Whole app (libraries, pentest)</td></tr>
-          <tr><td><b>1</b></td><td>Job information</td><td>3–5</td><td>22/12/2026 → 04/01/2027</td><td>Employee card, job offer, contract</td></tr>
-          <tr><td><b>2</b></td><td>Monitoring reports &amp; exemption</td><td>6–11</td><td>05/01/2027 → 14/01/2027</td><td>Monthly/daily attendance, admin report, overtime, travel document, استئذان</td></tr>
+          <tr><td><b>1</b></td><td>Job information <span class="badge hold">Deferred</span></td><td>3–5</td><td>22/12/2026 → 04/01/2027</td><td>Employee card, job offer, contract · left-side menu "Employment Information" · <b>on hold pending portal contract data (م 5)</b></td></tr>
+          <tr><td><b>2</b></td><td>Monitoring reports &amp; exemption</td><td>6–11</td><td>05/01/2027 → 14/01/2027</td><td>Monthly/daily attendance, admin report (م 9 deferred), overtime, travel document, استئذان</td></tr>
           <tr><td><b>3</b></td><td>Leaves engine + 11 leave types</td><td>12–22</td><td>14/01/2027 → 26/01/2027</td><td>Create vacation, vacation view, HR lookups, balance</td></tr>
           <tr><td><b>4</b></td><td>Requests inbox / outbox</td><td>23–24</td><td>27/01/2027 → 31/01/2027</td><td>الطلبات الواردة / الطلبات الصادرة</td></tr>
         </tbody>
@@ -296,7 +297,33 @@
           <h4>Phase 1 · Job information</h4>
           <span class="phase-count">3 items</span>
           <span class="span-date">22/12/2026 → 04/01/2027</span>
+          <span class="badge hold">مؤجل · Deferred</span>
         </div>
+
+        <div class="note">
+          <b>Phase 1 status — deferred, return later:</b> items 3 and 4 are applied, but <b>item 5 (Employment contract) is on hold</b>.
+          The contract data currently used on the app (<code>GfsaContract</code> / <code>GetEmployeeCardReportData</code>) does <b>not</b> match the portal
+          contract screen at <code>https://stg-erp.gfsa.gov.sa/app/hrms/employementinformation/employeecontracts</code>.
+          We will come back to Phase 1 once the correct portal contract endpoint / field mapping is confirmed.
+        </div>
+        <div class="note blue">
+          <b>Left-side menu update (items 3–5):</b> group the three employment screens in one drawer section titled
+          <b>Employment Information</b> (<span class="ar" dir="rtl">معلومات التوظيف</span>) at the top of the drawer,
+          before <i>Main</i>. Employee card, Job offer and Employment contract must all be reachable from this section;
+          remove the duplicated Employee card and Job offer tiles from <i>Main</i>. The GFSA home drawer is driven by
+          <code>gfsaPageDirectorySections()</code> in <code>lib/model/gfsa_page_directory.dart</code>; legacy screens use <code>lib/screen/homescreen/drawer.dart</code>.
+        </div>
+        <table class="matrix" style="margin-top:12px">
+          <thead>
+            <tr><th style="width:24%">Drawer section</th><th style="width:24%">Menu entry (AR / EN)</th><th style="width:28%">Route</th><th>Item</th></tr>
+          </thead>
+          <tbody>
+            <tr><td rowspan="3"><b>Employment Information</b><br><span class="ar" dir="rtl">معلومات التوظيف</span></td>
+                <td><span class="ar" dir="rtl">بطاقة الموظف</span> / Employee Card</td><td><code>employeeInfoRoute</code></td><td>م 3</td></tr>
+            <tr><td><span class="ar" dir="rtl">العرض الوظيفي</span> / Job Offer</td><td><code>gfsaJobOffersRoute</code></td><td>م 4</td></tr>
+            <tr><td><span class="ar" dir="rtl">العقد الوظيفي</span> / Employment Contract</td><td><code>gfsaContractRoute</code></td><td>م 5</td></tr>
+          </tbody>
+        </table>
 
         <article class="task">
           <div class="task-top">
@@ -312,6 +339,8 @@
               <li><code>lib/screen/employee_info/employee_info_screen.dart</code></li>
               <li><code>lib/controller/gfsa_employee_card_controller.dart</code> · <code>lib/controller/emp_card_controller.dart</code></li>
               <li><code>lib/model/gfsa_employee_card.dart</code></li>
+              <li><code>lib/model/gfsa_page_directory.dart</code> · <code>lib/screen/homescreen/drawer.dart</code></li>
+              <li><code>lib/language/utils/langs/ar.dart</code> · <code>en.dart</code></li>
               <li>assets: Authority logo + default male/female photo</li>
             </ul>
           </div>
@@ -325,6 +354,7 @@
               <br>Col 1 → photo · employee no · nationality · mobile
               <br>Col 2 → name · job title · grade · department · email</li>
             <li>Re-check the biometric gate, portrait/landscape rotation, and RTL/LTR rendering.</li>
+            <li>Place the Employee card entry in the <b>Employment Information</b> drawer section, pointing to <code>employeeInfoRoute</code>, and remove it from <i>Main</i>.</li>
           </ol>
         </article>
 
@@ -341,6 +371,7 @@
             <ul>
               <li><code>lib/screen/profile/gfsa_job_offers_screen.dart</code></li>
               <li><code>lib/controller/gfsa_job_offers_controller.dart</code> · <code>lib/model/gfsa_job_offer.dart</code></li>
+              <li><code>lib/model/gfsa_page_directory.dart</code> · <code>lib/screen/homescreen/drawer.dart</code></li>
             </ul>
           </div>
           <ol class="steps">
@@ -348,6 +379,7 @@
             <li>Unify date and number formatting (salary, allowances).</li>
             <li>Fix the empty / loading / error states.</li>
             <li>Verify long Arabic text wrapping on small screens.</li>
+            <li>Add the Job offer entry to the <b>Employment Information</b> drawer section (<code>gfsaJobOffersRoute</code>) and remove its duplicate from <i>Main</i>.</li>
           </ol>
         </article>
 
@@ -359,17 +391,25 @@
               <span class="en-name">Employment contract</span>
             </div>
             <span class="task-dates">03/01/2027 <span class="arrow">→</span> 04/01/2027</span>
+            <span class="badge hold">مؤجل · Deferred</span>
           </div>
           <div class="files"><span class="label">Files</span>
             <ul>
               <li><code>lib/model/gfsa_employee_card.dart</code> (<code>GfsaContract</code>)</li>
               <li><code>lib/screen/employee_info/employee_info_screen.dart</code></li>
+              <li><code>lib/screen/employee_info/gfsa_contract_screen.dart</code> · <code>lib/controller/gfsa_employee_card_controller.dart</code></li>
+              <li><code>lib/router/route_constants.dart</code> · <code>lib/router/gfsa_router.dart</code> · <code>lib/router/custom_router.dart</code></li>
+              <li><code>lib/model/gfsa_page_directory.dart</code> · <code>lib/screen/homescreen/drawer.dart</code></li>
+              <li><code>lib/language/utils/langs/ar.dart</code> · <code>en.dart</code></li>
             </ul>
           </div>
           <ol class="steps">
-            <li>Display the contract from the latest <code>GfsaContract</code> entry (start, end, expiry).</li>
+            <li>Display the contract from the latest <code>GfsaContract</code> entry (start, end, expiry) on a dedicated contract screen.</li>
             <li>Keep salary fields hidden on the card as required by item 3.</li>
             <li>Format contract dates consistently and handle a missing contract gracefully.</li>
+            <li>Add the Employment contract entry to the <b>Employment Information</b> drawer section with its own route (<code>gfsaContractRoute</code>).</li>
+            <li><b>DEFERRED — return to Phase 1:</b> replace the <code>GfsaContract</code> data source / field mapping with the endpoint and fields behind
+              <code>https://stg-erp.gfsa.gov.sa/app/hrms/employementinformation/employeecontracts</code> so the app matches the portal contract screen.</li>
           </ol>
         </article>
       </section>
@@ -390,6 +430,7 @@
               <span class="en-name">Monthly follow-up record</span>
             </div>
             <span class="task-dates">05/01/2027 <span class="arrow">→</span> 06/01/2027</span>
+            <span class="badge done">مكتمل</span>
           </div>
           <div class="files"><span class="label">Files</span>
             <ul>
@@ -398,9 +439,18 @@
             </ul>
           </div>
           <ol class="steps">
-            <li>Verify every field returned by the API is shown with a readable label.</li>
-            <li>Replace any horizontal table with mobile cards (one row per day).</li>
-            <li>Add a month selector and totals (present / late / absent).</li>
+            <li>Page name = <b>Monthly attendance</b>.</li>
+            <li>Month search sends the <b>proven portal payload</b>: full ISO month-begin <code>StartDate=2026-03-01T07:11:38.266Z</code> (verified in browser), without UTC conversion so the date never shifts.</li>
+            <li>The API returns the full month — <b>show all rows as returned</b>, no client-side filtering or re-sorting.</li>
+            <li>View toggle: <b>table or cards</b> for the day rows.</li>
+            <li><b>Summary at the bottom of the page</b>, not the top (Attendance Employees card: Employee No, Employee Name, Present, Late, Absent, Leave).</li>
+            <li>Monthly totals (tPrsntDays, tLateDays, ...) are repeated on every record — <b>hide them from rows, show once</b> in the bottom summary.</li>
+            <li>Flag fields (vacation 1, travel 1, ...) render as a <b>check mark when set, empty otherwise</b>; free-text fields like <code>exemption</code> (" / مدارس") are shown as returned, and localised JSON (<code>jobTitle</code>) is decoded to the active language.</li>
+            <li><b>Data fidelity:</b> the Gregorian date is shown as <code>dd-MM-yyyy</code> (time removed); every returned field is present even when its value is empty or zero; values are filled in as-is — the only client-side logic left is translation and the check marks. <code>jobTitle</code> and <code>vacationTypeId</code> are excluded.</li>
+            <li>Flagged values (<b>holiday 1 / vacation 1</b>) render as a <b>check mark</b> in both cards and table; unset flags stay empty.</li>
+            <li><b>Table view columns are driven by the returned payload</b> (no derived status/late columns); empty cells stay empty.</li>
+            <li><b>Shift name</b> label translated to <b>الورديه</b>.</li>
+            <li>Payload guard: error bodies with no attendance date never surface as blank records.</li>
             <li>Handle empty months and network errors.</li>
           </ol>
         </article>
@@ -413,17 +463,19 @@
               <span class="en-name">Attendance exemption request</span>
             </div>
             <span class="task-dates">07/01/2027 <span class="arrow">→</span> 14/01/2027</span>
+            <span class="badge done">مكتمل</span>
           </div>
           <div class="files"><span class="label">Files</span>
             <ul>
               <li><code>lib/screen/request/gfsa_exemption_screen.dart</code></li>
               <li><code>lib/screen/request/gfsa_exemption_view_screen.dart</code></li>
+              <li><code>lib/model/gfsa_exemption.dart</code> · <code>lib/language/utils/langs/ar.dart</code> · <code>en.dart</code></li>
             </ul>
           </div>
           <ol class="steps">
-            <li>Check the form fields: date, from/to time, reason, attachment.</li>
-            <li>Validate against working hours and required fields.</li>
-            <li>Show the request status and the rejection reason in the detail screen.</li>
+            <li>Check the form fields: date, from/to time, reason, attachment (optional file picker added; portal upload endpoint still to confirm).</li>
+            <li>Validate against working hours (07:00–18:00), date/time order and required fields, plus the portal validation endpoint.</li>
+            <li>Show the request status (colour-coded) and the separate rejection reason in the detail screen.</li>
           </ol>
         </article>
 
@@ -435,17 +487,21 @@
               <span class="en-name">Daily follow-up record</span>
             </div>
             <span class="task-dates">10/01/2027 <span class="arrow">→</span> 10/01/2027</span>
+            <span class="badge done">مكتمل</span>
           </div>
           <div class="files"><span class="label">Files</span>
             <ul>
               <li><code>lib/screen/attendance/gfsa_daily_organization_attendance_screen.dart</code></li>
               <li><code>lib/controller/gfsa_daily_attendance_controller.dart</code> · <code>lib/model/gfsa_daily_attendance.dart</code></li>
+              <li><code>lib/language/utils/langs/ar.dart</code> · <code>en.dart</code></li>
             </ul>
           </div>
           <ol class="steps">
             <li>Show the day rows with entry/exit time and late hours.</li>
-            <li>Highlight late / absent / leave days with a clear colour and label.</li>
-            <li>Add a date picker and keep the empty state readable.</li>
+            <li>Highlight late / absent / leave days with a clear colour and label, with matching hero metrics.</li>
+            <li>Keep the date picker and make the empty state readable with a retry action.</li>
+            <li><b>In the side menu:</b> entry added directly <b>under Monthly attendance</b> in both menus (GFSA page directory + legacy <code>MainDrawer</code>).</li>
+            <li><b>Data source:</b> reads <code>GET /HREmployeeHelper/GetAttendanceDailyTimesheetById?OrgUnitId=…&amp;StartDate=…</code> — the org unit is the <b>current user's organization unit</b> (<code>GfsaHrController.resolveSelectedOrganizationUnitId()</code>, with profile fallback), and <code>StartDate</code> is the selected day's start sent as UTC (matches the portal request).</li>
           </ol>
         </article>
 
@@ -457,6 +513,7 @@
               <span class="en-name">Monthly department employees report</span>
             </div>
             <span class="task-dates">11/01/2027 <span class="arrow">→</span> 11/01/2027</span>
+            <span class="badge hold">مؤجل · Deferred</span>
           </div>
           <div class="files"><span class="label">Files</span>
             <ul>
@@ -468,6 +525,7 @@
             <li>Gate the report by role (manager / HR roles only).</li>
             <li>Summarise per employee: days present, late, absent, leaves.</li>
             <li>Add share/export if the portal provides it.</li>
+            <li><b>DEFERRED:</b> no department-report endpoint, manager/HR role field, or export API exists in the app yet. Confirm the portal endpoint, role source and export option before implementing.</li>
           </ol>
         </article>
 
@@ -504,15 +562,20 @@
           </div>
           <div class="files"><span class="label">Files</span>
             <ul>
-              <li><code>lib/screen/request/gfsa_travel_detail_screen.dart</code> · <code>gfsa_travel_lines_screen.dart</code></li>
-              <li><code>lib/model/gfsa_travel_detail.dart</code> · <code>lib/controller/gfsa_travel_lines_controller.dart</code></li>
+              <li><code>lib/screen/request/gfsa_travel_detail_screen.dart</code> · <code>gfsa_travel_lines_screen.dart</code> (UI only)</li>
+              <li><code>lib/model/gfsa_travel_detail.dart</code> · <code>gfsa_travel_lines.dart</code> (data parsing only)</li>
+              <li><code>lib/controller/gfsa_travel_lines_controller.dart</code> (API calls)</li>
+              <li><code>lib/controller/gfsa_api_urls.dart</code> — <b>shared API URLs</b>: base URLs, endpoint paths and the generic <code>buildGfsaApiUri()</code> used by every call; no per-file URL implementations</li>
             </ul>
           </div>
           <ol class="steps">
+            <li><b>In the side menu:</b> entry added under <b>المستحقات المالية (payroll)</b> as "End of mission document" / "وثيقة إنهاء المهمة", opening the Travel requests list → travel detail (the only existing surface for this feature).</li>
+            <li><b>Requests table:</b> the list renders as a table with the portal headers — <b>تفاصيل | Request Number | Creation Date | Request Status | Qarar Number | Istimara | Print Status</b>. Each row has a collapse icon that opens a detail row with <b>Start Date | End Date | Days | Destination | Ticket Option | Notes</b>; tapping the row still opens the travel detail. The table scrolls horizontally to keep columns aligned on small screens.</li>
             <li>Display the document status on the travel detail.</li>
             <li>Let the employee request / view the document when the mission is finished.</li>
             <li>Check the field list against the printed document.</li>
           </ol>
+          <p class="note"><b>Current state:</b> detail is fetched from <code>GET /HRTrvTxs/GetHRTrvTxForEdit?id=…</code> and shows request no., status, period, type, department + trip lines (dates, days, destination, transport, insurance, notes). The model also carries an unused <code>qararNumber</code> (decree number). <b>Missing for this item:</b> a document-status field, a request/view-document action, and the portal's end-of-mission document endpoint/field list — needs the portal URL to compare against.</p>
         </article>
       </section>
 
@@ -816,7 +879,7 @@
       <ol class="steps">
         <li><code>flutter analyze</code> on the touched files.</li>
         <li><code>flutter build apk --flavor debugApp --debug</code>.</li>
-        <li>Manual pass on a device: open each screen touched in the phase, in Arabic and English.</li>
+        <li>Manual pass on a device: open each screen touched in the phase, in Arabic and English, and verify the <b>Employment Information</b> drawer section shows Employee card, Job offer and Employment contract.</li>
         <li>Update the workbook status + notes, then commit with <code>feat(&lt;service&gt;): …</code>.</li>
       </ol>
 

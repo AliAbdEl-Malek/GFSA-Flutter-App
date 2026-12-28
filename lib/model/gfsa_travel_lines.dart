@@ -1,14 +1,8 @@
 import 'dart:convert';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import '../Constants.dart';
 import 'gfsa_employee_identity.dart';
 import 'gfsa_user_extension.dart';
-
-const String gfsaErpOrigin = 'https://stg-erp.gfsa.gov.sa';
-const String gfsaErpApiHost = 'stg-erp.gfsa.gov.sa';
-const String gfsaTravelLinesPath =
-    '/api/services/app/HRTrvTxsLines/GetEmployeeTravelLines';
 
 int resolveGfsaTravelEmployeeId({
   String? profileEmpId,
@@ -24,53 +18,6 @@ int resolveGfsaTravelEmployeeId({
   return int.tryParse(resolved) ?? 0;
 }
 
-Uri buildGfsaTravelLinesUri({
-  required int employeeId,
-  required int year,
-  String sorting = '',
-  int skipCount = 0,
-  int maxResultCount = 2000,
-}) {
-  return Uri.https(gfsaErpApiHost, gfsaTravelLinesPath, {
-    'EmployeeId': employeeId.toString(),
-    'Year': year.toString(),
-    'Sorting': sorting,
-    'SkipCount': skipCount.toString(),
-    'MaxResultCount': maxResultCount.toString(),
-  });
-}
-
-Map<String, String> buildGfsaTravelAuthenticatedHeaders(String accessToken) {
-  final authHeaders = buildAuthHeaders(extraHeaders: {
-    'Authorization': 'Bearer $accessToken',
-  });
-  final encToken = authHeaders['Encrypted-Auth-Token'];
-
-  return {
-    '.AspNetCore.Culture': 'ar',
-    'Accept': 'application/json',
-    'Accept-Language': 'ar',
-    'Cache-Control': 'no-cache',
-    'Connection': 'keep-alive',
-    'Expires': 'Sat, 01 Jan 2000 00:00:00 GMT',
-    'Origin': gfsaErpOrigin,
-    'Pragma': 'no-cache',
-    'Referer': '$gfsaErpOrigin/',
-    'Sec-Fetch-Dest': 'empty',
-    'Sec-Fetch-Mode': 'cors',
-    'Sec-Fetch-Site': 'same-site',
-    'User-Agent':
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36 Edg/147.0.0.0',
-    'X-Requested-With': 'XMLHttpRequest',
-    'sec-ch-ua':
-        '"Microsoft Edge";v="147", "Not.A/Brand";v="8", "Chromium";v="147"',
-    'sec-ch-ua-mobile': '?0',
-    'sec-ch-ua-platform': '"Windows"',
-    if (encToken != null) 'Cookie': 'enc_auth_token=$encToken',
-    ...authHeaders,
-  };
-}
-
 class GfsaTravelLine {
   GfsaTravelLine(this.fields);
 
@@ -79,7 +26,6 @@ class GfsaTravelLine {
   factory GfsaTravelLine.fromJson(Map<String, dynamic> json) {
     return GfsaTravelLine(json);
   }
-
   List<MapEntry<String, String>> get displayEntries {
     final allowedKeys = {
       'start_dt',
@@ -115,15 +61,43 @@ class GfsaTravelLine {
     return 'Travel line'.tr;
   }
 
-  static bool _isZeroValue(dynamic value) {
-    if (value is num) {
-      return value == 0;
-    }
+  DateTime? get startDate => _parseFlexibleDate(fields['start_dt']);
+  DateTime? get endDate => _parseFlexibleDate(fields['end_dt']);
+
+  int? get days {
+    final raw = fields['num_days'] ?? fields['total_days'];
+    if (raw is num) return raw.toInt();
+    return int.tryParse(raw?.toString() ?? '');
+  }
+
+  String get notes => fields['notes']?.toString().trim() ?? '';
+
+  /// Accepts ISO ("2026-01-31T00:00:00") and portal
+  /// ("1/31/2026 12:00:00 AM") date shapes. Parsed without intl locales so
+  /// it behaves the same in the app and in tests.
+  static DateTime? _parseFlexibleDate(dynamic value) {
+    if (value == null) return null;
     final text = value.toString().trim();
-    if (text.isEmpty) {
-      return false;
-    }
-    return num.tryParse(text) == 0;
+    if (text.isEmpty) return null;
+    final iso = DateTime.tryParse(text);
+    if (iso != null) return iso;
+
+    final match = RegExp(
+      r'^(\d{1,2})/(\d{1,2})/(\d{4})(?:\s+(\d{1,2}):(\d{2}):(\d{2})\s*(AM|PM)?)?$',
+      caseSensitive: false,
+    ).firstMatch(text);
+    if (match == null) return null;
+
+    final month = int.parse(match.group(1)!);
+    final day = int.parse(match.group(2)!);
+    final year = int.parse(match.group(3)!);
+    var hour = int.parse(match.group(4) ?? '0');
+    final minute = int.parse(match.group(5) ?? '0');
+    final second = int.parse(match.group(6) ?? '0');
+    final meridiem = (match.group(7) ?? '').toUpperCase();
+    if (meridiem == 'PM' && hour < 12) hour += 12;
+    if (meridiem == 'AM' && hour == 12) hour = 0;
+    return DateTime(year, month, day, hour, minute, second);
   }
 
   static String _displayValue(dynamic value) {
@@ -137,7 +111,8 @@ class GfsaTravelLine {
           for (final item in decoded) {
             if (item is Map) {
               final map = Map<String, dynamic>.from(item);
-              final preferred = map['ar'] ?? map['en'] ?? map['name'] ?? map['Name'];
+              final preferred =
+                  map['ar'] ?? map['en'] ?? map['name'] ?? map['Name'];
               if (preferred != null && preferred.toString().trim().isNotEmpty) {
                 return preferred.toString();
               }
@@ -232,8 +207,38 @@ class GfsaTravelRecord {
   String ticketOptionLabel(String locale) =>
       _localizedValue(fields['ticketOptionName'], locale);
 
-  DateTime? get startDate =>
-      _tryParseDate(fields['startDate'] ?? fields['creationTime'] ?? fields['start_dt']);
+  /// First trip line, when the request carries one.
+  GfsaTravelLine? get primaryLine => lines.isEmpty ? null : lines.first;
+
+  /// Creation time as a plain date ("2025-12-31").
+  String get creationDateLabel {
+    final raw = fields['creationTime']?.toString().trim() ?? '';
+    if (raw.isEmpty) return '';
+    final parsed = DateTime.tryParse(raw);
+    if (parsed != null) return DateFormat('yyyy-MM-dd').format(parsed);
+    return raw.split('T').first;
+  }
+
+  /// Vehicle registration (استمارة) print flag — carried on the trip line.
+  bool? get istemaraPrinted => _boolValue(
+        lines.isEmpty
+            ? fields['istemara']
+            : lines.first.fields['istemaraPrinted'] ?? fields['istemara'],
+      );
+
+  /// Print status of the request document itself.
+  bool? get printStatus => _boolValue(fields['isPrinted']);
+
+  static bool? _boolValue(dynamic value) {
+    if (value is bool) return value;
+    final text = value?.toString().trim().toLowerCase();
+    if (text == 'true') return true;
+    if (text == 'false') return false;
+    return null;
+  }
+
+  DateTime? get startDate => _tryParseDate(
+      fields['startDate'] ?? fields['creationTime'] ?? fields['start_dt']);
 
   DateTime? get endDate => _tryParseDate(fields['endDate'] ?? fields['end_dt']);
 
@@ -308,17 +313,6 @@ class GfsaTravelRecord {
     return DateTime.tryParse(value.toString());
   }
 
-  static bool _isZeroValue(dynamic value) {
-    if (value is num) {
-      return value == 0;
-    }
-    final text = value.toString().trim();
-    if (text.isEmpty) {
-      return false;
-    }
-    return num.tryParse(text) == 0;
-  }
-
   static String _displayValueForKey(String key, dynamic value) {
     if (value == null) return '';
     final valStr = value.toString().trim();
@@ -330,7 +324,8 @@ class GfsaTravelRecord {
           for (final item in decoded) {
             if (item is Map) {
               final map = Map<String, dynamic>.from(item);
-              final preferred = map['ar'] ?? map['en'] ?? map['name'] ?? map['Name'];
+              final preferred =
+                  map['ar'] ?? map['en'] ?? map['name'] ?? map['Name'];
               if (preferred != null && preferred.toString().trim().isNotEmpty) {
                 return preferred.toString();
               }
@@ -365,13 +360,6 @@ class GfsaTravelRecord {
 
     return valStr;
   }
-}
-
-bool _isHiddenInternalField(String key) {
-  final normalized = key.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
-  return normalized == 'userid' ||
-      normalized == 'employeeid' ||
-      normalized == 'hremployeeid';
 }
 
 List<GfsaTravelRecord> parseGfsaTravelLines(String body) {
