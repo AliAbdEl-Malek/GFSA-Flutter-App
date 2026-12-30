@@ -7,7 +7,8 @@ import 'package:intl/intl.dart';
 
 import '../Constants.dart';
 import '../model/gfsa_exemption.dart';
-import '../model/gfsa_locale_utils.dart';
+import '../model/gfsa_exemption_submit_result.dart';
+import '../model/gfsa_lookup_item.dart';
 import 'gfsa_api_client.dart';
 
 
@@ -34,13 +35,14 @@ class GfsaHrController extends GetxController {
     if (employeeId.isEmpty || employeeId == 'null') return;
     isLoadingHome.value = true;
     try {
-      final remaining = await _client.getJson(
+      final remainingResponse = await _client.get(
         '/api/services/app/HREmployeeHelper/GetVacationsRemaining',
         query: {'empId': employeeId},
       );
+      final remaining = jsonDecode(remainingResponse.body);
       normalVacationRemaining.value = _resultText(remaining);
 
-      final used = await _client.postJson(
+      final usedResponse = await _client.post(
         '/api/services/app/HREmployeeHelper/CalculateUsedNormalVacationBalanceLessThanFive',
         query: {
           'employeeId': employeeId,
@@ -48,12 +50,14 @@ class GfsaHrController extends GetxController {
           'endDate': to.toUtc().toIso8601String(),
         },
       );
+      final used = jsonDecode(usedResponse.body);
       usedNormalVacation.value = _resultText(used);
 
-      final medical = await _client.getJson(
+      final medicalResponse = await _client.get(
         '/api/services/app/HREmployeeHelper/GetMedicalLeave_Count',
         query: {'empId': employeeId},
       );
+      final medical = jsonDecode(medicalResponse.body);
       medicalLeaveCount.value = _resultText(medical);
     } catch (error) {
       debugPrint('loadHomeBalances.error.$error');
@@ -64,12 +68,14 @@ class GfsaHrController extends GetxController {
 
   Future<void> loadVacationLookups() async {
     try {
-      final response = await _client
-          .getJson('/api/services/app/HRVacations/GetVacationLookups');
-      if (response == null) return;
-      _storage.write(gfsaVacationLookupsCacheStg, jsonEncode(response));
-      final result = response['result'] ?? response;
-      vacationTypes.assignAll(_parseLookups(response, key: 'types'));
+      final response = await _client.get(
+        '/api/services/app/HRVacations/GetVacationLookups',
+      );
+      final responseBody = jsonDecode(response.body);
+      if (responseBody == null) return;
+      _storage.write(gfsaVacationLookupsCacheStg, jsonEncode(responseBody));
+      final result = responseBody['result'] ?? responseBody;
+      vacationTypes.assignAll(_parseLookups(responseBody, key: 'types'));
       annualBalance.value = (result['annualBalance'] as num?)?.toInt() ?? 0;
       remainingShortVacationBalance.value =
           (result['remainingShortVacationBalance'] as num?)?.toInt() ?? 0;
@@ -81,12 +87,13 @@ class GfsaHrController extends GetxController {
 
   Future<void> loadDelegationUsers() async {
     try {
-      final response = await _client.postJson(
+      final response = await _client.post(
         '/api/services/app/OrganizationUnit/FindUsersSameOrganization',
         body: {'filter': ''},
       );
-      if (response == null) return;
-      final result = response['result'] ?? response;
+      final responseBody = jsonDecode(response.body);
+      if (responseBody == null) return;
+      final result = responseBody['result'] ?? responseBody;
       final items = result['items'] as List?;
       if (items != null) {
         delegationUsers.assignAll(items
@@ -108,7 +115,7 @@ class GfsaHrController extends GetxController {
     required DateTime eDate,
   }) async {
     try {
-      final response = await _client.postJson(
+      final response = await _client.post(
         '/api/services/app/HRVacations/CheckDelegatedEmployeeVacationIntersection',
         query: {
           'usrID': usrID.toString(),
@@ -116,9 +123,8 @@ class GfsaHrController extends GetxController {
           'eDate': DateFormat('MM/dd/yyyy').format(eDate),
         },
       );
-      // Usually these APIs return something in result if there is an intersection
-      // Or they throw error if blocked.
-      return response != null && response['success'] == true;
+      final responseBody = jsonDecode(response.body);
+      return responseBody != null && responseBody['success'] == true;
     } catch (e) {
       return false;
     }
@@ -135,7 +141,7 @@ class GfsaHrController extends GetxController {
   }) async {
     isSubmittingVacation.value = true;
     try {
-      final response = await _client.postJson(
+      final response = await _client.post(
         '/api/services/app/HRVacations/CreateOrEdit',
         body: {
           'employeeId': employeeId,
@@ -148,11 +154,12 @@ class GfsaHrController extends GetxController {
           'assignedto': assignedTo,
         },
       );
-      if (response != null && response['success'] == true) {
-        return parseGfsaExemptionCreatedId(response);
+      final responseBody = jsonDecode(response.body);
+      if (responseBody != null && responseBody['success'] == true) {
+        return parseGfsaExemptionCreatedId(responseBody);
       }
-      if (response != null && response['success'] == false) {
-        throw Exception(_extractErrorMessage(response));
+      if (responseBody != null && responseBody['success'] == false) {
+        throw Exception(_extractErrorMessage(responseBody));
       }
       return null;
     } catch (error) {
@@ -170,7 +177,7 @@ class GfsaHrController extends GetxController {
     required int oldStatusId,
   }) async {
     try {
-      final response = await _client.postJson(
+      final response = await _client.post(
         '/api/services/app/WorkFlow/OperateWorkflow',
         body: {
           'id': id.toString(),
@@ -187,11 +194,12 @@ class GfsaHrController extends GetxController {
           'chatMessages': '',
         },
       );
-      if (response != null && response['success'] == false) {
+      final responseBody = jsonDecode(response.body);
+      if (responseBody != null && responseBody['success'] == false) {
         debugPrint(
-            'operateVacationWorkflow failed: ${_extractErrorMessage(response)}');
+            'operateVacationWorkflow failed: ${_extractErrorMessage(responseBody)}');
       }
-      return response != null && response['success'] == true;
+      return responseBody != null && responseBody['success'] == true;
     } catch (e) {
       debugPrint('operateVacationWorkflow error: $e');
       return false;
@@ -206,7 +214,7 @@ class GfsaHrController extends GetxController {
     required DateTime endDate,
   }) async {
     try {
-      final res1 = await _client.postJson(
+      final res1Response = await _client.post(
         '/api/services/app/HRVacations/CheckHasVacationOrWeekendJoinRule',
         query: {
           'employeeId': employeeId,
@@ -215,11 +223,12 @@ class GfsaHrController extends GetxController {
           'vacationTypeId': vacationTypeId.toString(),
         },
       );
+      final res1 = jsonDecode(res1Response.body);
       if (res1 != null && res1['success'] == false) {
         return _extractErrorMessage(res1);
       }
 
-      final res2 = await _client.postJson(
+      final res2Response = await _client.post(
         '/api/services/app/HREmployeeHelper/Vacation_ValidateEmpAttedance',
         query: {
           'EmployeeCode': employeeCode,
@@ -227,6 +236,7 @@ class GfsaHrController extends GetxController {
           'toDate': endDate.toUtc().toIso8601String(),
         },
       );
+      final res2 = jsonDecode(res2Response.body);
       if (res2 != null && res2['success'] == false) {
         return _extractErrorMessage(res2);
       }
@@ -258,7 +268,7 @@ class GfsaHrController extends GetxController {
   }) async {
     isSubmittingVacation.value = true;
     try {
-      await _client.postJson(
+      await _client.post(
         '/api/services/app/HRVacations/CreateOrEdit',
         body: {
           'employeeId': employeeId,
@@ -287,7 +297,7 @@ class GfsaHrController extends GetxController {
     required String endTime,
   }) async {
     try {
-      final response = await _client.postJson(
+      final response = await _client.post(
         gfsaExemptionValidationPath,
         query: {
           'empcd': employeeCode,
@@ -297,8 +307,9 @@ class GfsaHrController extends GetxController {
           'Etime': endTime,
         },
       );
-      if (response != null && response['success'] == false) {
-        return _extractErrorMessage(response);
+      final responseBody = jsonDecode(response.body);
+      if (responseBody != null && responseBody['success'] == false) {
+        return _extractErrorMessage(responseBody);
       }
       return null;
     } catch (error) {
@@ -322,7 +333,7 @@ class GfsaHrController extends GetxController {
   }) async {
     isSubmittingExemption.value = true;
     try {
-      final response = await _client.postJson(
+      final response = await _client.post(
         gfsaExemptionSubmitPath,
         body: buildGfsaExemptionSubmitBody(
           requestorId: requestorId,
@@ -339,7 +350,8 @@ class GfsaHrController extends GetxController {
           assignedTo: assignedTo,
         ),
       );
-      final createdId = parseGfsaExemptionCreatedId(response);
+      final responseBody = jsonDecode(response.body);
+      final createdId = parseGfsaExemptionCreatedId(responseBody);
       if (createdId == null || createdId <= 0) {
         return const GfsaExemptionSubmitResult(
           errorMessage: 'Unable to create exemption request',
@@ -358,7 +370,7 @@ class GfsaHrController extends GetxController {
     required int orgUnitId,
     int natType = 2,
   }) async {
-    final response = await _client.postJson(
+    final response = await _client.post(
       gfsaExemptionDeductionCheckPath,
       query: buildGfsaExemptionDeductionCheckQuery(
         startDate: startDate,
@@ -366,7 +378,8 @@ class GfsaHrController extends GetxController {
         natType: natType,
       ),
     );
-    return parseGfsaExemptionDeductionCheckResult(response);
+    final responseBody = jsonDecode(response.body);
+    return parseGfsaExemptionDeductionCheckResult(responseBody);
   }
 
   Future<String?> operateExemptionWorkflow({
@@ -375,7 +388,7 @@ class GfsaHrController extends GetxController {
     required int subjectId,
   }) async {
     try {
-      await _client.postJson(
+      await _client.post(
         gfsaExemptionWorkflowOperatePath,
         body: buildGfsaExemptionWorkflowBody(
           requestId: requestId,
@@ -413,14 +426,15 @@ class GfsaHrController extends GetxController {
     }
 
     try {
-      final response = await _client.getJson(
+      final response = await _client.get(
         '/api/services/app/User/GetUser',
         query: {
           'id': resolvedUserId.toString(),
           'userId': resolvedUserId.toString(),
         },
       );
-      final result = response?['result'] ?? response?['Result'] ?? response;
+      final responseBody = jsonDecode(response.body);
+      final result = responseBody?['result'] ?? responseBody?['Result'] ?? responseBody;
       final items = result is Map ? result['items'] ?? result['Items'] : null;
       if (items is! List || items.isEmpty) {
         return false;
@@ -461,7 +475,6 @@ class GfsaHrController extends GetxController {
     } catch (error) {
       debugPrint('syncSelectedOrganizationContext.error.$error');
 
-      // Profile-based fallback: use cached branchId as org unit ID
       final branchIdRaw = _storage.read('branchId');
       final branchId = int.tryParse(branchIdRaw?.toString() ?? '');
       if (branchId != null && branchId > 0) {
@@ -499,342 +512,123 @@ class GfsaHrController extends GetxController {
     return fallback;
   }
 
-  int resolveSelectedRootUnitId({
-    int fallback = 0,
-    int defaultValue = 10037,
-  }) {
-    for (final key in const [
-      selectedOrganizationUnitRootIdStg,
-      'selectedorgnizationrootid',
-      'selectedRootUnitId',
-      'selectedBranchRootId',
-    ]) {
-      final rawValue = _storage.read(key);
-      final parsed = int.tryParse(rawValue?.toString().trim() ?? '');
-      if (parsed != null && parsed > 0) {
-        return parsed;
-      }
+  Future<VacationWorkflowInfo> resolveVacationWorkflowInfo({
+    required int fallbackId,
+  }) async {
+    try {
+      final userId = resolveCurrentGfsaUserId(fallback: fallbackId);
+      final response = await _client.get(
+        '/api/services/app/User/GetUser',
+        query: {
+          'id': userId.toString(),
+          'userId': userId.toString(),
+        },
+      );
+      final responseBody = jsonDecode(response.body);
+      final result = responseBody?['result'] ?? responseBody;
+      final assignedTo = (result?['assignedTo'] ?? result?['AssignedTo'] ?? userId) as int?;
+      final actionCode = (result?['actionCode'] ?? result?['ActionCode'] ?? 'APPROVE') as String?;
+      return VacationWorkflowInfo(
+        assignedTo: assignedTo ?? userId,
+        actionCode: actionCode ?? 'APPROVE',
+      );
+    } catch (_) {
+      return VacationWorkflowInfo(
+        assignedTo: fallbackId,
+        actionCode: 'APPROVE',
+      );
     }
-    if (fallback > 0) return fallback;
+  }
+
+  Future<int?> resolveExemptionAssignedTo({required int fallbackId}) async {
+    try {
+      final userId = resolveCurrentGfsaUserId(fallback: fallbackId);
+      final response = await _client.get(
+        '/api/services/app/User/GetUser',
+        query: {
+          'id': userId.toString(),
+          'userId': userId.toString(),
+        },
+      );
+      final responseBody = jsonDecode(response.body);
+      final result = responseBody?['result'] ?? responseBody;
+      final assignedTo = (result?['assignedTo'] ?? result?['AssignedTo'] ?? userId) as int?;
+      return assignedTo ?? userId;
+    } catch (_) {
+      return fallbackId;
+    }
+  }
+
+  int resolveSelectedRootUnitId({int fallback = 0, int defaultValue = 10037}) {
+    final rawValue = _storage.read(selectedOrganizationUnitRootIdStg);
+    final parsed = int.tryParse(rawValue?.toString().trim() ?? '');
+    if (parsed != null && parsed > 0) {
+      return parsed;
+    }
     return defaultValue;
   }
 
-  Future<int?> resolveExemptionAssignedTo({int? fallbackId}) async {
-    final roleId = resolveSelectedRoleId();
-    final String workflowCode;
-    if (roleId == 18 || roleId == 85) {
-      workflowCode = 'Vacation_request'; // Use the same code as vacation if special role
-    } else {
-      workflowCode = gfsaExemptionWorkflowCode;
-    }
-
-    try {
-      final response = await _client.postJson(
-        gfsaExemptionWorkflowDetailsPath,
-        body: {'code': workflowCode},
-      );
-
-      final payload = response?['result'] ?? response?['Result'] ?? response;
-      if (payload is Map) {
-        for (final source in [
-          payload['currentAvailableAthenticatedTransitions'],
-          payload['authorizedActionsForTheCurrentUser'],
-          payload['allActionsOfPage'],
-        ]) {
-          final resolved = _extractAssigneeId(source);
-          if (resolved != null && resolved > 0) {
-            return resolved;
-          }
-        }
-      }
-    } catch (e) {
-      debugPrint('resolveExemptionAssignedTo error: $e');
-    }
-
-    return fallbackId ?? 1217;
+  String _resultText(dynamic result) {
+    if (result == null) return '0';
+    return result.toString();
   }
 
-  Future<({int assignedTo, String actionCode})>
-      resolveVacationWorkflowInfo({int? fallbackId}) async {
-    try {
-      final response = await _client.postJson(
-        '/api/services/app/WorkFlow/CurrentPageDetailsByCode',
-        body: {'code': 'Vacation_request'},
-      );
-
-      final payload = response?['result'] ?? response?['Result'] ?? response;
-      if (payload is Map) {
-        for (final source in [
-          payload['currentAvailableAthenticatedTransitions'],
-          payload['authorizedActionsForTheCurrentUser'],
-          payload['allActionsOfPage'],
-        ]) {
-          final info =
-              _extractWorkflowInfo(source, preferredPrefix: 'VC_SendTo');
-          if (info != null) {
-            return info;
-          }
-        }
-      }
-    } catch (e) {
-      debugPrint('resolveVacationWorkflowInfo error: $e');
-    }
-
-    return (
-      assignedTo: fallbackId ?? 1217,
-      actionCode: 'VC_SendToDepartmentManager'
-    );
-  }
-
-  ({int assignedTo, String actionCode})? _extractWorkflowInfo(
-    dynamic source, {
-    String? preferredPrefix,
-  }) {
-    if (source is! List) return null;
-
-    final transitions = source.whereType<Map>().toList();
-    Map? selected;
-
-    if (preferredPrefix != null) {
-      selected = transitions.cast<Map?>().firstWhere(
-            (item) =>
-                item?['code']?.toString().startsWith(preferredPrefix) ?? false,
-            orElse: () => null,
-          );
-    }
-
-    selected ??= transitions.isNotEmpty ? transitions.first : null;
-    if (selected == null) return null;
-
-    final code = selected['code']?.toString();
-    if (code == null) return null;
-
-    int? userId;
-    // Try toUsers then informerUsers
-    for (final key in ['toUsers', 'informerUsers']) {
-      final usersMap = selected[key];
-      if (usersMap is Map) {
-        final users = usersMap['users'];
-        if (users is List && users.isNotEmpty) {
-          final first = users.first;
-          if (first is Map) {
-            userId = int.tryParse(first['id']?.toString() ?? '');
-            if (userId != null && userId > 0) break;
-          }
-        }
-      }
-    }
-
-    if (userId != null && userId > 0) {
-      return (assignedTo: userId, actionCode: code);
-    }
-
-    return null;
-  }
-
-  Future<int?> resolveVacationAssignedTo({int? fallbackId}) async {
-    final info = await resolveVacationWorkflowInfo(fallbackId: fallbackId);
-    return info.assignedTo;
-  }
-
-  void _loadCachedLookups() {
-    final cached = _storage.read(gfsaVacationLookupsCacheStg)?.toString();
-    if (cached == null || cached.isEmpty) return;
-    try {
-      vacationTypes.assignAll(_parseLookups(jsonDecode(cached), key: 'types'));
-    } catch (_) {}
-  }
-
-  List<GfsaLookupItem> _parseLookups(Object? source, {String? key}) {
-    if (key != null && source is Map) {
-      final data = source['result'] ?? source['Result'] ?? source;
-      if (data is Map) {
-        final list = data[key] ?? data[key.capitalizeFirst];
-        if (list is List) {
-          final locale = Get.locale?.languageCode;
-          return list
-              .whereType<Map>()
-              .map((item) => GfsaLookupItem.fromJson(
-                  Map<String, dynamic>.from(item),
-                  locale: locale))
-              .where((item) => item.id != null && item.name.isNotEmpty)
-              .toList();
-        }
-      }
-    }
-
-    final lists = <List<dynamic>>[];
-    _collectLists(source, lists);
-    final best = lists
-        .where(
-            (list) => list.whereType<Map>().any((item) => _idOf(item) != null))
-        .fold<List<dynamic>>(const [],
-            (current, next) => next.length > current.length ? next : current);
-
-    final locale = Get.locale?.languageCode;
-    return best
+  List<GfsaLookupItem> _parseLookups(Map<String, dynamic> responseBody, {required String key}) {
+    final items = responseBody[key] as List?;
+    if (items == null) return [];
+    return items
         .whereType<Map>()
-        .map((item) => GfsaLookupItem.fromJson(Map<String, dynamic>.from(item),
-            locale: locale))
-        .where((item) => item.id != null && item.name.isNotEmpty)
+        .map((e) => GfsaLookupItem(
+              id: int.tryParse(e['id']?.toString() ?? ''),
+              name: e['name']?.toString() ?? '',
+            ))
         .toList();
   }
 
-  void _collectLists(Object? source, List<List<dynamic>> lists) {
-    if (source is List) {
-      lists.add(source);
-      for (final item in source) {
-        _collectLists(item, lists);
+  Future<void> _loadCachedLookups() async {
+    final cached = _storage.read(gfsaVacationLookupsCacheStg)?.toString();
+    if (cached == null || cached.isEmpty) return;
+    try {
+      final decoded = jsonDecode(cached);
+      if (decoded is Map<String, dynamic>) {
+        final map = Map<String, dynamic>.from(decoded);
+        vacationTypes.assignAll(_parseLookups(map, key: 'types'));
       }
-    } else if (source is Map) {
-      for (final value in source.values) {
-        _collectLists(value, lists);
-      }
+    } catch (_) {
+      vacationTypes.clear();
     }
-  }
-
-  String _resultText(Map<String, dynamic>? response) {
-    if (response == null) return '--';
-    final value = response['result'] ??
-        response['Result'] ??
-        response['value'] ??
-        response['Value'];
-    if (value is Map) {
-      for (final item in value.values) {
-        if (item != null) return item.toString();
-      }
-      return '--';
-    }
-    return value?.toString() ?? '--';
   }
 
   String? _tokenClaimValue(String claim) {
     try {
-      final tokenValue = authToken;
-      if (tokenValue.isEmpty) {
-        return null;
-      }
-      final rawToken = tokenValue.toLowerCase().startsWith('bearer ')
-          ? tokenValue.substring(7).trim()
-          : tokenValue;
-      final parts = rawToken.split('.');
-      if (parts.length < 2) {
-        return null;
-      }
-      var payloadPart = parts[1];
-      // Normalize base64url padding
-      while (payloadPart.length % 4 != 0) {
-        payloadPart += '=';
-      }
-      final payload = utf8.decode(base64Url.decode(payloadPart));
-      final decoded = jsonDecode(payload);
-      if (decoded is Map) {
-        return decoded[claim]?.toString();
-      }
-    } catch (_) {}
-    return null;
-  }
-
-  int? _parsePositiveInt(Object? value) {
-    final parsed = int.tryParse(value?.toString().trim() ?? '');
-    if (parsed == null || parsed <= 0) {
+      final storedToken = stg.read(token)?.toString();
+      if (storedToken == null || storedToken.isEmpty) return null;
+      final parts = storedToken.split('.');
+      if (parts.length < 2) return null;
+      final payload = parts[1];
+      final normalized = base64Url.normalize(payload);
+      final decoded = utf8.decode(base64Url.decode(normalized));
+      final json = jsonDecode(decoded) as Map<String, dynamic>;
+      return json[claim]?.toString();
+    } catch (_) {
       return null;
     }
+  }
+
+  int? _parsePositiveInt(dynamic value) {
+    if (value == null) return null;
+    final parsed = int.tryParse(value.toString());
+    if (parsed == null || parsed <= 0) return null;
     return parsed;
   }
-
-  int? _idOf(Map item) {
-    return GfsaLookupItem._asInt(
-        item['id'] ?? item['Id'] ?? item['value'] ?? item['Value']);
-  }
-
-  int? _extractAssigneeId(dynamic source, {String? preferredCode}) {
-    if (source is! List) return null;
-
-    final transitions = source.whereType<Map>().toList();
-    final targetCode = preferredCode ?? gfsaExemptionWorkflowTransitionCode;
-
-    final preferred = transitions.cast<Map?>().firstWhere(
-          (item) => item?['code']?.toString() == targetCode,
-          orElse: () => null,
-        );
-
-    final ordered = [
-      if (preferred != null) preferred,
-      ...transitions.where((item) => item != preferred),
-    ];
-
-    for (final item in ordered) {
-      // 1. Try toUsers (Most common for assignedTo)
-      final toUsers = item['toUsers'];
-      if (toUsers is Map) {
-        final users = toUsers['users'];
-        if (users is List && users.isNotEmpty) {
-          final first = users.first;
-          if (first is Map) {
-            final id = int.tryParse(first['id']?.toString() ?? '');
-            if (id != null && id > 0) return id;
-          }
-        }
-      }
-
-      // 2. Try informerUsers (Fallback)
-      final informerUsers = item['informerUsers'];
-      if (informerUsers is Map) {
-        final users = informerUsers['users'];
-        if (users is List && users.isNotEmpty) {
-          final first = users.first;
-          if (first is Map) {
-            final id = int.tryParse(first['id']?.toString() ?? '');
-            if (id != null && id > 0) return id;
-          }
-        }
-      }
-    }
-
-    return null;
-  }
 }
 
-class GfsaExemptionSubmitResult {
-  const GfsaExemptionSubmitResult({
-    this.createdId,
-    this.errorMessage,
+class VacationWorkflowInfo {
+  final int assignedTo;
+  final String actionCode;
+
+  const VacationWorkflowInfo({
+    required this.assignedTo,
+    required this.actionCode,
   });
-
-  final int? createdId;
-  final String? errorMessage;
-
-  bool get isSuccess => createdId != null && createdId! > 0;
-}
-
-class GfsaLookupItem {
-  const GfsaLookupItem({required this.id, required this.name});
-
-  final int? id;
-  final String name;
-
-  factory GfsaLookupItem.fromJson(Map<String, dynamic> json, {String? locale}) {
-    final rawName = json['displayName'] ??
-        json['DisplayName'] ??
-        json['displayText'] ??
-        json['DisplayText'] ??
-        json['name'] ??
-        json['Name'] ??
-        json['arabicName'] ??
-        json['Arabic_Name'] ??
-        json['text'] ??
-        json['Text'] ??
-        '';
-
-    return GfsaLookupItem(
-      id: _asInt(json['id'] ?? json['Id'] ?? json['value'] ?? json['Value']),
-      name: localizedGfsaText(rawName, locale: locale),
-    );
-  }
-
-  static int? _asInt(Object? value) {
-    if (value is int) return value;
-    return int.tryParse(value?.toString() ?? '');
-  }
 }

@@ -116,7 +116,7 @@ class _BiometricsScreenState extends State<BiometricsScreen> {
       if (response.userId != null && response.userId! > 0) {
         await stg.write(gfsaUserIdStg, response.userId);
       }
-      await stg.write(erpUrl, GfsaSignInTokenAuthService.erpOrigin);
+      await stg.write(erpUrl, kErpBaseUrl);
       await initContainer();
       Get.offNamed(homeRoute);
     } catch (error) {

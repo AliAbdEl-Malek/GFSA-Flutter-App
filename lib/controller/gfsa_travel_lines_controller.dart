@@ -8,10 +8,10 @@ import '../Constants.dart';
 import '../model/gfsa_travel_detail.dart';
 import '../model/gfsa_travel_lines.dart';
 import 'gfsa_api_client.dart';
-import 'gfsa_api_urls.dart';
 import 'gfsa_session_guard.dart';
 import 'gfsa_users_controller.dart';
 import 'profile_controller.dart';
+
 
 class GfsaTravelLinesController extends GetxController {
   final ProfileController _profileController = Get.put(ProfileController());
@@ -22,8 +22,7 @@ class GfsaTravelLinesController extends GetxController {
   final RxString errorMessage = ''.obs;
   final RxInt statusCode = 0.obs;
   final RxInt totalCount = 0.obs;
-  final RxInt selectedYear =
-      (DateTime.now().year < 2026 ? 2026 : DateTime.now().year).obs;
+  final RxInt selectedYear = (DateTime.now().year < 2026 ? 2026 : DateTime.now().year).obs;
   final RxList<GfsaTravelRecord> records = <GfsaTravelRecord>[].obs;
 
   List<GfsaTravelRecord> get visibleRecords => records.where((record) {
@@ -41,6 +40,11 @@ class GfsaTravelLinesController extends GetxController {
     fetchTravelLines();
   }
 
+  @override
+  void onReady() {
+    super.onReady();
+  }
+
   Future<void> refreshTravelLines() {
     return fetchTravelLines(year: selectedYear.value);
   }
@@ -55,17 +59,14 @@ class GfsaTravelLinesController extends GetxController {
     isLoadingDetail.value = true;
     travelDetail.value = null;
     try {
-      final uri = buildGfsaApiUri(
-        gfsaTravelDetailPath,
+      final response = await _apiClient.get(
+        '/api/services/app/HRTrvTxs/GetHRTrvTxForEdit',
         query: {'id': id.toString()},
       );
-      final response = await _apiClient.getJson(
-        uri.path,
-        query: uri.queryParameters,
-      );
 
-      if (response != null && response['success'] == true) {
-        travelDetail.value = GfsaTravelDetail.fromJson(response['result']);
+      final responseBody = jsonDecode(response.body);
+      if (responseBody != null && responseBody['success'] == true) {
+        travelDetail.value = GfsaTravelDetail.fromJson(responseBody['result']);
       }
     } catch (e) {
       debugPrint('Error loading travel detail: $e');
@@ -130,17 +131,18 @@ class GfsaTravelLinesController extends GetxController {
         maxResultCount: 2000,
       );
 
-      final response = await _apiClient.getJson(
+      final response = await _apiClient.get(
         uri.path,
         query: uri.queryParameters,
       );
 
-      if (response == null || response['success'] == false) {
+      final responseBody = jsonDecode(response.body);
+      if (responseBody == null || responseBody['success'] == false) {
         errorMessage.value = 'Unable to load travel lines'.tr;
         return;
       }
 
-      final body = jsonEncode(response);
+      final body = jsonEncode(responseBody);
       records.assignAll(parseGfsaTravelLines(body));
       totalCount.value = parseGfsaTravelLinesTotalCount(body);
     } on GfsaSessionExpiredException {

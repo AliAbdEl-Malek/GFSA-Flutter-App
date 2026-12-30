@@ -76,10 +76,6 @@ String ?name2;
         if(list.isNotEmpty) {
           list.forEach((element ) {
             assignesModel.value.add(AssignesModel.fromJson(element));
-
-
-
-
           });}
 
 

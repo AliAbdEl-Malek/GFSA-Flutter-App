@@ -2,12 +2,13 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../Constants.dart';
 import '../model/gfsa_auth_response.dart';
 
 class GfsaSignInTokenAuthService {
   static const String authUrl =
-      'https://stg-erp.gfsa.gov.sa/api/TokenAuth/AuthenticateBySignInToken';
-  static const String erpOrigin = 'https://stg-erp.gfsa.gov.sa';
+      '$kErpBaseUrl/api/TokenAuth/AuthenticateBySignInToken';
+  static const String erpOrigin = kErpBaseUrl;
 
   const GfsaSignInTokenAuthService();
 

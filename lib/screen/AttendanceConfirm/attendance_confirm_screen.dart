@@ -3,13 +3,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import '../../Constants.dart';
-import '../../router/route_constants.dart';
 import 'package:timer_builder/timer_builder.dart';
-
 import '../../controller/attendance_data_controller.dart';
 import '../../controller/forceLocation_controller.dart';
 import '../../widget/customButton.dart';
-import '../attendance/attendance_preson.dart';
 
 ShowAttendanceConfirmScreen () {
   if(Get.isDialogOpen == null || Get.isDialogOpen == false) {

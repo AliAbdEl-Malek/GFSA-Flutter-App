@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../Constants.dart';
 import '../../../controller/gfsa_ads_controller.dart';
-import '../../../controller/gfsa_api_client.dart';
 import '../../../widget/appbar.dart';
 import '../../../widget/gfsa_bottom_nav_bar.dart';
 import '../../../widget/gfsa_chrome.dart';

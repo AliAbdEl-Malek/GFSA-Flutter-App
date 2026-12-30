@@ -1,18 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
-import 'package:intl/intl.dart';
-import 'package:loading_indicator/loading_indicator.dart';
 import '../../controller/attendance_controller.dart';
-import '../../controller/network/network_controller.dart';
-import 'attendance_info.dart';
-import '../homescreen/drawer.dart';
-import '../../widget/appbar.dart';
-import '../../widget/button_navigator_bar.dart';
-import '../../widget/circular_progress.dart';
-import '../../widget/no_%20internet.dart';
-import 'package:path/path.dart';
 import '../../Constants.dart';
 import 'package:get/get.dart';
 

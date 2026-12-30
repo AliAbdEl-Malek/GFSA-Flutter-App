@@ -2,8 +2,8 @@ import 'dart:convert';
 import '../Constants.dart';
 import 'gfsa_locale_utils.dart';
 
-const String gfsaErpOrigin = 'https://stg-erp.gfsa.gov.sa';
-const String gfsaErpApiHost = 'stg-erp.gfsa.gov.sa';
+const String gfsaErpOrigin = kErpBaseUrl;
+const String gfsaErpApiHost = kErpApiHost;
 const String gfsaTicketsListPath = '/api/services/app/ESS_Tickets/ListTickets';
 const String gfsaTicketsListAdminPath =
     '/api/services/app/ESS_Tickets/ListTicketsForAdmin';

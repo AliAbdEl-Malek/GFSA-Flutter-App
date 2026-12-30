@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
@@ -34,18 +35,18 @@ class GfsaEmployeeProfileController extends GetxController {
       }
 
       final results = await Future.wait([
-        _client.getJson(
+        _client.get(
           '/api/services/app/HREmployeeBasicData/GetHREmployeeBasicDataById',
           query: {'HREmployeeId': employeeId},
-        ),
-        _client.getJson(
+        ).then((response) => jsonDecode(response.body)),
+        _client.get(
           '/api/services/app/HREmployeeBasicData/GetAllJobPositionService',
           query: {'Filter': employeeId},
-        ),
-        _client.getJson(
+        ).then((response) => jsonDecode(response.body)),
+        _client.get(
           '/api/services/app/HREmployeeBasicData/GetAllBasicData',
           query: {'Filter': employeeId},
-        ),
+        ).then((response) => jsonDecode(response.body)),
       ]);
 
       data.value = _buildProfileData(

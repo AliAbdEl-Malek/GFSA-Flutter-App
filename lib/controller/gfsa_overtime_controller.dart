@@ -126,18 +126,19 @@ class GfsaOvertimeController extends GetxController {
       );
       debugPrint('GFSA overtime url: $uri');
 
-      final response = await _apiClient.getJson(
+      final response = await _apiClient.get(
         uri.path,
         query: uri.queryParameters,
       );
 
-      if (response == null || response['success'] == false) {
+      final responseBody = jsonDecode(response.body);
+      if (responseBody == null || responseBody['success'] == false) {
         errorMessage.value = 'Unable to load overtime'.tr;
         return;
       }
 
-      final parsedRecords = parseGfsaOvertimeLines(jsonEncode(response));
-      final parsedTotal = parseGfsaOvertimeTotalCount(jsonEncode(response));
+      final parsedRecords = parseGfsaOvertimeLines(jsonEncode(responseBody));
+      final parsedTotal = parseGfsaOvertimeTotalCount(jsonEncode(responseBody));
 
       totalCount.value = parsedTotal;
       if (refresh) {
@@ -165,14 +166,15 @@ class GfsaOvertimeController extends GetxController {
     isLoadingDetail.value = true;
     overtimeDetail.value = null;
     try {
-      final response = await _apiClient.getJson(
+      final response = await _apiClient.get(
         '/api/services/app/HROvertimeTxs/GetHROvertimeTxForEdit',
         query: {'id': id.toString()},
         logoutOnSessionExpired: false,
       );
 
-      if (response != null && response['success'] == true) {
-        overtimeDetail.value = GfsaOvertimeDetail.fromJson(response['result']);
+      final responseBody = jsonDecode(response.body);
+      if (responseBody != null && responseBody['success'] == true) {
+        overtimeDetail.value = GfsaOvertimeDetail.fromJson(responseBody['result']);
         return;
       }
       errorMessage.value = 'Unable to load overtime'.tr;
@@ -254,7 +256,7 @@ class GfsaOvertimeController extends GetxController {
     required String employeeNumber,
   }) async {
     try {
-      final response = await _apiClient.postJson(
+      final response = await _apiClient.post(
         '/api/services/app/HROvertimeTxs/CalculateEndDate',
         body: {
           'nDays': nDays,
@@ -263,8 +265,9 @@ class GfsaOvertimeController extends GetxController {
           'employeeNumber': employeeNumber,
         },
       );
-      if (response != null && response['success'] == true) {
-        return response['result']['eDate']?.toString();
+      final responseBody = jsonDecode(response.body);
+      if (responseBody != null && responseBody['success'] == true) {
+        return responseBody['result']['eDate']?.toString();
       }
     } catch (e) {
       debugPrint('calculateEndDate error: $e');
@@ -278,7 +281,7 @@ class GfsaOvertimeController extends GetxController {
     required String empId,
   }) async {
     try {
-      final response = await _apiClient.postJson(
+      final response = await _apiClient.post(
         '/api/services/app/HREmployeeHelper/CheckEmpHasOverTime',
         query: {
           'sdate': sdate,
@@ -287,8 +290,9 @@ class GfsaOvertimeController extends GetxController {
           'paytxlineId': '0',
         },
       );
-      if (response != null && response['success'] == true) {
-        return response['result']?.toString() == "0";
+      final responseBody = jsonDecode(response.body);
+      if (responseBody != null && responseBody['success'] == true) {
+        return responseBody['result']?.toString() == "0";
       }
     } catch (e) {
       debugPrint('checkHasOvertime error: $e');
@@ -309,7 +313,7 @@ class GfsaOvertimeController extends GetxController {
   }) async {
     isSubmitting.value = true;
     try {
-      final response = await _apiClient.postJson(
+      final response = await _apiClient.post(
         '/api/services/app/HROvertimeTxs/Create',
         body: {
           'organizationUnitId': organizationUnitId,
@@ -328,8 +332,9 @@ class GfsaOvertimeController extends GetxController {
         },
       );
 
-      if (response != null && response['success'] == true) {
-        return response['result'] as int?;
+      final responseBody = jsonDecode(response.body);
+      if (responseBody != null && responseBody['success'] == true) {
+        return responseBody['result'] as int?;
       }
     } catch (e) {
       debugPrint('createOvertime error: $e');
@@ -346,7 +351,7 @@ class GfsaOvertimeController extends GetxController {
     required int oldStatusId,
   }) async {
     try {
-      final response = await _apiClient.postJson(
+      final response = await _apiClient.post(
         '/api/services/app/WorkFlow/OperateWorkflow',
         body: {
           'id': id.toString(),
@@ -362,7 +367,8 @@ class GfsaOvertimeController extends GetxController {
           'chatMessages': '',
         },
       );
-      return response != null && response['success'] == true;
+      final responseBody = jsonDecode(response.body);
+      return responseBody != null && responseBody['success'] == true;
     } catch (e) {
       debugPrint('operateWorkflow error: $e');
     }
@@ -371,11 +377,12 @@ class GfsaOvertimeController extends GetxController {
 
   Future<void> loadCreateOvertimeLookups() async {
     try {
-      final response = await _apiClient.getJson(
+      final response = await _apiClient.get(
         '/api/services/app/HROvertimeTxs/GetHROvertimeTxForCreate',
       );
-      if (response != null && response['success'] == true) {
-        lookups.value = response['result'];
+      final responseBody = jsonDecode(response.body);
+      if (responseBody != null && responseBody['success'] == true) {
+        lookups.value = responseBody['result'];
       }
     } catch (e) {
       debugPrint('loadCreateOvertimeLookups error: $e');

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -50,11 +52,12 @@ class _GfsaExemptionViewScreenState extends State<GfsaExemptionViewScreen> {
       throw StateError('Missing request id');
     }
 
-    final response = await _client.getJson(
+    final response = await _client.get(
       '/api/services/app/AttendanceExemptions/GetAttendanceExemptionForView',
       query: {'id': '$requestId'},
     );
-    return _unwrapResult(response);
+    final body = jsonDecode(response.body) as Map<String, dynamic>?;
+    return _unwrapResult(body);
   }
 
   Future<void> _refresh() async {
@@ -496,7 +499,7 @@ class _DetailRow extends StatelessWidget {
                 value,
                 textAlign: TextAlign.end,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: valueColor ?? theme.textTheme.bodyLarge?.color,
+                  color: theme.textTheme.bodyLarge?.color,
                   fontWeight: FontWeight.w800,
                   fontSize: 17.sp,
                 ),

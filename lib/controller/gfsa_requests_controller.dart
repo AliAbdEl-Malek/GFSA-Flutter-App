@@ -1,10 +1,9 @@
+import 'dart:convert';
 import 'package:get/get.dart';
-
 import '../Constants.dart';
 import '../model/gfsa_employee_identity.dart';
 import '../model/gfsa_locale_utils.dart';
 import 'gfsa_api_client.dart';
-import 'gfsa_dashboard_controller.dart';
 import 'gfsa_session_guard.dart';
 import 'gfsa_users_controller.dart';
 import 'profile_controller.dart';
@@ -18,10 +17,10 @@ class GfsaRequestsController extends GetxController {
   final GfsaApiClient _client = GfsaApiClient();
   final ProfileController _profileController = Get.put(ProfileController());
   final GfsaUsersController _usersController = Get.put(GfsaUsersController());
-  final GfsaDashboardController _dashboardController =
-      Get.isRegistered<GfsaDashboardController>()
-          ? Get.find<GfsaDashboardController>()
-          : Get.put(GfsaDashboardController());
+  // final GfsaDashboardController _dashboardController =
+  //     Get.isRegistered<GfsaDashboardController>()
+  //         ? Get.find<GfsaDashboardController>()
+  //         : Get.put(GfsaDashboardController());
 
   final isLoading = false.obs;
   final errorMessage = ''.obs;
@@ -119,45 +118,45 @@ class GfsaRequestsController extends GetxController {
     return empId;
   }
 
-  String _dashboardEmployeeId() {
-    return normalizeGfsaEmployeeId(
-      _dashboardController.dashboard.value?.basicValueForKeys(
-        const ['employeeId'],
-      ),
-    );
-  }
+  // String _dashboardEmployeeId() {
+  //   return normalizeGfsaEmployeeId(
+  //     _dashboardController.dashboard.value?.basicValueForKeys(
+  //       const ['employeeId'],
+  //     ),
+  //   );
+  // }
 
   Future<List<GfsaRequestSummaryItem>> _loadOutgoingItems(
       String employeeId) async {
-    final response = await _client.getJson(
+    final response = await _client.get(
       '/api/services/app/HREmployeeHelper/GetHRMSOutgoingRequests',
       query: _query(employeeId: employeeId, pending: true),
     );
-    final pendingItems = _parseItems(response);
+    final pendingItems = _parseItems(jsonDecode(response.body));
     
     // Also try to load some non-pending items to show in accepted/refused tabs
-    final historyResponse = await _client.getJson(
+    final historyResponse = await _client.get(
       '/api/services/app/HREmployeeHelper/GetHRMSOutgoingRequests',
       query: _query(employeeId: employeeId, pending: false),
     );
-    final historyItems = _parseItems(historyResponse);
+    final historyItems = _parseItems(jsonDecode(historyResponse.body));
     
     return [...pendingItems, ...historyItems];
   }
 
   Future<List<GfsaRequestSummaryItem>> _loadIncomingItems(
       String employeeId) async {
-    final response = await _client.getJson(
+    final response = await _client.get(
       '/api/services/app/HREmployeeHelper/GetHRMSIncomingRequests',
       query: _query(employeeId: employeeId, pending: true),
     );
-    final pendingItems = _parseItems(response);
+    final pendingItems = _parseItems(jsonDecode(response.body));
 
-    final historyResponse = await _client.getJson(
+    final historyResponse = await _client.get(
       '/api/services/app/HREmployeeHelper/GetHRMSIncomingRequests',
       query: _query(employeeId: employeeId, pending: false),
     );
-    final historyItems = _parseItems(historyResponse);
+    final historyItems = _parseItems(jsonDecode(historyResponse.body));
 
     return [...pendingItems, ...historyItems];
   }

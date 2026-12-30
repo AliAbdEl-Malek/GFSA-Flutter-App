@@ -6,8 +6,8 @@ import 'gfsa_locale_utils.dart';
 import 'gfsa_employee_identity.dart';
 import 'gfsa_user_extension.dart';
 
-const String gfsaErpOrigin = 'https://stg-erp.gfsa.gov.sa';
-const String gfsaErpApiHost = 'stg-erp.gfsa.gov.sa';
+const String gfsaErpOrigin = kErpBaseUrl;
+const String gfsaErpApiHost = kErpApiHost;
 const String gfsaOvertimeListPath =
     '/api/services/app/HROvertimeTxsPayLines/GetEmployeeOvertimePayLines';
 

@@ -112,12 +112,13 @@ class _GfsaHomeScreenState extends State<GfsaHomeScreen>
       final employeeCode = stg.read(usernameStg)?.toString() ?? '';
       if (employeeCode.isEmpty) return;
 
-      final response = await GfsaApiClient().getJson(
+      final response = await GfsaApiClient().get(
         '/api/services/app/Adservices/GetActiveAdsForView',
         query: {'EmployeeCode': employeeCode},
       );
 
-      final result = response?['result'];
+      final payload = jsonDecode(response.body);
+      final result = payload is Map ? payload['result'] : null;
       List? items;
       if (result is List) {
         items = result;
@@ -615,6 +616,102 @@ class _FeaturedNewsCard extends StatelessWidget {
     final isNew = item.publishedDateTime != null &&
         DateTime.now().difference(item.publishedDateTime!).inDays <= 5;
 
+    // return GfsaSurface(
+    //   onTap: () => _showNewsDetails(context, item),
+    //   radius: 28.r,
+    //   padding: EdgeInsets.zero,
+    //   child: Column(
+    //     crossAxisAlignment: CrossAxisAlignment.stretch,
+    //     children: [
+    //       Expanded(
+    //         child: Stack(
+    //           fit: StackFit.expand,
+    //           children: [
+    //           ClipRRect(
+    //             borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
+    //             child: imageUrl.isEmpty
+    //                 ? const _FeaturedNewsImageFallback()
+    //                 : Image.network(
+    //                     imageUrl,
+    //                     width: double.infinity,
+    //                     fit: BoxFit.cover,
+    //                     loadingBuilder: (context, child, progress) {
+    //                       if (progress == null) {
+    //                         return child;
+    //                       }
+    //                       return const _FeaturedNewsImageFallback();
+    //                     },
+    //                     errorBuilder: (_, __, ___) =>
+    //                         const _FeaturedNewsImageFallback(),
+    //                   ),
+    //           ),
+    //           if (isNew)
+    //             PositionedDirectional(
+    //               top: 14.h,
+    //               end: 14.w,
+    //               child: Container(
+    //                 padding:
+    //                     EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+    //                 decoration: BoxDecoration(
+    //                   color: kColorsDeepPrimary.withValues(alpha: .85),
+    //                   borderRadius: BorderRadius.circular(12.r),
+    //                 ),
+    //                 child: Text(
+    //                   'new'.tr,
+    //                   style: TextStyle(
+    //                     color: Colors.white,
+    //                     fontSize: 13.sp,
+    //                     fontWeight: FontWeight.w900,
+    //                   ),
+    //                 ),
+    //               ),
+    //             ),
+    //           ],
+    //         ),
+    //       ),
+    //       SizedBox(height: 10.h),
+    //       Padding(
+    //         padding: EdgeInsets.fromLTRB(16.r, 0, 16.r, 10.r),
+    //         child: Column(
+    //           crossAxisAlignment: CrossAxisAlignment.start,
+    //           children: [
+    //             Text(
+    //               title,
+    //               maxLines: 2,
+    //               overflow: TextOverflow.ellipsis,
+    //               style: Theme.of(context).textTheme.titleMedium?.copyWith(
+    //                     color: Theme.of(context).brightness == Brightness.dark
+    //                         ? Colors.white
+    //                         : kColorsDeepPrimary,
+    //                     fontWeight: FontWeight.w900,
+    //                     fontSize: 16.sp,
+    //                     height: 1.15,
+    //                   ),
+    //             ),
+    //             if (dateLabel.isNotEmpty) ...[
+    //               SizedBox(height: 4.h),
+    //               Row(
+    //                 children: [
+    //                   Icon(Icons.calendar_month_rounded,
+    //                       size: 16.r,
+    //                       color: Theme.of(context).textTheme.bodySmall?.color),
+    //                   SizedBox(width: 6.w),
+    //                   Text(
+    //                     dateLabel,
+    //                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
+    //                           fontWeight: FontWeight.w800,
+    //                         ),
+    //                   ),
+    //                 ],
+    //               ),
+    //             ],
+    //           ],
+    //         ),
+    //       ),
+    //     ],
+    //   ),
+    // );
+
     return GfsaSurface(
       onTap: () => _showNewsDetails(context, item),
       radius: 28.r,
@@ -622,54 +719,58 @@ class _FeaturedNewsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Stack(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
-                child: imageUrl.isEmpty
-                    ? const _FeaturedNewsImageFallback()
-                    : Image.network(
-                        imageUrl,
-                        height: 170.h,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        loadingBuilder: (context, child, progress) {
-                          if (progress == null) {
-                            return child;
-                          }
-                          return const _FeaturedNewsImageFallback();
-                        },
-                        errorBuilder: (_, __, ___) =>
-                            const _FeaturedNewsImageFallback(),
+          Expanded(
+            flex: 6,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(28.r),
+                  ),
+                  child: imageUrl.isEmpty
+                      ? const _FeaturedNewsImageFallback()
+                      : Image.network(
+                    imageUrl,
+                    fit: BoxFit.cover,
+                    loadingBuilder: (context, child, progress) {
+                      if (progress == null) return child;
+                      return const _FeaturedNewsImageFallback();
+                    },
+                    errorBuilder: (_, __, ___) =>
+                    const _FeaturedNewsImageFallback(),
+                  ),
+                ),
+                if (isNew)
+                  PositionedDirectional(
+                    top: 14.h,
+                    end: 14.w,
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 10.w,
+                        vertical: 5.h,
                       ),
-              ),
-              if (isNew)
-                PositionedDirectional(
-                  top: 14.h,
-                  end: 14.w,
-                  child: Container(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
-                    decoration: BoxDecoration(
-                      color: kColorsDeepPrimary.withValues(alpha: .85),
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                    child: Text(
-                      'new'.tr,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w900,
+                      decoration: BoxDecoration(
+                        color: kColorsDeepPrimary.withValues(alpha: .85),
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                      child: Text(
+                        'new'.tr,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
-          SizedBox(height: 10.h),
           Padding(
-            padding: EdgeInsets.fromLTRB(16.r, 0, 16.r, 10.r),
+            padding: EdgeInsets.fromLTRB(16.r, 10.h, 16.r, 12.h),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
@@ -677,27 +778,33 @@ class _FeaturedNewsCard extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: Theme.of(context).brightness == Brightness.dark
-                            ? Colors.white
-                            : kColorsDeepPrimary,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 16.sp,
-                        height: 1.15,
-                      ),
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? Colors.white
+                        : kColorsDeepPrimary,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 16.sp,
+                    height: 1.15,
+                  ),
                 ),
                 if (dateLabel.isNotEmpty) ...[
                   SizedBox(height: 4.h),
                   Row(
                     children: [
-                      Icon(Icons.calendar_month_rounded,
-                          size: 16.r,
-                          color: Theme.of(context).textTheme.bodySmall?.color),
+                      Icon(
+                        Icons.calendar_month_rounded,
+                        size: 16.r,
+                        color: Theme.of(context).textTheme.bodySmall?.color,
+                      ),
                       SizedBox(width: 6.w),
-                      Text(
-                        dateLabel,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
+                      Expanded(
+                        child: Text(
+                          dateLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       ),
                     ],
                   ),

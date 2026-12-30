@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:async';
 import 'package:get/get.dart';
 
@@ -46,7 +47,7 @@ class GfsaOutgoingRequestsController extends GetxController {
         hrEmployeeId = _profileController.profile.value.empID ?? '';
       }
       
-      final response = await _apiClient.getJson(
+      final response = await _apiClient.get(
         '/api/services/app/HREmployeeHelper/GetHRMSOutgoingRequests',
         query: {
           'StatusIdFilter': '0',
@@ -57,8 +58,9 @@ class GfsaOutgoingRequestsController extends GetxController {
         },
       );
 
-      if (response != null) {
-        final parsed = GfsaOutgoingRequestsResponse.fromJson(response);
+      final responseBody = jsonDecode(response.body);
+      if (responseBody != null) {
+        final parsed = GfsaOutgoingRequestsResponse.fromJson(responseBody);
         if (parsed.success && parsed.result != null) {
           requests.assignAll(parsed.result!.allItems);
         } else {

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../Constants.dart';
 import 'gfsa_locale_utils.dart';
 
 const String gfsaTicketCategoryLookupPath =
@@ -11,7 +12,7 @@ const String gfsaTicketCreatePath =
 
 Uri buildGfsaTicketCategoryLookupUri({int categoryTypeId = 1}) {
   return Uri.https(
-    'stg-erp.gfsa.gov.sa',
+    kErpApiHost,
     gfsaTicketCategoryLookupPath,
     {'CategoryTypeId': '$categoryTypeId'},
   );
@@ -19,7 +20,7 @@ Uri buildGfsaTicketCategoryLookupUri({int categoryTypeId = 1}) {
 
 Uri buildGfsaTicketServicesLookupUri({required int typeId}) {
   return Uri.https(
-    'stg-erp.gfsa.gov.sa',
+    kErpApiHost,
     gfsaTicketServicesLookupPath,
     {'typeId': '$typeId'},
   );

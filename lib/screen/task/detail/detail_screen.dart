@@ -31,7 +31,7 @@ class DetailTaskScreen2 extends  GetWidget<TaskDetailController> {
   @override
   Widget build(BuildContext context) {
 
-    String languageCode = Localizations.localeOf(context).languageCode;
+    // String languageCode = Localizations.localeOf(context).languageCode;
     return Scaffold(key: _scaffoldKey,
       bottomNavigationBar: CustomBottomNavBar(selectedMenu: MenuState.home,),
       drawer: MainDrawer(),

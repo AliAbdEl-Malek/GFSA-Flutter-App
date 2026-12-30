@@ -1,12 +1,11 @@
 import 'dart:io';
+import 'package:Logix_app/Constants.dart';
+import 'package:Logix_app/controller/gfsa_api_client.dart';
+import 'package:Logix_app/controller/gfsa_sign_in_token_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
-import '../lib/Constants.dart';
-import '../lib/controller/gfsa_api_client.dart';
-import '../lib/controller/gfsa_sign_in_token_auth.dart';
-import '../lib/controller/login_controller.dart';
-import '../lib/main.dart';
+
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -30,9 +29,8 @@ void main() {
 
   group('Origin and URL Consistency', () {
     test('GfsaApiClient defaults to staging origin', () {
-      expect(GfsaApiClient.defaultBaseUrl, contains('stg-erp'));
-      expect(GfsaApiClient.defaultErpOrigin, contains('stg-erp'));
       expect(GfsaApiClient.baseUrl, contains('stg-erp'));
+      expect(GfsaApiClient.erpOrigin, contains('stg-erp'));
     });
 
     test('GfsaSignInTokenAuthService uses staging origin', () {

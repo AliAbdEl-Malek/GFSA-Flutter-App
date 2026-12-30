@@ -1369,12 +1369,11 @@ class _GfsaStaggeredEntrance extends StatelessWidget {
 
 class GfsaLoginController extends GetxController {
   static const String _gfsaAuthUrl =
-      'https://stg-erp.gfsa.gov.sa/api/TokenAuth/Authenticate';
+      '$kErpBaseUrl/api/TokenAuth/Authenticate';
   static const String _gfsaSendTwoFactorUrl =
-      'https://stg-erp.gfsa.gov.sa/api/TokenAuth/SendTwoFactorAuthCode';
-  static const String _gfsaErpUrl = 'https://stg-erp.gfsa.gov.sa';
+      '$kErpBaseUrl/api/TokenAuth/SendTwoFactorAuthCode';
   static const String _gfsaForgotPasswordUrl =
-      'https://stg-erp.gfsa.gov.sa/api/services/app/Account/SendPasswordResetCode';
+      '$kErpBaseUrl/api/services/app/Account/SendPasswordResetCode';
 
   final LocalAuthentication _localAuth = LocalAuthentication();
   final GfsaSignInTokenAuthService _signInTokenAuth =
@@ -1404,9 +1403,9 @@ class GfsaLoginController extends GetxController {
         'Connection': 'keep-alive',
         'Content-Type': 'application/json',
         'Expires': 'Sat, 01 Jan 2000 00:00:00 GMT',
-        'Origin': _gfsaErpUrl,
+        'Origin': kErpBaseUrl,
         'Pragma': 'no-cache',
-        'Referer': '$_gfsaErpUrl/',
+        'Referer': '$kErpBaseUrl/',
         'Sec-Fetch-Dest': 'empty',
         'Sec-Fetch-Mode': 'cors',
         'Sec-Fetch-Site': 'same-site',
@@ -1579,7 +1578,7 @@ class GfsaLoginController extends GetxController {
   Future<void> testConnection() async {
     try {
       final socket = await Socket.connect(
-        'stg-erp.gfsa.gov.sa',
+        kErpApiHost,
         80,
         timeout: const Duration(seconds: 10),
       );
@@ -1598,7 +1597,7 @@ class GfsaLoginController extends GetxController {
       print('Starting TLS handshake...');
 
       final socket = await SecureSocket.connect(
-        'stg-erp.gfsa.gov.sa',
+        kErpApiHost,
         443,
         timeout: const Duration(seconds: 15),
       );
@@ -1968,7 +1967,7 @@ class GfsaLoginController extends GetxController {
     }
     reloadSavedLoginState();
     await storeAuthToken(accessToken);
-    await stg.write(erpUrl, _gfsaErpUrl);
+    await stg.write(erpUrl, kErpBaseUrl);
     Get.offAllNamed(homeRoute);
   }
 

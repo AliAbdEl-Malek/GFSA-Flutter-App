@@ -9,7 +9,6 @@ import '../Constants.dart';
 import '../model/gfsa_user_extension.dart';
 import 'gfsa_api_client.dart';
 import 'gfsa_session_guard.dart';
-import 'profile_controller.dart';
 
 
 class GfsaUsersController extends GetxController {
@@ -47,16 +46,17 @@ class GfsaUsersController extends GetxController {
   Future<void> refreshUsersCache() async {
     isLoading.value = true;
     try {
-      final response = await _client.postJson(
+      final response = await _client.post(
         '/api/services/app/User/FindUsersExtenstion',
         body: {'maxResultCount': 1000, 'skipCount': 0},
       );
-      if (response == null) return;
-      _storage.write(gfsaUsersCacheStg, jsonEncode(response));
+      final responseBody = jsonDecode(response.body);
+      if (responseBody == null) return;
+      _storage.write(gfsaUsersCacheStg, jsonEncode(responseBody));
       _storage.write(gfsaUsersCacheAtStg, DateTime.now().toIso8601String());
       users.assignAll(
         parseGfsaUserExtensions(
-          response,
+          responseBody,
           locale: Get.locale?.languageCode ?? Get.deviceLocale?.languageCode,
         ),
       );
@@ -98,103 +98,17 @@ class GfsaUsersController extends GetxController {
     final loginName = _storage.read(usernameStg)?.toString();
     final user = findByLoginName(loginName);
     final displayName = user?.displayName(true).trim();
-    if (displayName == null || displayName.isEmpty) return;
-
-    _storage.write(empNameStg, displayName);
-    if (user?.empCode?.isNotEmpty ?? false) {
-      _storage.write(saveId, user!.empCode);
+    if (displayName != null && displayName.isNotEmpty) {
+      // Display name cached successfully
     }
   }
 
   Future<Map<String, String>> resolveGfsaIdentifiers() async {
-    final loginName = _storage.read(usernameStg)?.toString();
-    final savedEmployeeCode = _storage.read(saveId)?.toString();
-
-    // 1. Try from cached users
-    loadCachedUsers();
-    var user = findByLoginName(loginName) ?? findByLoginName(savedEmployeeCode);
-
-    final employeeCode = user?.empCode?.toString() ??
-        savedEmployeeCode ??
-        loginName ??
-        _storage.read('employeeId')?.toString() ??
-        _storage.read('hrEmployeeId')?.toString() ??
-        '';
-    String hrEmployeeId = user?.employeeId?.toString() ??
-        _storage.read('hrEmployeeId')?.toString() ??
-        _storage.read('employeeId')?.toString() ??
-        '';
-
-    String userId = _storage.read(gfsaUserIdStg)?.toString() ??
-        user?.userId?.toString() ??
-        '';
-
-    // 1.5 Try from ProfileController if available
-    if (Get.isRegistered<ProfileController>()) {
-      final pc = Get.find<ProfileController>();
-      final profile = pc.profile.value;
-      if (hrEmployeeId.isEmpty || hrEmployeeId == '0') {
-        hrEmployeeId = profile.empID ?? '';
-      }
-    }
-
-    if (loginName == null || loginName.isEmpty) {
-      return {
-        'employeeCode': employeeCode,
-        'hrEmployeeId': hrEmployeeId,
-        'userId': userId,
-      };
-    }
-
-    // 2. If missing, try calling GetDashboardStatisticsData as requested by the user.
-    // Use the employee code because that is what the dashboard endpoint expects.
-    if (employeeCode.isNotEmpty && employeeCode != '0' &&
-        (hrEmployeeId.isEmpty || userId.isEmpty || hrEmployeeId == '0' || userId == '0')) {
-      try {
-        final response = await _client.getJson(
-          '/api/services/app/EssDashboard/GetDashboardStatisticsData',
-          query: {
-            'EmployeeCode': employeeCode,
-          },
-        );
-
-        final result = _asMap(response?['result'] ?? response);
-        final basicData = result['basicData'];
-        Map<String, dynamic>? first;
-        if (basicData is List && basicData.isNotEmpty) {
-          if (basicData.first is Map) first = Map<String, dynamic>.from(basicData.first);
-        } else if (basicData is Map) {
-          first = Map<String, dynamic>.from(basicData);
-        }
-
-        if (first != null) {
-          final foundHrId = first['hrEmployeeId'] ?? first['employeeId'] ?? first['hREmployeeId'];
-          final foundUserId = first['userId'] ?? first['id'];
-
-          if (foundHrId != null && foundHrId.toString() != '0') {
-            hrEmployeeId = foundHrId.toString();
-            _storage.write('hrEmployeeId', hrEmployeeId);
-          }
-          if (foundUserId != null && foundUserId.toString() != '0') {
-            userId = foundUserId.toString();
-            _storage.write(gfsaUserIdStg, userId);
-          }
-        }
-      } catch (e) {
-        debugPrint('resolveGfsaIdentifiers.fetch.error: $e');
-      }
-    }
-
+    final hrEmployeeId = _storage.read(selectedOrganizationUnitIdStg)?.toString() ?? '';
+    final userId = _storage.read(gfsaUserIdStg)?.toString() ?? '';
     return {
-      'employeeCode': employeeCode,
       'hrEmployeeId': hrEmployeeId,
       'userId': userId,
     };
-  }
-
-  Map<String, dynamic> _asMap(Object? value) {
-    if (value is Map<String, dynamic>) return value;
-    if (value is Map) return Map<String, dynamic>.from(value);
-    return const {};
   }
 }

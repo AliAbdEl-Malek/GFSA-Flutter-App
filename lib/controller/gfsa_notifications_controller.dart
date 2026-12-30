@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:signalr_netcore/signalr_client.dart';
@@ -68,7 +69,7 @@ class GfsaNotificationsController extends GetxController {
     required int skip,
     required int max,
   }) async {
-    final response = await _client.getJson(
+    final response = await _client.get(
       '/api/services/app/Notification/GetUserNotifications',
       query: {
         'SkipCount': skip.toString(),
@@ -76,15 +77,16 @@ class GfsaNotificationsController extends GetxController {
       },
     );
     
-    if (response != null) {
-      return GfsaNotificationsResult.fromJson(response);
+    final responseBody = jsonDecode(response.body);
+    if (responseBody != null) {
+      return GfsaNotificationsResult.fromJson(responseBody);
     }
     return null;
   }
 
   Future<void> markAsRead(String notificationId) async {
     try {
-      await _client.postJson(
+      await _client.post(
         '/api/services/app/Notification/SetNotificationAsRead',
         body: {'id': notificationId},
       );
@@ -111,7 +113,7 @@ class GfsaNotificationsController extends GetxController {
 
   Future<void> markAllAsRead() async {
     try {
-      await _client.postJson(
+      await _client.post(
         '/api/services/app/Notification/SetAllNotificationsAsRead',
       );
       refreshNotifications();

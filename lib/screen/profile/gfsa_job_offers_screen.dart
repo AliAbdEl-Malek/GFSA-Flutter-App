@@ -259,7 +259,7 @@ class _JobOfferDocumentCard extends StatelessWidget {
     final isArabic = isGfsaArabicLocale(locale);
     final salaryFormat = NumberFormat('#,##0.00', 'en');
     final baseUrl =
-        GetStorage().read(erpUrl)?.toString() ?? 'https://stg-erp.gfsa.gov.sa';
+        GetStorage().read(erpUrl)?.toString() ?? kErpBaseUrl;
     final signatureUrl = item.signatureFileName != '-'
         ? '$baseUrl${item.signatureFileName}'
         : null;
