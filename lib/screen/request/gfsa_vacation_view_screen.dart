@@ -1,5 +1,6 @@
 // ignore_for_file: unused_element
 
+import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -51,11 +52,12 @@ class _GfsaVacationViewScreenState extends State<GfsaVacationViewScreen> {
       throw StateError('Missing vacation id');
     }
 
-    final response = await _client.getJson(
+    final response = await _client.get(
       '/api/services/app/HRVacations/GetEmployeeVacationById',
       query: {'VacationId': '$vacationId'},
     );
-    return _unwrapResult(response);
+    final body = jsonDecode(response.body) as Map<String, dynamic>?;
+    return _unwrapResult(body);
   }
 
   Future<void> _refresh() async {

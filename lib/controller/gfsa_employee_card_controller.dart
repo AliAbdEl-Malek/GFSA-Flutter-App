@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
@@ -28,13 +29,14 @@ class GfsaEmployeeCardController extends GetxController {
     isLoading.value = true;
     errorMessage.value = '';
     try {
-      final response = await _client.getJson(
+      final response = await _client.get(
         '/api/services/app/HrPrtlConnection/GetEmployeeCardReportData',
         query: {'empcode': empCode},
       );
 
-      if (response != null) {
-        final cardResponse = GfsaEmployeeCardResponse.fromJson(response);
+      final responseBody = jsonDecode(response.body);
+      if (responseBody != null) {
+        final cardResponse = GfsaEmployeeCardResponse.fromJson(responseBody);
         if (cardResponse.result?.succeeded == true) {
           employeeCardData.value = cardResponse.result?.data;
         } else {

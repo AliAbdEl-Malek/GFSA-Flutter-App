@@ -64,6 +64,15 @@ const Color kGfsaMint = Color(0xFFE8F4EE);
 const Color kGfsaMist = Color(0xFFF7FBF9);
 const Color kGfsaBorder = Color(0x1F005051);
 
+/// Single source of truth for the GFSA ERP base URL.
+/// Change this one value to move the whole app to another environment.
+// const String kErpBaseUrl = 'https://stg-erp.gfsa.gov.sa';
+const String kErpBaseUrl = 'https://erpappb.gfsa.gov.sa:433';
+
+/// Host part of [kErpBaseUrl], for code that builds URIs with `Uri.https`.
+// const String kErpApiHost = 'stg-erp.gfsa.gov.sa';
+const String kErpApiHost = 'https://erpappb.gfsa.gov.sa:433';
+
 //--------------------------------------------------------------
 const String Arabic = 'ar';
 const String biometrics = 'biometrics';
@@ -281,7 +290,7 @@ Map<String, String> buildAuthHeaders({
       ? rawAuthToken.substring(7).trim()
       : rawAuthToken;
 
-  final origin = stg.read(erpUrl)?.toString() ?? 'https://stg-erp.gfsa.gov.sa';
+  final origin = kErpBaseUrl;
 
   final headers = <String, String>{
     'Accept': 'application/json',

@@ -1,8 +1,14 @@
 import 'dart:convert';
+import 'package:Logix_app/Constants.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'gfsa_employee_identity.dart';
 import 'gfsa_user_extension.dart';
+
+const String gfsaErpOrigin = kErpBaseUrl;
+const String gfsaErpApiHost = kErpApiHost;
+const String gfsaTravelLinesPath =
+    '/api/services/app/HRTrvTxsLines/GetEmployeeTravelLines';
 
 int resolveGfsaTravelEmployeeId({
   String? profileEmpId,
@@ -16,6 +22,22 @@ int resolveGfsaTravelEmployeeId({
     users: users,
   );
   return int.tryParse(resolved) ?? 0;
+}
+
+Uri buildGfsaTravelLinesUri({
+  required int employeeId,
+  required int year,
+  String sorting = '',
+  int skipCount = 0,
+  int maxResultCount = 2000,
+}) {
+  return Uri.https(gfsaErpApiHost, gfsaTravelLinesPath, {
+    'EmployeeId': employeeId.toString(),
+    'Year': year.toString(),
+    'Sorting': sorting,
+    'SkipCount': skipCount.toString(),
+    'MaxResultCount': maxResultCount.toString(),
+  });
 }
 
 class GfsaTravelLine {

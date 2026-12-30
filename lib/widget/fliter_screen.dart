@@ -21,9 +21,6 @@ class FilterScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-
-
-    final isRtl = Localizations.localeOf(context).languageCode=='ar';
     return SingleChildScrollView(
       child: Padding(
         padding:  EdgeInsets.all(10.0.r),

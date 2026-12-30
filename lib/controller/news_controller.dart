@@ -144,9 +144,9 @@ class NewsController extends GetxController
             }
             final model = NewsItemModel.fromJson(fixed);
             if (model.imageUrl != null &&
-                model.imageUrl!.contains('stg-erp.gfsa.gov.sa')) {
-              model.imageUrl = model.imageUrl!.replaceFirst(
-                  'https://stg-erp.gfsa.gov.sa', 'https://ejadtest.gfsa.gov.sa');
+                model.imageUrl!.contains(kErpApiHost)) {
+              model.imageUrl = model.imageUrl!
+                  .replaceFirst(kErpBaseUrl, 'https://ejadtest.gfsa.gov.sa');
             }
             fetchedNews.add(model);
           }
@@ -186,7 +186,7 @@ class NewsController extends GetxController
     });
 
     try {
-      final response = await GfsaApiClient().getJson(
+      final response = await GfsaApiClient().get(
         '/api/services/app/Newses/GetAll',
         query: {
           'Filter': '',
@@ -200,7 +200,8 @@ class NewsController extends GetxController
         },
       );
 
-      final result = response?['result'];
+      final responseBody = jsonDecode(response.body);
+      final result = responseBody?['result'];
       List<dynamic> items = <dynamic>[];
       if (result is Map) {
         final raw = result['items'];
@@ -231,11 +232,10 @@ class NewsController extends GetxController
   }
 
   Map<String, dynamic> _unwrapNewsItem(Map<String, dynamic> item) {
-    final nested = item['news'];
-    if (nested is Map) {
-      return Map<String, dynamic>.from(nested);
+    final result = item['result'] ?? item['Result'] ?? item;
+    if (result is Map<String, dynamic>) {
+      return result;
     }
     return item;
   }
 }
-

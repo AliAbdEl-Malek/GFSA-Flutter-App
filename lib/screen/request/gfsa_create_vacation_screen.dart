@@ -1,3 +1,4 @@
+import 'package:Logix_app/model/gfsa_lookup_item.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -185,12 +186,12 @@ class _GfsaCreateVacationScreenState extends State<GfsaCreateVacationScreen> {
                                   validator: (value) =>
                                       value == null ? 'Required'.tr : null,
                                   decoration: InputDecoration(
-                                    labelText: 'Vacation type'.tr + ' *',
+                                    labelText: '${'Vacation type'.tr} *',
                                   ),
                                 ),
                                 SizedBox(height: 12.h),
                                 _DateTile(
-                                  label: 'Start date'.tr + ' *',
+                                  label: '${'Start date'.tr} *',
                                   value: _startDate,
                                   onTap: () async {
                                     final now = DateTime.now();
@@ -221,7 +222,7 @@ class _GfsaCreateVacationScreenState extends State<GfsaCreateVacationScreen> {
                                     return null;
                                   },
                                   decoration: InputDecoration(
-                                    labelText: 'Number of days'.tr + ' *',
+                                    labelText: '${'Number of days'.tr} *',
                                     suffixIcon: Column(
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
@@ -259,7 +260,7 @@ class _GfsaCreateVacationScreenState extends State<GfsaCreateVacationScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        'End date'.tr + ' *',
+                                        '${'End date'.tr} *',
                                         style: TextStyle(
                                           fontSize: 12.sp,
                                           color: Colors.grey[600],
@@ -304,7 +305,7 @@ class _GfsaCreateVacationScreenState extends State<GfsaCreateVacationScreen> {
                                     validator: (value) =>
                                         value == null ? 'Required'.tr : null,
                                     decoration: InputDecoration(
-                                      labelText: 'Delegated Employee'.tr + ' *',
+                                      labelText: '${'Delegated Employee'.tr} *',
                                     ),
                                   ),
                                 ],
@@ -314,7 +315,8 @@ class _GfsaCreateVacationScreenState extends State<GfsaCreateVacationScreen> {
                                   minLines: 3,
                                   maxLines: 5,
                                   decoration: InputDecoration(
-                                      labelText: 'Reasons for vacation'.tr + ' *'),
+                                      labelText: '${'Reasons for vacation'.tr} *',
+                                    ),
                                   validator: (value) => (value == null ||
                                           value.trim().isEmpty)
                                       ? 'Required'.tr

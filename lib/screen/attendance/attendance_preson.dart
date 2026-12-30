@@ -8,9 +8,7 @@ import '../../Constants.dart';
 import '../../controller/attendance_data_controller.dart';
 import '../../controller/forceLocation_controller.dart';
 import '../../controller/network/network_controller.dart';
-import '../../controller/notification_controller.dart';
 import '../../controller/profile_controller.dart';
-import '../../router/route_constants.dart';
 import 'widget/custom_attendance_card.dart';
 import '../homescreen/drawer.dart';
 import '../../widget/appbar.dart';
@@ -34,7 +32,7 @@ class _AttendancePersonState extends ResumableState<AttendancePerson> {
     final ForceLocationController forceLocationController = Get.find<ForceLocationController>();
 
   final CheckInterNet _networkController=Get.put(CheckInterNet(),);
-  final NotificationUnReadController _notificationUnReadController = Get.put(NotificationUnReadController());
+  // final NotificationUnReadController _notificationUnReadController = Get.put(NotificationUnReadController());
   final GlobalKey<ScaffoldState> _key = GlobalKey();
  @override
   void initState() {

@@ -38,7 +38,7 @@ class GfsaAdsController extends GetxController {
     });
 
     try {
-      final response = await _client.getJson(
+      final response = await _client.get(
         '/api/services/app/AdServiceHistories/GetAll',
         query: {
           'Filter': '',
@@ -49,7 +49,8 @@ class GfsaAdsController extends GetxController {
         },
       );
       
-      final parsed = _parseBanners(response);
+      final responseBody = jsonDecode(response.body);
+      final parsed = _parseBanners(responseBody);
       if (parsed.isEmpty) {
         // Fallback to homepage banners if API returns nothing
         final homepageBanners = await _loadHomepageBanners();
@@ -129,12 +130,13 @@ class GfsaAdsController extends GetxController {
         'adserviceId': adserviceId,
       };
 
-      final response = await _client.postJson(
+      final response = await _client.post(
         '/api/services/app/AdServiceHistories/CreateOrEdit',
         body: body,
       );
 
-      return response?['success'] == true || response?['result'] != null;
+      final responseBody = jsonDecode(response.body);
+      return responseBody['success'] == true || responseBody['result'] != null;
     } catch (error) {
       debugPrint('GFSA finish ad error: $error');
       return false;

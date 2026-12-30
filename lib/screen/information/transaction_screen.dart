@@ -255,7 +255,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
                                                                                     e.required!:false,)
                                                                                 : inputDate == e.dataTypeId
                                                                                     ? DatePickerFiled(
-                                                          autovalidateModeAlways: contransaction.autovalidateModeAlways,
+                                                          autoValidateModeAlways: contransaction.autovalidateModeAlways,
                                                                                         onChangeText: (value) {
                                                                                           map[e.dynamicAttributeId!] = value.toString();
                                                                                         },

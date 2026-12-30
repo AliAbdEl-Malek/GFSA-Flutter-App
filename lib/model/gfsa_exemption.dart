@@ -2,7 +2,9 @@ import 'dart:convert';
 
 import 'package:intl/intl.dart';
 
-const String gfsaErpApiHost = 'stg-erp.gfsa.gov.sa';
+import '../Constants.dart';
+
+const String gfsaErpApiHost = kErpApiHost;
 const String gfsaExemptionValidationPath =
     '/api/services/app/HREmployeeHelper/CheckEmpHasExemption';
 const String gfsaExemptionSubmitPath =

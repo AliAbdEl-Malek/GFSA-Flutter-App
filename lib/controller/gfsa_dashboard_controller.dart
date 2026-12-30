@@ -297,13 +297,14 @@ class GfsaDashboardController extends GetxController {
           query['EmployeeCode'] = employeeCode;
         }
 
-        return await _client.getJson(
+        final response = await _client.get(
           '/api/services/app/EssDashboard/GetDashboardStatisticsData',
           query: query,
           // We handle session expiration ourselves to attempt a token refresh
           logoutOnSessionExpired: false,
           timeout: _dashboardRequestTimeout,
         );
+        return jsonDecode(response.body) as Map<String, dynamic>?;
       } catch (error) {
         lastError = error;
 
@@ -356,7 +357,7 @@ class GfsaDashboardController extends GetxController {
         if (response.userId != null && response.userId! > 0) {
           await _storage.write(gfsaUserIdStg, response.userId);
         }
-        await _storage.write(erpUrl, GfsaSignInTokenAuthService.erpOrigin);
+        await _storage.write(erpUrl, kErpBaseUrl);
         await initContainer();
         return true;
       }

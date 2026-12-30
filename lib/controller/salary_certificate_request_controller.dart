@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -59,10 +60,11 @@ class SalaryCertificateRequestController extends GetxController {
     try {
       await _ensureProfile();
       _seedDefaults();
-      final response = await _client.getJson(
+      final response = await _client.get(
         '/api/services/app/SalaryCertificate/GetMyRequests',
       );
-      final items = _parseRequests(response);
+      final responseBody = jsonDecode(response.body);
+      final items = _parseRequests(responseBody);
       items.sort(
         (a, b) => (b.sortDate ?? DateTime.fromMillisecondsSinceEpoch(0))
             .compareTo(a.sortDate ?? DateTime.fromMillisecondsSinceEpoch(0)),
@@ -102,7 +104,7 @@ class SalaryCertificateRequestController extends GetxController {
 
     isSubmitting.value = true;
     try {
-      await _client.postJson(
+      final response = await _client.post(
         '/api/services/app/SalaryCertificate/CreateRequest',
         body: {
           'assignedto': assignedTo,
@@ -110,6 +112,8 @@ class SalaryCertificateRequestController extends GetxController {
           'statusId': statusId,
         },
       );
+      // final responseBody = jsonDecode(response.body);
+      // Success if response is not null and has no error
       await loadRequests(forceRefresh: true);
       return null;
     } catch (error) {
@@ -198,20 +202,28 @@ class SalaryCertificateRequestController extends GetxController {
     if (value is List) {
       items.addAll(value);
       for (final item in value) {
-        _collectListItems(item, items);
+        if (item is Map) {
+          _collectListItems(item, items);
+        }
       }
-      return;
-    }
-
-    if (value is Map) {
-      for (final entry in value.entries) {
-        final key = entry.key.toString().toLowerCase();
-        final isContainer = key == 'result' ||
-            key == 'items' ||
-            key == 'data' ||
-            key == 'values';
-        if (isContainer || entry.value is List || entry.value is Map) {
-          _collectListItems(entry.value, items);
+    } else if (value is Map) {
+      final keys = value.keys.toList();
+      for (final key in keys) {
+        if (key.toLowerCase().contains('list') ||
+            key.toLowerCase().contains('items') ||
+            key.toLowerCase().contains('results') ||
+            key.toLowerCase().contains('data')) {
+          final val = value[key];
+          if (val is List) {
+            items.addAll(val);
+            for (final item in val) {
+              if (item is Map) {
+                _collectListItems(item, items);
+              }
+            }
+          } else if (val is Map) {
+            _collectListItems(val, items);
+          }
         }
       }
     }

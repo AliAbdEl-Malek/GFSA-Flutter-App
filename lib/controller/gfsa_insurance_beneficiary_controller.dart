@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:get/get.dart';
 
 import '../Constants.dart';
@@ -34,15 +36,16 @@ class GfsaInsuranceBeneficiaryController extends GetxController {
         return;
       }
 
-      final response = await _client.getJson(
+      final response = await _client.get(
         '/api/services/app/InsuranceBenefeciary/GetHRInsuranceBenefeciaryById',
         query: {
           'HRBenefeciaryId': code,
         },
       );
 
+      final responseBody = jsonDecode(response.body);
       beneficiaries.assignAll(
-        GfsaInsuranceBeneficiary.fromResponse(response),
+        GfsaInsuranceBeneficiary.fromResponse(responseBody),
       );
     } catch (_) {
       beneficiaries.clear();

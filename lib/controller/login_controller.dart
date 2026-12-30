@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:http/http.dart' as http;
 import 'package:loading_indicator/loading_indicator.dart';
 import 'package:local_auth/local_auth.dart';
 
@@ -21,13 +20,10 @@ import '../model/gfsa_auth_response.dart';
 import '../model/login_model.dart';
 import '../router/route_constants.dart';
 import '../widget/dailog_widget.dart';
+import '../controller/gfsa_api_client.dart';
 
 class LoginController extends GetxController {
-  static const String _gfsaAuthUrl =
-      'https://stg-erp.gfsa.gov.sa/api/TokenAuth/Authenticate';
-  static const String _gfsaSendTwoFactorUrl =
-      'https://stg-erp.gfsa.gov.sa/api/TokenAuth/SendTwoFactorAuthCode';
-  static const String _gfsaErpUrl = 'https://stg-erp.gfsa.gov.sa';
+  final GfsaApiClient _apiClient = GfsaApiClient();
 
   final LocalAuthentication _localAuth = LocalAuthentication();
   final GfsaSignInTokenAuthService _signInTokenAuth =
@@ -52,106 +48,6 @@ class LoginController extends GetxController {
     super.onInit();
   }
 
-  @override
-  void onReady() {
-    super.onReady();
-    Get.find<CheckInterNet>();
-  }
-
-  RxBool isForgotPasswordActive = false.obs;
-
-  Future GetIsForgotPasswordActive() async {
-    var memberMap = {
-      'memberId': GetStorage().read(memberId) == null
-          ? ''
-          : GetStorage().read(memberId).toString(),
-    };
-    var bodyJson = jsonEncode(memberMap);
-    print("GetIsForgotPasswordActive");
-    try {
-      var response = await http.post(
-          Uri.parse(ApiUrls.urlBase + urlPostIsForgotPasswordActive),
-          headers: {"Content-Type": "application/json"},
-          body: bodyJson);
-      print(
-          "isForgotPasswordActive.statusCode.${response.statusCode.toString()}");
-      if (response.statusCode == 200) {
-        var responseBody = jsonDecode(response.body);
-        isForgotPasswordActive.value = responseBody["isActive"] == 1;
-      } else if (response.statusCode == 400) {
-        isForgotPasswordActive.value = false;
-      }
-    } catch (ex) {
-      print("isForgotPasswordActive.error." + ex.toString());
-      isForgotPasswordActive.value = false;
-    }
-  }
-
-  Map<String, String> get _gfsaHeaders => {
-        '.AspNetCore.Culture': 'ar',
-        'Accept': 'application/json',
-        'Accept-Language': 'ar',
-        'Content-Type': 'application/json',
-        'X-Requested-With': 'XMLHttpRequest',
-        'User-Agent':
-            'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5.2 Safari/605.1.15',
-        'Referer': '$_gfsaErpUrl/',
-        'Cookie': 'Abp.Localization.CultureName=ar',
-      };
-
-  dynamic _gfsaOtpValue(String? code) {
-    if (code == null || code.isEmpty) {
-      return null;
-    }
-    return int.tryParse(code) ?? code;
-  }
-
-  Map<String, dynamic> _gfsaLoginBody({
-    required String userName,
-    required String password,
-    String? twoFactorVerificationCode,
-    String? twoFactorRememberClientToken,
-  }) {
-    return {
-      'userNameOrEmailAddress': userName,
-      'password': password,
-      'rememberClient': isBiometricLoginEnabled,
-      if (twoFactorVerificationCode != null &&
-          twoFactorVerificationCode.isNotEmpty)
-        'twoFactorVerificationCode': _gfsaOtpValue(twoFactorVerificationCode),
-      'twoFactorRememberClientToken': twoFactorRememberClientToken,
-      'singleSignIn': false,
-      'returnUrl': null,
-    };
-  }
-
-  Map<String, dynamic>? _decodeResponseMap(http.Response response) {
-    if (response.body.trim().isEmpty) {
-      return null;
-    }
-    final decoded = jsonDecode(response.body);
-    if (decoded is Map<String, dynamic>) {
-      return decoded;
-    }
-    if (decoded is Map) {
-      return Map<String, dynamic>.from(decoded);
-    }
-    return null;
-  }
-
-  String _authServiceMessage(http.Response response) {
-    if (response.statusCode >= 500) {
-      return 'Login service is temporarily unavailable'.tr;
-    }
-    return 'Please enter the correct data'.tr;
-  }
-
-  bool get hasBiometricsEnabled => isBiometricLoginEnabled;
-
-  bool get _hasSavedFingerprintLogin {
-    return hasSavedBiometricLoginData;
-  }
-
   void reloadSavedLoginState() {
     final savedUserName = stg.read(usernameStg)?.toString().trim() ?? '';
     final savedPassword = stg.read(passwordStg)?.toString() ?? '';
@@ -163,87 +59,33 @@ class LoginController extends GetxController {
         savedPassword.isNotEmpty) {
       passwordTextController.text = savedPassword;
     }
-    canUseFingerprintLogin.value = _hasSavedFingerprintLogin;
+    canUseFingerprintLogin.value = stg.read(signInTokenStg) != null;
   }
 
-  Future<bool> _askToEnableBiometricsAfterLogin() async {
-    if (hasBiometricsEnabled) {
-      return true;
-    }
-
-    try {
-      if (!await _hasDeviceBiometrics()) {
-        return false;
-      }
-    } on PlatformException {
-      return false;
-    }
-
-    final shouldEnable = await Get.dialog<bool>(
-          AlertDialog(
-            title: Text('Enable biometrics after login'.tr),
-            content: Text(
-              'Would you like to enable biometrics for future sign-ins?'.tr,
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Get.back<bool>(result: false),
-                child: Text('Not now'.tr),
-              ),
-              FilledButton(
-                onPressed: () => Get.back<bool>(result: true),
-                child: Text('Enable now'.tr),
-              ),
-            ],
-          ),
-          barrierDismissible: false,
-        ) ??
-        false;
-
-    if (shouldEnable) {
-      final authenticated = await _authenticateWithFingerprint();
-      if (!authenticated) {
-        return false;
-      }
-      await stg.write(biometrics, true);
-    }
-
-    return shouldEnable;
+  @override
+  void onReady() {
+    super.onReady();
+    Get.find<CheckInterNet>();
   }
 
-  Future<bool> _authenticateWithFingerprint() async {
-    try {
-      if (!await _hasDeviceBiometrics()) {
-        GetSnackMsg(
-                msg:
-                    'Fingerprint authentication is not available on this device'
-                        .tr,
-                bgClr: kColorsDanger,
-                txClr: kColorsBackground)
-            .showTxt();
-        return false;
-      }
+  RxBool isForgotPasswordActive = false.obs;
 
-      return await _localAuth.authenticate(
-        localizedReason: 'Use your fingerprint to sign in'.tr,
+  Future<void> getIsForgotPasswordActive() async {
+    try {
+      final response = await _apiClient.post(
+        'api/TokenAuth/SendTwoFactorAuthCode',
+        body: {'memberId': GetStorage().read(memberId)},
       );
-    } on PlatformException catch (error) {
-      GetSnackMsg(
-              msg: error.message ?? 'Fingerprint authentication failed'.tr,
-              bgClr: kColorsDanger,
-              txClr: kColorsBackground)
-          .showTxt();
-      return false;
+      final body = jsonDecode(response.body);
+      if (body != null && body['isActive'] == 1) {
+        isForgotPasswordActive.value = true;
+      } else {
+        isForgotPasswordActive.value = false;
+      }
+    } catch (ex) {
+      print("isForgotPasswordActive.error: ${ex.toString()}");
+      isForgotPasswordActive.value = false;
     }
-  }
-
-  Future<bool> _hasDeviceBiometrics() async {
-    final isSupported = await _localAuth.isDeviceSupported();
-    if (!isSupported) {
-      return false;
-    }
-    final availableBiometrics = await _localAuth.getAvailableBiometrics();
-    return availableBiometrics.isNotEmpty;
   }
 
   Future<void> loginWithFingerprint() async {
@@ -301,25 +143,26 @@ class LoginController extends GetxController {
     String? twoFactorVerificationCode,
     String? twoFactorRememberClientToken,
   }) async {
-    final response = await http
-        .post(
-          Uri.parse(_gfsaAuthUrl),
-          headers: _gfsaHeaders,
-          body: jsonEncode(_gfsaLoginBody(
-            userName: userName,
-            password: password,
-            twoFactorVerificationCode: twoFactorVerificationCode,
-            twoFactorRememberClientToken: twoFactorRememberClientToken,
-          )),
-        )
-        .timeout(const Duration(seconds: 25));
+    final response = await _apiClient.post(
+      'api/TokenAuth/Authenticate',
+      body: {
+        'userNameOrEmailAddress': userName,
+        'password': password,
+        'rememberClient': isBiometricLoginEnabled,
+        if (twoFactorVerificationCode != null && twoFactorVerificationCode.isNotEmpty)
+          'twoFactorVerificationCode': int.tryParse(twoFactorVerificationCode) ?? twoFactorVerificationCode,
+        'twoFactorRememberClientToken': twoFactorRememberClientToken,
+        'singleSignIn': false,
+        'returnUrl': null,
+      },
+    );
 
     print('GFSA auth status: ${response.statusCode}');
     print('GFSA auth body: ${response.body}');
 
     GfsaAuthResponse? gfsaResponse;
     try {
-      final responseBody = _decodeResponseMap(response);
+      final responseBody = jsonDecode(response.body);
       if (responseBody != null) {
         gfsaResponse = GfsaAuthResponse.fromJson(responseBody);
       }
@@ -329,7 +172,7 @@ class LoginController extends GetxController {
 
     if (gfsaResponse == null) {
       GetSnackMsg(
-        msg: _authServiceMessage(response),
+        msg: 'Please enter the correct data'.tr,
         bgClr: kColorsDanger,
         txClr: kColorsBackground,
       ).showTxt();
@@ -338,12 +181,12 @@ class LoginController extends GetxController {
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
       print(
-          'GFSA auth parsed: requiresOtp=${gfsaResponse.requiresTwoFactorVerification}, providers=${gfsaResponse.twoFactorAuthProviders.join(',')}, hasToken=${gfsaResponse.hasToken}');
+          "GFSA auth parsed: requiresOtp=${gfsaResponse!.requiresTwoFactorVerification}, providers=${gfsaResponse.twoFactorAuthProviders.join(',')}, hasToken=${gfsaResponse.hasToken}");
       return gfsaResponse;
     }
 
     GetSnackMsg(
-      msg: (gfsaResponse.errorMessage ?? 'Please enter the correct data').tr,
+      msg: 'Please enter the correct data'.tr,
       bgClr: kColorsDanger,
       txClr: kColorsBackground,
     ).showTxt();
@@ -365,16 +208,13 @@ class LoginController extends GetxController {
       return false;
     }
 
-    final sendResponse = await http
-        .post(
-          Uri.parse(_gfsaSendTwoFactorUrl),
-          headers: _gfsaHeaders,
-          body: jsonEncode({
-            'userId': userId,
-            'provider': provider,
-          }),
-        )
-        .timeout(const Duration(seconds: 25));
+    final sendResponse = await _apiClient.post(
+      'api/TokenAuth/SendTwoFactorAuthCode',
+      body: {
+        'userId': userId,
+        'provider': provider,
+      },
+    );
 
     print('GFSA send OTP status: ${sendResponse.statusCode}');
     print('GFSA send OTP body: ${sendResponse.body}');
@@ -601,8 +441,9 @@ class LoginController extends GetxController {
     bool askToEnableBiometrics = true,
     bool routeThroughBiometricsWhenEnabled = true,
   }) async {
+    final isBiometrics = isBiometricLoginEnabled;
     final biometricsWereEnabled =
-        routeThroughBiometricsWhenEnabled && hasBiometricsEnabled;
+        routeThroughBiometricsWhenEnabled && isBiometrics;
     if (askToEnableBiometrics) {
       await _askToEnableBiometricsAfterLogin();
     }
@@ -616,7 +457,7 @@ class LoginController extends GetxController {
     }
     reloadSavedLoginState();
     await storeAuthToken(accessToken);
-    await stg.write(erpUrl, _gfsaErpUrl);
+    await stg.write(erpUrl, kErpBaseUrl);
     if (userId != null && userId > 0) {
       await stg.write(gfsaUserIdStg, userId);
     }
@@ -639,7 +480,7 @@ class LoginController extends GetxController {
       String? pass,
       String? memberID,
       bool show = true}) async {
-    print("apiLogin :$_gfsaAuthUrl");
+    print("apiLogin :");
     final loginUserName = userName ?? userTextController.text.trim();
     final loginPassword = pass ?? passwordTextController.text;
     print("username:'$loginUserName'");
@@ -658,7 +499,7 @@ class LoginController extends GetxController {
           return;
         }
 
-        if (response.requiresTwoFactorVerification) {
+        if (response!.requiresTwoFactorVerification) {
           final sent = await _sendGfsaTwoFactorCode(response);
           if (!sent) {
             await _closeLoadingDialog();
@@ -710,7 +551,7 @@ class LoginController extends GetxController {
         } else {
           await _closeLoadingDialog();
           GetSnackMsg(
-            msg: (response.errorMessage ?? 'Please enter the correct data').tr,
+            msg: 'Please enter the correct data'.tr,
             bgClr: kColorsDanger,
             txClr: kColorsBackground,
           ).showTxt();
@@ -721,7 +562,7 @@ class LoginController extends GetxController {
           await clearAuthToken();
           Get.offAllNamed(loginRoute);
         }
-        print("apiLogin.error.$error");
+        print("apiLogin.error: ${error.toString()}");
         GetSnackMsg(
                 msg: error.toString(),
                 bgClr: kColorsDanger,
@@ -794,5 +635,85 @@ class LoginController extends GetxController {
   @override
   void onClose() {
     super.onClose();
+  }
+
+  Future<bool> _hasDeviceBiometrics() async {
+    final isSupported = await _localAuth.isDeviceSupported();
+    if (!isSupported) {
+      return false;
+    }
+    final availableBiometrics = await _localAuth.getAvailableBiometrics();
+    return availableBiometrics.isNotEmpty;
+  }
+
+  Future<bool> _authenticateWithFingerprint() async {
+    try {
+      if (!await _hasDeviceBiometrics()) {
+        GetSnackMsg(
+                msg:
+                    'Fingerprint authentication is not available on this device'
+                        .tr,
+                bgClr: kColorsDanger,
+                txClr: kColorsBackground)
+            .showTxt();
+        return false;
+      }
+
+      return await _localAuth.authenticate(
+        localizedReason: 'Use your fingerprint to sign in'.tr,
+      );
+    } on PlatformException catch (error) {
+      GetSnackMsg(
+              msg: error.message ?? 'Fingerprint authentication failed'.tr,
+              bgClr: kColorsDanger,
+              txClr: kColorsBackground)
+          .showTxt();
+      return false;
+    }
+  }
+
+  Future<bool> _askToEnableBiometricsAfterLogin() async {
+    if (isBiometricLoginEnabled) {
+      return true;
+    }
+
+    try {
+      if (!await _hasDeviceBiometrics()) {
+        return false;
+      }
+    } on PlatformException {
+      return false;
+    }
+
+    final shouldEnable = await Get.dialog<bool>(
+          AlertDialog(
+            title: Text('Enable biometrics after login'.tr),
+            content: Text(
+              'Would you like to enable biometrics for future sign-ins?'.tr,
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Get.back<bool>(result: false),
+                child: Text('Not now'.tr),
+              ),
+              FilledButton(
+                onPressed: () => Get.back<bool>(result: true),
+                child: Text('Enable now'.tr),
+              ),
+            ],
+          ),
+          barrierDismissible: false,
+        ) ??
+        false;
+
+    if (shouldEnable) {
+      final authenticated = await _authenticateWithFingerprint();
+      if (!authenticated) {
+        return false;
+      }
+      await stg.write(biometrics, true);
+    }
+
+    return shouldEnable;
   }
 }

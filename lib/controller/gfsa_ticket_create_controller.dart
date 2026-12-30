@@ -63,13 +63,14 @@ class GfsaTicketCreateController extends GetxController {
     errorMessage.value = '';
     try {
       await _ensureProfile();
-      final response = await _client.getJson(
+      final response = await _client.get(
         gfsaTicketCategoryLookupPath,
         query: {'CategoryTypeId': '1'},
       );
+      final responseBody = jsonDecode(response.body);
       categories.assignAll(
         parseGfsaTicketLookupItems(
-          _wrapLookupResponse(response),
+          jsonEncode(responseBody),
           locale: Get.locale?.languageCode ?? Get.deviceLocale?.languageCode,
         ),
       );
@@ -90,13 +91,14 @@ class GfsaTicketCreateController extends GetxController {
     isLoadingServices.value = true;
     serviceErrorMessage.value = '';
     try {
-      final response = await _client.getJson(
+      final response = await _client.get(
         gfsaTicketServicesLookupPath,
         query: {'typeId': '$categoryId'},
       );
+      final responseBody = jsonDecode(response.body);
       services.assignAll(
         parseGfsaTicketLookupItems(
-          _wrapLookupResponse(response),
+          jsonEncode(responseBody),
           locale: Get.locale?.languageCode ?? Get.deviceLocale?.languageCode,
         ),
       );
@@ -132,7 +134,7 @@ class GfsaTicketCreateController extends GetxController {
     }
 
     final requestedFrom = int.tryParse(requestedFromController.text.trim()) ??
-        _resolveSelectedOrganizationUnitId();
+        (_resolveSelectedOrganizationUnitId() ?? _defaultRequestedTo);
     final requestedTo =
         int.tryParse(requestedToController.text.trim()) ?? _defaultRequestedTo;
     final creatorUnitId =
@@ -155,7 +157,7 @@ class GfsaTicketCreateController extends GetxController {
 
     isSubmitting.value = true;
     try {
-      final response = await _client.postJson(
+      final response = await _client.post(
         gfsaTicketCreatePath,
         body: buildGfsaTicketCreateBody(
           ticketNumber: ticketNumber,
@@ -170,8 +172,9 @@ class GfsaTicketCreateController extends GetxController {
           itServiceId: itServiceId,
         ),
       );
+      final responseBody = jsonDecode(response.body);
       final successText =
-          parseGfsaTicketCreateResultText(response) ?? 'Submit Request Success';
+          parseGfsaTicketCreateResultText(responseBody) ?? 'Submit Request Success';
       await Get.dialog(
         CustomSuccessDialog2(
           checked: true,
@@ -215,7 +218,7 @@ class GfsaTicketCreateController extends GetxController {
 
   void _seedProfileFields() {
     final selectedOrganizationUnitId = _resolveSelectedOrganizationUnitId();
-    if (selectedOrganizationUnitId > 0) {
+    if (selectedOrganizationUnitId != null && selectedOrganizationUnitId > 0) {
       final orgUnit = selectedOrganizationUnitId.toString();
       requestedFromController.text = orgUnit;
       creatorUnitController.text = orgUnit;
@@ -230,24 +233,9 @@ class GfsaTicketCreateController extends GetxController {
         (DateTime.now().millisecondsSinceEpoch ~/ 1000).toString();
   }
 
-  String _wrapLookupResponse(Map<String, dynamic>? response) {
-    if (response == null) {
-      return '{"result": []}';
-    }
-    if (response.containsKey('result') || response.containsKey('Result')) {
-      return jsonEncode(response);
-    }
-    return jsonEncode({'result': response});
-  }
-
-  int _resolveSelectedOrganizationUnitId() {
-    final profile = _profileController.profile.value;
-    final rawValue = _storage.read('selectedOrganizationUnitId');
-    final parsed = int.tryParse(rawValue?.toString().trim() ?? '');
-    if (parsed != null && parsed > 0) {
-      return parsed;
-    }
-
-    return profile.branchID ?? 0;
+  int? _resolveSelectedOrganizationUnitId() {
+    final value = _storage.read('selectedOrganizationUnitId');
+    if (value == null) return null;
+    return int.tryParse(value.toString());
   }
 }

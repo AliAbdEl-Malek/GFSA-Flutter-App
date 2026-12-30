@@ -92,7 +92,7 @@ class ForgotPasswordController extends GetxController {
       isNewPasswordValid.value = false;
       return;
     }
-    final regExp = RegExp(r'^[\w-]+(\.[\w-]+)*@[\w-]+(\.[\w-]+)+$');
+    // final regExp = RegExp(r'^[\w-]+(\.[\w-]+)*@[\w-]+(\.[\w-]+)+$');
     if(!RegExp("(?=.*[A-Z])").hasMatch(password)){
       newPasswordValidError.value +=  'one upper case character'.tr;
       isNewPasswordValid.value = false;
@@ -175,8 +175,8 @@ class ForgotPasswordController extends GetxController {
             "Content-Type": "application/json"
           },
           body: bodyJson).catchError((onError){
-            GetSnackMsg(msg: 'No internet connection'.tr,bgClr:kColorsDanger ,txClr:kColorsBackground ).showTxt();
-            return null;
+           return GetSnackMsg(msg: 'No internet connection'.tr,bgClr:kColorsDanger ,txClr:kColorsBackground ).showTxt();
+            // return null;
           });
       if(response.statusCode==200){
         isUsernameCorrect.value = true;

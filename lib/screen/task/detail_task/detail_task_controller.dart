@@ -8,7 +8,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:get/get.dart' as gets;
-import 'package:get_storage/get_storage.dart';
 import 'package:loading_indicator/loading_indicator.dart';
 import 'package:http/http.dart' as http;
 import '../detail/type_decument.dart';
@@ -104,7 +103,7 @@ class TaskDetailController extends GetxController
     file.clear();
     final formKey = GlobalKey<FormState>();
     dropDownFile = null;
-    String languageCode = Localizations.localeOf(context).languageCode;
+    // String languageCode = Localizations.localeOf(context).languageCode;
     Get.bottomSheet(
       Container(
         decoration: BoxDecoration(

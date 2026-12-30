@@ -2,25 +2,13 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-
 import '../Constants.dart';
 import 'gfsa_session_guard.dart';
 
 class GfsaApiClient {
-  static const String defaultBaseUrl = 'https://stg-erp.gfsa.gov.sa';
-  static const String defaultErpOrigin = 'https://stg-erp.gfsa.gov.sa';
+  static String get baseUrl => kErpBaseUrl;
 
-  static String get baseUrl {
-    final stored = stg.read(erpUrl)?.toString();
-    if (stored != null && stored.isNotEmpty) {
-      if (stored.contains('stg-erp')) return 'https://stg-erp.gfsa.gov.sa';
-      if (stored.contains('erp.gfsa')) return 'https://erp.gfsa.gov.sa';
-      return stored.endsWith('/') ? stored.substring(0, stored.length - 1) : stored;
-    }
-    return defaultBaseUrl;
-  }
-
-  static String get erpOrigin => baseUrl;
+  static String get erpOrigin => kErpBaseUrl;
 
   Map<String, String> buildHeaders({bool isPost = false}) {
     final authHeaders = buildAuthHeaders();
@@ -58,7 +46,7 @@ class GfsaApiClient {
     return headers;
   }
 
-  Future<Map<String, dynamic>?> postJson(
+  Future<http.Response> post(
     String path, {
     Map<String, dynamic>? body,
     Map<String, String>? query,
@@ -76,14 +64,14 @@ class GfsaApiClient {
           body: body == null ? null : jsonEncode(body),
         )
         .timeout(timeout);
-    return _decodeMap(
-      response,
-      logoutOnSessionExpired: logoutOnSessionExpired,
-      serviceName: path,
-    );
+
+    await _handleSessionExpired(response, logoutOnSessionExpired, path);
+    _validateStatusCode(response);
+
+    return response;
   }
 
-  Future<Map<String, dynamic>?> getJson(
+  Future<http.Response> get(
     String path, {
     Map<String, String>? query,
     bool logoutOnSessionExpired = true,
@@ -96,22 +84,67 @@ class GfsaApiClient {
     final response = await http
         .get(_uri(path, query), headers: buildHeaders(isPost: false))
         .timeout(timeout);
-    return _decodeMap(
-      response,
-      logoutOnSessionExpired: logoutOnSessionExpired,
-      serviceName: path,
-    );
+
+    await _handleSessionExpired(response, logoutOnSessionExpired, path);
+    _validateStatusCode(response);
+
+    return response;
+  }
+
+  Future<http.Response> put(
+    String path, {
+    Map<String, dynamic>? body,
+    Map<String, String>? query,
+    bool logoutOnSessionExpired = true,
+    Duration timeout = const Duration(seconds: 35),
+  }) async {
+    if (await GfsaSessionGuard.logoutIfIdleExpired()) {
+      throw const GfsaSessionExpiredException();
+    }
+    touchAuthSessionUsage();
+    final response = await http
+        .put(
+          _uri(path, query),
+          headers: buildHeaders(isPost: true),
+          body: body == null ? null : jsonEncode(body),
+        )
+        .timeout(timeout);
+
+    await _handleSessionExpired(response, logoutOnSessionExpired, path);
+    _validateStatusCode(response);
+
+    return response;
+  }
+
+  Future<http.Response> delete(
+    String path, {
+    Map<String, String>? query,
+    bool logoutOnSessionExpired = true,
+    Duration timeout = const Duration(seconds: 35),
+  }) async {
+    if (await GfsaSessionGuard.logoutIfIdleExpired()) {
+      throw const GfsaSessionExpiredException();
+    }
+    touchAuthSessionUsage();
+    final response = await http
+        .delete(
+          _uri(path, query),
+          headers: buildHeaders(isPost: false),
+        )
+        .timeout(timeout);
+
+    await _handleSessionExpired(response, logoutOnSessionExpired, path);
+    _validateStatusCode(response);
+
+    return response;
   }
 
   Uri _uri(String path, Map<String, String>? query) {
     return Uri.parse('$baseUrl$path').replace(queryParameters: query);
   }
 
-  Future<Map<String, dynamic>?> _decodeMap(
-    http.Response response, {
-    required bool logoutOnSessionExpired,
-    required String serviceName,
-  }) async {
+  Future<void> _handleSessionExpired(
+      http.Response response, bool logoutOnSessionExpired, String serviceName) async {
     if (isGfsaSessionExpired(
       statusCode: response.statusCode,
       body: response.body,
@@ -121,42 +154,12 @@ class GfsaApiClient {
       }
       throw const GfsaSessionExpiredException();
     }
+  }
 
+  void _validateStatusCode(http.Response response) {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw GfsaApiException(response.statusCode, response.body);
     }
-    final contentType = response.headers['content-type'] ?? '';
-    final text = response.body.trim();
-    if (text.isEmpty) {
-      return null;
-    }
-    if (!contentType.contains('json') && (text.startsWith('<!') || text.startsWith('<html'))) {
-      throw GfsaApiException(response.statusCode, 'Server returned HTML instead of JSON');
-    }
-    final decoded = jsonDecode(text);
-    if (decoded is Map<String, dynamic>) {
-      if (isGfsaSessionExpired(body: decoded)) {
-        if (logoutOnSessionExpired) {
-          await GfsaSessionGuard.logout(serviceName: serviceName);
-        }
-        throw const GfsaSessionExpiredException();
-      }
-      GfsaSessionGuard.resetWarnings();
-      return decoded;
-    }
-    if (decoded is Map) {
-      final map = Map<String, dynamic>.from(decoded);
-      if (isGfsaSessionExpired(body: map)) {
-        if (logoutOnSessionExpired) {
-          await GfsaSessionGuard.logout(serviceName: serviceName);
-        }
-        throw const GfsaSessionExpiredException();
-      }
-      GfsaSessionGuard.resetWarnings();
-      return map;
-    }
-    GfsaSessionGuard.resetWarnings();
-    return {'result': decoded};
   }
 }
 

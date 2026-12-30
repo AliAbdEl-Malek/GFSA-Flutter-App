@@ -5,7 +5,6 @@ import 'package:intl/intl.dart';
 import '../../Constants.dart';
 import '../../controller/gfsa_notifications_controller.dart';
 import '../../model/gfsa_notification.dart';
-import '../../widget/gfsa_chrome.dart';
 
 class GfsaNotificationsScreen extends StatelessWidget {
   const GfsaNotificationsScreen({super.key});

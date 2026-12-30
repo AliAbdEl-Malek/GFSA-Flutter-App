@@ -35,7 +35,7 @@ class _GfsaServicesDashboardScreenState
       0,
       (sum, section) => sum + section.items.length,
     );
-    final isArabic = Localizations.localeOf(context).languageCode == Arabic;
+    // final isArabic = Localizations.localeOf(context).languageCode == Arabic;
 
     return Scaffold(
       backgroundColor: kColorsDeepBackground,

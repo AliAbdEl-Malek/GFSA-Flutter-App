@@ -3,8 +3,8 @@ import 'package:intl/intl.dart';
 import '../Constants.dart';
 import 'gfsa_locale_utils.dart';
 
-const String gfsaErpOrigin = 'https://erp.gfsa.gov.sa';
-const String gfsaErpApiHost = 'stg-erp.gfsa.gov.sa';
+const String gfsaErpOrigin = kErpBaseUrl;
+const String gfsaErpApiHost = kErpApiHost;
 const String gfsaMonthlyAttendancePath =
     '/api/services/app/HREmployeeHelper/GetAttendanceMonthlyByEmpId';
 

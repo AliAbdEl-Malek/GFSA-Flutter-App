@@ -54,7 +54,7 @@ class MyApplicationController extends GetxController{
       return  myApplicationList.value;}
     }).catchError((onError)async{
       //  print(onError.toString());
-      retryFuture(await apiGetMyApplication(),2000);
+      return retryFuture(await apiGetMyApplication(),2000);
 
     });
 

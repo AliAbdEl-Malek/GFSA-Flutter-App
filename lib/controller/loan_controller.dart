@@ -46,7 +46,7 @@ class LoanController extends GetxController{
         return  loanList.value;}
     }).catchError((onError) async{
       //  print(onError.toString());
-      retryFuture(await _apiGetLoan(),2000);
+      return retryFuture(await _apiGetLoan(),2000);
 
     });
 

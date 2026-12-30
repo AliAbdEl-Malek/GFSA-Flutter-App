@@ -10,7 +10,6 @@ import '../../controller/notify_settings_controller.dart';
 import '../../Constants.dart';
 import '../../controller/network/network_controller.dart';
 import '../../controller/profile_controller.dart';
-import '../../controller/switch_controller.dart';
 import '../../widget/animated_custom_dialog.dart';
 import '../../widget/appbar.dart';
 import '../../widget/button_navigator_bar.dart';
@@ -36,16 +35,16 @@ class SettingsScreenState extends State<SettingsScreen> {
     super.initState();
     // Get.put(SwitchController(), tag: 'switch1');
   }
-  final ProfileController _profileController = gets.Get.put(ProfileController());
+  // final ProfileController _profileController = gets.Get.put(ProfileController());
   final _formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
-    List<Map<String, dynamic>> dataMap = [{
-      "Notify_Type" : 1,
-      "Notify_Status":0
-    },{},{},{},];
-    String languageCode = Localizations.localeOf(context).languageCode;
+    // List<Map<String, dynamic>> dataMap = [{
+    //   "Notify_Type" : 1,
+    //   "Notify_Status":0
+    // },{},{},{},];
+    // String languageCode = Localizations.localeOf(context).languageCode;
     return Scaffold(
         backgroundColor: kColorsDeepBackground,
         appBar: CusAppBar(

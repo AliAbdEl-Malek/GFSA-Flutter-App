@@ -12,7 +12,7 @@ addFile(BuildContext context) {
 
   final formKey = GlobalKey<FormState>();
 
-  String languageCode = Localizations.localeOf(context).languageCode;
+  // String languageCode = Localizations.localeOf(context).languageCode;
   Get.bottomSheet(
     Container(
       decoration: BoxDecoration(color: kColorsBackground,

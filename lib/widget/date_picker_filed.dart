@@ -3,12 +3,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../Constants.dart';
-
 import 'package:syncfusion_flutter_core/theme.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:syncfusion_flutter_core/core.dart';
+
 class DatePickerFiled extends StatefulWidget {
-   DatePickerFiled({
+  DatePickerFiled({
     Key? key,
     this.textEditingController,
     this.labelText = "",
@@ -38,7 +38,7 @@ class DatePickerFiled extends StatefulWidget {
     this.fillColor,
     this.border,
     this.BorderSideColor,
-    this.autovalidateModeAlways=false,
+    this.autoValidateModeAlways = false,
     this.textAlign,
     this.readOnly = true,
     this.isHijri = true, // Add this boolean to toggle between calendars
@@ -74,7 +74,7 @@ class DatePickerFiled extends StatefulWidget {
   final ValueChanged<String>? onChangeText;
   final TextInputAction textInputAction;
   final TextInputType keyboardType;
-  bool autovalidateModeAlways;
+  final bool autoValidateModeAlways;
   final FormFieldValidator<String>? validatorError;
 
   @override
@@ -83,24 +83,26 @@ class DatePickerFiled extends StatefulWidget {
 
 class _DatePickerFiledState extends State<DatePickerFiled> {
   DateTime? selectedGregorianDate;
-  HijriDatePickerController _hijriDatePickerController = HijriDatePickerController();
+  HijriDatePickerController _hijriDatePickerController =
+      HijriDatePickerController();
 
-
-TextEditingController formattedDate = TextEditingController();
+  TextEditingController formattedDate = TextEditingController();
   Future<void> _selectDate(BuildContext context) async {
-
-
     final String? stringValue = stg.read(calendarStg);
-    final int? type = int.tryParse(stringValue ?? '1', );
+    final int? type = int.tryParse(
+      stringValue ?? '1',
+    );
 
     await showDialog(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
           content: Container(
-           width: double.maxFinite,
+            width: double.maxFinite,
             height: .5.sh,
-            child: type==2 ? _buildHijriDatePicker() : _buildGregorianDatePicker(),
+            child: type == 2
+                ? _buildHijriDatePicker()
+                : _buildGregorianDatePicker(),
           ),
         );
       },
@@ -108,45 +110,35 @@ TextEditingController formattedDate = TextEditingController();
 
     if (formattedDate.text.isNotEmpty && widget.textEditingController != null) {
       widget.textEditingController?.text = formattedDate.text;
-
     }
   }
 
   Widget _buildGregorianDatePicker() {
     return SfDateRangePickerTheme(
-      data: SfDateRangePickerThemeData(
-
-      ),
+      data: SfDateRangePickerThemeData(),
       child: SfDateRangePicker(
         cancelText: "Cancel".tr,
-
         confirmText: "OK".tr,
-
-
-
         view: DateRangePickerView.month,
-        monthViewSettings:  DateRangePickerMonthViewSettings(
-
+        monthViewSettings: DateRangePickerMonthViewSettings(
           showTrailingAndLeadingDates: true,
           dayFormat: 'EEEEE',
-
-
         ),
         initialSelectedDate: selectedGregorianDate ?? DateTime.now(),
         minDate: DateTime(1900),
         maxDate: DateTime(2100),
         showActionButtons: true,
-        onSubmit: ( value) {
+        onSubmit: (value) {
           if (value is DateTime) {
-        setState(() {
-            selectedGregorianDate = value;
-            formattedDate.text = DateFormat('yyyy/MM/dd').format(selectedGregorianDate!);
-            // widget.textEditingController?.text = formattedDate;
-            widget.onChangeText!.call(formattedDate.text);
-            Navigator.pop(context);
-            //Navigator.pop(context);
-        }
-        );
+            setState(() {
+              selectedGregorianDate = value;
+              formattedDate.text =
+                  DateFormat('yyyy/MM/dd').format(selectedGregorianDate!);
+              // widget.textEditingController?.text = formattedDate;
+              widget.onChangeText!.call(formattedDate.text);
+              Navigator.pop(context);
+              //Navigator.pop(context);
+            });
           }
         },
         onCancel: () {
@@ -156,16 +148,10 @@ TextEditingController formattedDate = TextEditingController();
     );
   }
 
-  Widget _buildHijriDatePicker( ) {
-
+  Widget _buildHijriDatePicker() {
     return SfHijriDateRangePicker(
-
-      monthViewSettings:  HijriDatePickerMonthViewSettings(
-
-
+      monthViewSettings: HijriDatePickerMonthViewSettings(
         dayFormat: 'EEEEE',
-
-
       ),
       cancelText: "Cancel".tr,
 
@@ -174,31 +160,30 @@ TextEditingController formattedDate = TextEditingController();
       controller: _hijriDatePickerController,
       view: HijriDatePickerView.month,
       selectionMode: DateRangePickerSelectionMode.single,
-      initialSelectedDate: _hijriDatePickerController.selectedDate??HijriDateTime.now(),
+      initialSelectedDate:
+          _hijriDatePickerController.selectedDate ?? HijriDateTime.now(),
       minDate: HijriDateTime(1356, 1, 1), // Example of min Hijri date
       maxDate: HijriDateTime(1500, 12, 30), // Example of max Hijri date
       showActionButtons: true,
-      onSubmit: ( value) {
+      onSubmit: (value) {
         if (value is HijriDateTime) {
-             setState(()
-     {
-
-
+          setState(() {
             _hijriDatePickerController.selectedDate = value;
-             formattedDate.text = '${value.year.toString().padLeft(4, '0')}/${value.month.toString().padLeft(2, '0')}/${value.day.toString().padLeft(2, '0')}';
-           // widget.textEditingController?.text = formattedDate;
+            formattedDate.text =
+                '${value.year.toString().padLeft(4, '0')}/${value.month.toString().padLeft(2, '0')}/${value.day.toString().padLeft(2, '0')}';
+            // widget.textEditingController?.text = formattedDate;
             widget.onChangeText!.call(formattedDate.text);
 
-          Navigator.pop(context);
-
-
-     }
-
-             );}}, onCancel: () {Navigator.pop(context);
+            Navigator.pop(context);
+          });
+        }
+      },
+      onCancel: () {
+        Navigator.pop(context);
       },
     );
   }
-  final GlobalKey<FormFieldState<String>> _textFieldKey = GlobalKey<FormFieldState<String>>();
+  // final GlobalKey<FormFieldState<String>> _textFieldKey = GlobalKey<FormFieldState<String>>();
 
   @override
   Widget build(BuildContext context) {
@@ -206,29 +191,28 @@ TextEditingController formattedDate = TextEditingController();
       onTap: () => _selectDate(context),
       child: Padding(
         padding: EdgeInsets.symmetric(
-            vertical: widget.paddingVertical, horizontal: widget.paddingHorizontal),
+            vertical: widget.paddingVertical,
+            horizontal: widget.paddingHorizontal),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             widget.text == null
                 ? SizedBox()
                 : Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2.0),
-              child: Text(
-                widget.text.toString(),
-                style: widget.styleText ??
-                    Theme.of(context)
-                        .textTheme
-                        .displayMedium
-                        ?.copyWith(color: Colors.black),
-              ),
-            ),
+                    padding: const EdgeInsets.symmetric(vertical: 2.0),
+                    child: Text(
+                      widget.text.toString(),
+                      style: widget.styleText ??
+                          Theme.of(context)
+                              .textTheme
+                              .displayMedium
+                              ?.copyWith(color: Colors.black),
+                    ),
+                  ),
             TextFormField(
-             // initialValue: formattedDate ,
+              // initialValue: formattedDate ,
 
-           // key: ValueKey(formattedDate),
-
-
+              // key: ValueKey(formattedDate),
 
               textAlign: widget.textAlign ??
                   (widget.icon1 != null ? TextAlign.center : TextAlign.start),
@@ -250,36 +234,35 @@ TextEditingController formattedDate = TextEditingController();
                 enabled: false,
                 hintText: widget.withBolder
                     ? widget.exText.isNotEmpty
-                    ? "${""}\t${widget.exText}"
-                    : ""
+                        ? "${""}\t${widget.exText}"
+                        : ""
                     : widget.labelText.tr,
                 suffixText: '   ',
-                contentPadding: widget.isEnabled
-                    ? EdgeInsets.all(8)
-                    : EdgeInsets.all(8),
+                contentPadding:
+                    widget.isEnabled ? EdgeInsets.all(8) : EdgeInsets.all(8),
                 prefixIconColor: Get.theme.primaryColor,
                 suffixIconColor: Get.theme.indicatorColor,
                 prefixIcon: widget.wedgetIcon1 != null
                     ? Card(
-                  margin: EdgeInsets.all(0),
-                  elevation: 0,
-                  color: kColorsPrimary.withOpacity(.2),
-                  child: Padding(
-                    padding: const EdgeInsets.all(15.0),
-                    child: Image.asset(
-                      widget.wedgetIcon1.toString(),
-                      color: context.theme.iconTheme.color,
-                      width: 30,
-                      height: 30,
-                    ),
-                  ),
-                )
+                        margin: EdgeInsets.all(0),
+                        elevation: 0,
+                        color: kColorsPrimary.withOpacity(.2),
+                        child: Padding(
+                          padding: const EdgeInsets.all(15.0),
+                          child: Image.asset(
+                            widget.wedgetIcon1.toString(),
+                            color: context.theme.iconTheme.color,
+                            width: 30,
+                            height: 30,
+                          ),
+                        ),
+                      )
                     : widget.icon1 != null
-                    ? Icon(
-                  widget.icon1,
-                  color: context.theme.iconTheme.color,
-                )
-                    : null,
+                        ? Icon(
+                            widget.icon1,
+                            color: context.theme.iconTheme.color,
+                          )
+                        : null,
                 suffixIcon: Icon(
                   Icons.date_range,
                   color: kColorsBlackLight,
@@ -320,11 +303,15 @@ TextEditingController formattedDate = TextEditingController();
               keyboardType: widget.keyboardType,
               obscureText: widget.obscureTxt,
               enabled: widget.isEnabled,
-             controller: widget.textEditingController==null?formattedDate:widget.textEditingController,
+              controller: widget.textEditingController == null
+                  ? formattedDate
+                  : widget.textEditingController,
               maxLines: widget.maxLin,
               minLines: widget.minLin,
               maxLength: widget.maxLgh,
-              autovalidateMode:widget.autovalidateModeAlways ? AutovalidateMode.always : AutovalidateMode.onUserInteraction,
+              autovalidateMode: widget.autoValidateModeAlways
+                  ? AutovalidateMode.always
+                  : AutovalidateMode.onUserInteraction,
               validator: (x) {
                 if (widget.isRequired && x == null) {
                   return '${widget.labelText.tr} ${"مطلوب"}';

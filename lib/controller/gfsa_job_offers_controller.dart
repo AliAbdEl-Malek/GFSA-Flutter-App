@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:get/get.dart';
 
 import '../model/gfsa_job_offer.dart';
@@ -22,11 +24,12 @@ class GfsaJobOffersController extends GetxController {
     errorMessage.value = '';
 
     try {
-      final response = await _client.getJson(
+      final response = await _client.get(
         '/api/services/app/JobOffers/GetAllEmployeeJobOffers',
       );
 
-      offers.assignAll(GfsaJobOfferRecord.fromResponse(response));
+      final responseBody = jsonDecode(response.body);
+      offers.assignAll(GfsaJobOfferRecord.fromResponse(responseBody));
       if (selectedOfferIndex.value >= offers.length) {
         selectedOfferIndex.value = 0;
       }
